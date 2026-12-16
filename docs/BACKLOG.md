@@ -8,8 +8,8 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[ios]` Hero card orange→pink gradient (expo-linear-gradient). Done when: hero matches the web gradient.
-- [ ] `[both]` Invite sheet: shows the join code big, Copy button, and a QR code of the code (idea 2026-12-15, Proposed). Done when: Invite opens it on both apps.
+- [ ] `[ios]` Invite sheet, part 2: Invite opens a sheet with the code big + Copy invite + Done, matching web. Done when: iOS Invite opens it.
+- [ ] `[both]` Invite sheet, part 3: QR code of the join code in the sheet. Done when: QR shows on both.
 - [ ] `[web]` Phone layout: Test mode toggle reachable inside a chat (move to chat header menu). Done when: phone view can toggle test mode without going back.
 - [ ] `[both]` Report a message (long-press / hover menu → Report) with a confirmation toast. Front end only: store the report locally. Done when: report flow works on both.
 - [ ] `[both]` Creator tools: creator can delete a message or mute an alias (hides that alias's messages for everyone in the local/db store). Done when: creator sees the tools, others don't.
@@ -21,11 +21,14 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 - [ ] `[both]` Polish pass: empty states, spacing, dark mode check, share-card thumbnail.
 
 ## Later (not until Bradley says)
+- Scheduled send: queue a message to go out later so timing can't reveal the sender; delivered messages show a small clock icon (Bradley's idea 2026-12-16, "add to the doc for later").
 - "Guess who said it" reveal game (after the game platform).
 - Location-based communities ("local Reddit" of nearby groups and events).
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-16 `[web]` Invite sheet, part 1: Invite opens a sheet with the code big, Copy invite and Done.
+- [x] 2026-12-16 `[ios]` Hero card gradient: dropped, the hero card was removed by the compact new-chat change.
 - [x] 2026-12-16 `[both]` Compact "new chat" button like Messenger/WhatsApp: pencil icon in the header opens a small name row; big hero card removed (Bradley's request).
 - [x] 2026-12-16 `[both]` Center buttons that sat off-center: login steps, join card, empty states (Bradley's request).
 - [x] 2026-12-16 `[ios]` New look: black main + red accents, matching web (Bradley's request).

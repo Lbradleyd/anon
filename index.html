@@ -90,6 +90,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .sheet .box{background:var(--pane);border-radius:var(--r);padding:22px;width:min(320px,100%);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
 .sheet h3{font-size:20px}.sheet p{color:var(--mut);font-size:14px;margin:4px 0 14px}
 .sheet .col{display:grid;gap:8px}
+.sheet.invite{align-items:center;justify-content:center;padding:16px}.icode{font:800 34px/1.1 Figtree,sans-serif;letter-spacing:.06em;color:var(--ink);background:var(--soft);border-radius:14px;padding:16px 10px;margin:0 0 14px;word-break:break-all;user-select:all}
 @media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
 </style>
 
@@ -243,8 +244,13 @@ async function send(mode){const ta=$('#msgText');const text=ta.value.trim();if(!
   await db.doc('chats/'+cur).update({lastText:text.slice(0,80),lastWho:mode==='anon'?me.alias:myName,lastTs:ts})}
  catch(e){ta.value=text;toast(e.code==='quota_exceeded'?'Chat storage is full':'Not sent: '+(e.message||e.code||'error'))}}
 function dev(){let d=ls.get('anon.dev','');if(!d){d=rid(10);ls.set('anon.dev',d)}return d}
-async function invite(){const t=`Join my Anon chat "${curChat().name}". Open Anon and paste code: ${cur}`;
- try{await navigator.clipboard.writeText(t);toast('Invite copied: code '+cur)}catch{toast('Invite code: '+cur)}}
+function invite(){const t=`Join my Anon chat "${curChat().name}". Open Anon and paste code: ${cur}`;
+ const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
+ const copy=async()=>{try{await navigator.clipboard.writeText(t);toast('Invite copied');close()}catch{toast('Copy failed: code '+cur)}};
+ const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('h3',{},'Invite friends'),h('p',{},'Share this code. Anyone with it can join.'),
+  h('div',{className:'icode',id:'inviteCode'},cur),
+  h('div',{className:'col'},h('button',{className:'pri',on:{click:copy}},'Copy invite'),h('button',{className:'ghost',on:{click:close}},'Done')));
+ const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Invite friends',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 
 function go(id){cur=id;try{history.replaceState(null,'',id?'#c-'+id:location.pathname+location.search)}catch{}
  unsubMsgs?.();unsubChat?.();unsubMsgs=unsubChat=null;curMsgs=[];drawFeed();drawChat();if(!id||!db)return;
