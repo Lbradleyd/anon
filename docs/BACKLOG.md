@@ -8,7 +8,8 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[both]` Creator tools: creator can delete a message or mute an alias (hides that alias's messages for everyone in the local/db store). Done when: creator sees the tools, others don't.
+- [ ] `[web]` Creator tools, part 2: creator can mute an alias from the message sheet (hides that alias's messages for everyone in the db store). Done when: creator sees Mute, others don't.
+- [ ] `[ios]` Creator tools, part 3: delete for everyone + mute alias in the long-press sheet, matching web.
 - [ ] `[both]` Anonymous reactions: tap-and-hold a bubble for 6 emoji; show counts only, never who (idea 2026-12-15, Proposed).
 - [ ] `[both]` Unread counts on feed cards (track last-read timestamp per chat locally).
 - [ ] `[web]` Live presence: "Live" dot on feed cards + anonymous "someone is typing" line (room capability).
@@ -25,6 +26,7 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-16 `[web]` Creator tools, part 1: the chat's creator gets "Delete for everyone" in the ⋯ message sheet; removed messages show "Message removed by the chat creator".
 - [x] 2026-12-16 `[ios]` Report a message, part 2: long-press a bubble → Report sheet (quote + Report/Cancel) → toast; stored in memory, matching web.
 - [x] 2026-12-16 `[web]` Report a message, part 1: hover ⋯ / right-click / long-press a bubble → Report sheet → toast; stored in this browser.
 - [x] 2026-12-16 `[web]` Phone layout: Test mode toggle reachable inside a chat via the ⋯ chat header menu.

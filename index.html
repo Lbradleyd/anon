@@ -60,7 +60,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .me .who{text-align:right;margin:0 4px 2px 0}
 .named{font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;background:var(--pk);color:#fff;margin-left:6px}
 .av{width:34px;height:34px;flex:none;border-radius:50%}
-.sys{align-self:center;font-size:13px;color:var(--mut);background:var(--soft);border-radius:999px;padding:4px 12px}
+.sys{align-self:center;font-size:13px;color:var(--mut);background:var(--soft);border-radius:999px;padding:4px 12px}.sys.del{font-style:italic}
 .game{border:2px dashed var(--o);border-radius:16px;padding:10px 14px;color:var(--mut)}
 .comp{border-top:1px solid var(--line);background:var(--pane);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .me-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-bottom:8px;flex-wrap:wrap}
@@ -215,12 +215,13 @@ function drawChat(){const el=$('#chat');$('#app').classList.toggle('inchat',!!cu
  el.replaceChildren(head,list,comp);drawMsgs(true)}
 
 function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=stick||box.scrollHeight-box.scrollTop-box.clientHeight<80;
- const me=mine[cur];box.replaceChildren();
+ const me=mine[cur],owner=isOwner();box.replaceChildren();
  if(!curMsgs.length)box.append(h('div',{className:'sys'},'No messages yet. Say hi.'));
  for(const m of curMsgs){const isMe=m.mode==='anon'?m.aid===me?.mid:m.local===ls.get('anon.dev','');
-  const who=m.mode==='anon'?m.alias:m.name;
-  box.append(h('div',{className:'m'+(isMe?' me':''),on:isMe?{}:{contextmenu:e=>{e.preventDefault();report(m)}}},m.mode==='anon'?avatar(m.seed):h('div',{className:'av gi',style:'width:34px;height:34px;border-radius:50%;font-size:14px;background:#1b1210'},(m.name||'?')[0].toUpperCase()),
-   h('div',{},h('div',{className:'who'},isMe?'You'+(m.mode==='anon'?' ('+who+')':''):who,m.mode==='named'?h('span',{className:'named'},'named'):'',' · ',ago(m.ts),isMe?'':h('button',{className:'rep',title:'Report',ariaLabel:'Report message',on:{click:()=>report(m)}},'⋯')),renderBody(m))))}
+  if(m.deleted){box.append(h('div',{className:'sys del'},'Message removed by the chat creator'));continue}
+  const who=m.mode==='anon'?m.alias:m.name,tools=!isMe||owner;
+  box.append(h('div',{className:'m'+(isMe?' me':''),on:tools?{contextmenu:e=>{e.preventDefault();report(m,isMe)}}:{}},m.mode==='anon'?avatar(m.seed):h('div',{className:'av gi',style:'width:34px;height:34px;border-radius:50%;font-size:14px;background:#1b1210'},(m.name||'?')[0].toUpperCase()),
+   h('div',{},h('div',{className:'who'},isMe?'You'+(m.mode==='anon'?' ('+who+')':''):who,m.mode==='named'?h('span',{className:'named'},'named'):'',' · ',ago(m.ts),tools?h('button',{className:'rep',title:owner?'Message options':'Report',ariaLabel:owner?'Message options':'Report message',on:{click:()=>report(m,isMe)}},'⋯'):''),renderBody(m))))}
  if(near)box.scrollTop=box.scrollHeight}
 
 function joinCard(){let r=roll();const av=h('div',{},avatar(r.seed,'av'));const nm=h('h3',{},r.alias);
@@ -231,7 +232,7 @@ function joinCard(){let r=roll();const av=h('div',{},avatar(r.seed,'av'));const 
 
 // ---- actions ----
 async function create(name){if(!db)return toast('Still connecting…');const id=rid(8);
- await db.doc('chats/'+id).set({name,createdAt:Date.now(),members:0});chats[id]={id,name,members:0,createdAt:Date.now()};go(id)}
+ await db.doc('chats/'+id).set({name,createdAt:Date.now(),members:0});ls.set('anon.owned',[...ls.get('anon.owned',[]),id]);chats[id]={id,name,members:0,createdAt:Date.now()};go(id)}
 async function join(r){const col=db.collection(`chats/${cur}/members`);let snap=await col.get();
  const taken=new Set(snap.docs.map(d=>d.data().alias));while(taken.has(r.alias))r=roll();
  const mid=rid(12);await col.doc(mid).set({alias:r.alias,seed:r.seed,joinedAt:Date.now()});
@@ -264,18 +265,21 @@ function invite(){const t=`Join my Anon chat "${curChat().name}". Open Anon and 
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Invite friends',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 
 // Report: front end only, kept in this browser (anon.reports); stores chat + message time, never who reported or who sent
-function report(m){const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
+// Creator tools: the device that created a chat (anon.owned) can remove any message for everyone (soft delete: deleted:true, text cleared)
+function isOwner(){return ls.get('anon.owned',[]).includes(cur)}
+async function delMsg(m){if(!m._id)return;try{await db.doc(`chats/${cur}/messages/${m._id}`).update({deleted:true,text:''});toast('Message removed')}catch(e){toast('Could not remove')}}
+function report(m,isMe){const own=isOwner();const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
  const send=()=>{const r=ls.get('anon.reports',[]);if(!r.some(x=>x.chat===cur&&x.ts===m.ts)){r.push({chat:cur,ts:m.ts,at:Date.now()});ls.set('anon.reports',r)}close();toast('Reported. Thanks for keeping it kind.')};
- const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('h3',{},'Report message?'),h('p',{},'The chat creator will review it. The sender won\'t know it was you.'),
+ const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('h3',{},own?'Message options':'Report message?'),h('p',{},own?'You created this chat, so you can remove any message for everyone.':'The chat creator will review it. The sender won\'t know it was you.'),
   h('div',{className:'rquote'},String(m.text||'').slice(0,200)||'(no text)'),
-  h('div',{className:'col'},h('button',{className:'pri',id:'reportBtn',on:{click:send}},'Report'),h('button',{className:'ghost',on:{click:close}},'Cancel')));
- const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Report message',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
+  h('div',{className:'col'},own?h('button',{className:'pri',id:'delBtn',on:{click:()=>{close();delMsg(m)}}},'Delete for everyone'):'',isMe?'':h('button',{className:own?'out':'pri',id:'reportBtn',on:{click:send}},'Report'),h('button',{className:'ghost',on:{click:close}},'Cancel')));
+ const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:own?'Message options':'Report message',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 function go(id){cur=id;try{history.replaceState(null,'',id?'#c-'+id:location.pathname+location.search)}catch{}
  unsubMsgs?.();unsubChat?.();unsubMsgs=unsubChat=null;curMsgs=[];drawFeed();drawChat();if(!id||!db)return;
  unsubChat=db.doc('chats/'+id).onSnapshot(s=>{if(!s.exists){if(!s.metadata?.fromCache){toast('No chat with that code');go(null)}return}
   const before=chats[id]?.members;chats[id]={id,...s.data()};drawFeed();
   if(before!==chats[id].members||!$('#msgs'))drawChat();else{const h2=$('.chead h2');if(h2)h2.textContent=chats[id].name}});
- unsubMsgs=db.collection(`chats/${id}/messages`).orderBy('ts','desc').limit(200).onSnapshot(s=>{curMsgs=s.docs.map(d=>d.data()).reverse();drawMsgs()},e=>toast('Messages failed to load'))}
+ unsubMsgs=db.collection(`chats/${id}/messages`).orderBy('ts','desc').limit(200).onSnapshot(s=>{curMsgs=s.docs.map(d=>({...d.data(),_id:d.id})).reverse();drawMsgs()},e=>toast('Messages failed to load'))}
 
 function welcomeArt(){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 320 220');s.setAttribute('aria-hidden','true');
  s.innerHTML=`<defs><linearGradient id="g1" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff4d5a"/><stop offset="1" stop-color="#e11d2e"/></linearGradient><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#a50d1c"/><stop offset="1" stop-color="#e11d2e"/></linearGradient></defs>
