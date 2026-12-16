@@ -1,15 +1,15 @@
-// Shared look with the web app (index.html): orange-led, pink accent, rounded bubbles.
+// Shared look with the web app (index.html): black main + red accents (dark by default), rounded bubbles.
 export const C = {
-  o: '#ff5a1f',
-  o2: '#ff8a3d',
-  pk: '#ff2e7e',
-  bg: '#fff8f3',
-  pane: '#ffffff',
-  ink: '#1b1210',
-  mut: '#7a6a62',
-  line: '#f1e2d8',
-  soft: '#ffe9dc',
-  them: '#f4ece6',
+  o: '#e11d2e',
+  o2: '#ff4d5a',
+  pk: '#a50d1c',
+  bg: '#0a0a0a',
+  pane: '#141414',
+  ink: '#f5f5f5',
+  mut: '#9a9a9a',
+  line: '#262626',
+  soft: '#2a1114',
+  them: '#1e1e1e',
 };
 export const HUES = ['#ff5a1f', '#ff2e7e', '#ffb020', '#7c4dff', '#00b894', '#0984e3', '#e17055', '#d63384'];
 export const R = 20; // card radius

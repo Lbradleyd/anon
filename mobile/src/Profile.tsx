@@ -69,7 +69,7 @@ export function Profile({ open, onClose }: { open: boolean; onClose: () => void 
 }
 
 const st = StyleSheet.create({
-  sheet: { flex: 1, backgroundColor: 'rgba(20,13,10,.45)', alignItems: 'flex-end', paddingTop: 96, paddingHorizontal: 16 },
+  sheet: { flex: 1, backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'flex-end', paddingTop: 96, paddingHorizontal: 16 },
   box: { backgroundColor: C.pane, borderRadius: R, padding: 22, width: '100%', maxWidth: 320, alignItems: 'center' },
   h: { fontSize: 20, fontFamily: F[800], color: C.ink, marginTop: 10 },
   p: { color: C.mut, fontFamily: F[400], fontSize: 14, marginTop: 4, marginBottom: 14 },

@@ -14,3 +14,4 @@ One line per build run: date — what changed (technical note); next; issues.
 - 2026-12-16 02:50 — [ios] Figtree font: added @expo-google-fonts/figtree + expo-font, loaded in _layout (render waits for fonts), theme F map; fontWeight → fontFamily F[600/700/800], body text F[400].
 - 2026-12-16 03:45 — [web] New look part 1: tokens → black (#0a0a0a bg, #141414 pane) + red accents (--o #e11d2e, --o2 #ff4d5a, --pk #a50d1c); color-scheme dark by default (data-theme=light still works for part 2); hero/illustration SVG stops and hover colors recolored.
 - 2026-12-16 04:50 — [web] Light/Dark mode button in profile sheet; sets html[data-theme] (existing light-dark() vars), saved in localStorage anon.theme, dark default.
+- 2026-12-16 05:50 — [ios] New look: theme.ts palette switched to web's dark black + red (#e11d2e/#ff4d5a/#a50d1c), light status bar, darker sheet scrim.
