@@ -8,7 +8,6 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[web]` Phone layout: Test mode toggle reachable inside a chat (move to chat header menu). Done when: phone view can toggle test mode without going back.
 - [ ] `[both]` Report a message (long-press / hover menu → Report) with a confirmation toast. Front end only: store the report locally. Done when: report flow works on both.
 - [ ] `[both]` Creator tools: creator can delete a message or mute an alias (hides that alias's messages for everyone in the local/db store). Done when: creator sees the tools, others don't.
 - [ ] `[both]` Anonymous reactions: tap-and-hold a bubble for 6 emoji; show counts only, never who (idea 2026-12-15, Proposed).
@@ -27,6 +26,7 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-16 `[web]` Phone layout: Test mode toggle reachable inside a chat via the ⋯ chat header menu.
 - [x] 2026-12-16 `[both]` Invite sheet, part 3: QR code of the join code in the sheet on both.
 - [x] 2026-12-16 `[ios]` Invite sheet, part 2: Invite opens a sheet with the code big, Copy invite and Done, matching web.
 - [x] 2026-12-16 `[web]` Invite sheet, part 1: Invite opens a sheet with the code big, Copy invite and Done.

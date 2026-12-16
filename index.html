@@ -49,6 +49,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .chead{display:flex;align-items:center;gap:10px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px 16px;border-bottom:1px solid var(--line);background:var(--pane)}
 .chead h2{font-size:19px}.chead .sub{font-size:13px;color:var(--mut)}
 .back{padding:0 12px;background:var(--soft)}
+.mwrap{position:relative}.mbtn{padding:0 12px;font-size:20px;line-height:1}.cmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:190px;background:var(--pane);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column}.cmenu[hidden]{display:none}.cmenu button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;color:inherit;font:inherit;cursor:pointer}.cmenu button:hover{background:var(--soft)}
 .msgs{flex:1;overflow-y:auto;padding:18px max(16px,3vw);display:flex;flex-direction:column;gap:10px}
 .m{display:flex;gap:8px;align-items:flex-end;max-width:min(560px,86%)}
 .m.me{align-self:flex-end;flex-direction:row-reverse}
@@ -190,12 +191,17 @@ function drawFeed(){const box=$('#chats');box.replaceChildren();
     h('div',{className:'p'},n<MIN?h('span',{className:'badge'},`${n}/${MIN} to unlock`):'',' ',c.lastText?(c.lastWho||'')+': '+c.lastText:'No messages yet'))))}}
 
 // ---- chat pane ----
+function chatMenu(){const pop=h('div',{className:'cmenu',id:'chatMenu',role:'menu',hidden:true},
+  h('button',{role:'menuitemcheckbox',id:'menuTest',ariaChecked:String(test),on:{click:()=>{pop.hidden=true;tb.click()}}},'Test mode: '+(test?'on':'off')),
+  h('button',{role:'menuitem',on:{click:()=>{pop.hidden=true;invite()}}},'Invite friends'));
+ const b=h('button',{className:'ghost mbtn',id:'chatMenuBtn',ariaLabel:'Chat options',ariaHasPopup:'menu',on:{click:e=>{e.stopPropagation();pop.hidden=!pop.hidden}}},'⋯');
+ return h('div',{className:'mwrap'},b,pop)}
 function drawChat(){const el=$('#chat');$('#app').classList.toggle('inchat',!!cur);
  if(!cur){el.replaceChildren(h('div',{className:'welcome'},h('div',{},welcomeArt(),h('h2',{},'Say what you really think'),h('p',{},'Pick a chat on the left, or start one and share the code with at least 4 friends.'))));return}
  const c=curChat(),me=mine[cur],n=c.members||0;
  const head=h('div',{className:'chead'},h('button',{className:'back',ariaLabel:'Back to chats',on:{click:()=>go(null)}},'←'),chatIcon({id:cur,name:c.name||'…'}),
   h('div',{style:'flex:1'},h('h2',{},c.name||'Loading…'),h('div',{className:'sub'},`${n} member${n===1?'':'s'}`,n<MIN?` · ${MIN-n} more to unlock anon`:' · anon unlocked')),
-  h('button',{className:'ghost',on:{click:()=>invite()}},'Invite'));
+  h('button',{className:'ghost',on:{click:()=>invite()}},'Invite'),chatMenu());
  if(!me){el.replaceChildren(head,joinCard());return}
  const list=h('div',{className:'msgs',id:'msgs'});
  const ta=h('textarea',{id:'msgText',placeholder:'Message',maxLength:1000,rows:1,ariaLabel:'Message',on:{keydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(anonOpen()?'anon':'named')}},input:()=>{ta.style.height='46px';ta.style.height=Math.min(ta.scrollHeight,140)+'px'}}});
@@ -280,6 +286,7 @@ $('#joinForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#join
 const tb=$('#testBtn');const drawTest=()=>tb.textContent='Test mode: '+(test?'on':'off');drawTest();
 tb.addEventListener('click',()=>{test=!test;ls.set('anon.test',test);drawTest();if(cur)drawChat()});
 $('#userBtn').addEventListener('click',profile);
+document.addEventListener('click',e=>{const m=$('#chatMenu');if(m&&!m.contains(e.target))m.hidden=true});
 window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#c-([a-z0-9]+)$/);if(m&&m[1]!==cur)go(m[1])});
 drawUser();drawFeed();drawChat();if(!user)gate();
 setInterval(()=>{drawFeed()},60000);
