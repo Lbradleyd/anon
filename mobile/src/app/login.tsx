@@ -117,8 +117,8 @@ const st = StyleSheet.create({
   in: { borderWidth: 1, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 14, fontFamily: F[400], fontSize: 17, color: C.ink, backgroundColor: C.bg },
   code: { textAlign: 'center', letterSpacing: 10, fontSize: 22, fontFamily: F[700] },
   err: { color: C.pk, fontFamily: F[400], fontSize: 13, textAlign: 'center' },
-  pri: { backgroundColor: C.o, borderRadius: 999, paddingVertical: 14, alignItems: 'center' },
+  pri: { backgroundColor: C.o, borderRadius: 999, paddingVertical: 14, alignItems: 'center', justifyContent: 'center' },
   priT: { color: '#fff', fontFamily: F[800], fontSize: 16 },
-  link: { color: C.o, fontFamily: F[700], textAlign: 'center', paddingVertical: 4 },
+  link: { color: C.o, fontFamily: F[700], textAlign: 'center', paddingVertical: 4, alignSelf: 'center' },
   demo: { fontFamily: F[400], fontSize: 12, color: C.mut, textAlign: 'center', backgroundColor: C.soft, borderRadius: 12, padding: 10 },
 });

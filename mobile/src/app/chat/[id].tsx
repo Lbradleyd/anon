@@ -141,7 +141,7 @@ const st = StyleSheet.create({
   giT: { color: '#fff', fontFamily: F[800], fontSize: 17 },
   h2: { fontSize: 18, fontFamily: F[800], color: C.ink },
   sub: { fontFamily: F[400], fontSize: 13, color: C.mut },
-  ghost: { backgroundColor: C.soft, borderRadius: 999, minHeight: 40, paddingHorizontal: 14, justifyContent: 'center' },
+  ghost: { backgroundColor: C.soft, borderRadius: 999, minHeight: 40, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center' },
   ghostT: { color: C.ink, fontFamily: F[600] },
   sys: { alignSelf: 'center', fontFamily: F[400], fontSize: 13, color: C.mut, backgroundColor: C.soft, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, overflow: 'hidden' },
   m: { flexDirection: 'row', gap: 8, alignItems: 'flex-end', maxWidth: '86%' },
