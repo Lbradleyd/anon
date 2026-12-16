@@ -24,6 +24,17 @@ export function login(phone: string, name: string) {
   emit();
 }
 
+export function setName(name: string) {
+  if (state.user) state.user.name = name;
+  state.myName = name;
+  emit();
+}
+
+export function logout() {
+  state.user = null;
+  emit();
+}
+
 export function setTest(v: boolean) {
   state.test = v;
   emit();

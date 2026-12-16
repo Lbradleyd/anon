@@ -8,3 +8,4 @@ One line per build run: date — what changed (technical note); next; issues.
 - 2026-12-15 — Moved the project into GitHub (`Lbradleyd/anon`): `index.html` is the live page source, `docs/MVP.md` mirrors the plan doc. Scheduled runs now pull, build, commit and push here.
 - 2026-12-15 — Started the iOS app in `mobile/` (Expo SDK 58 + Expo Router + TypeScript): home feed and chat screen matching the web look, seeded SVG avatars, Send as Anon / Send as me, 5-member gate + test mode, in-memory sample data. Runs now build web + iOS each run.
 - 2026-12-15 22:55 — iOS phone login: new `src/app/login.tsx` (number → code → name, UI only); `state.user` + `login()` in useStore; feed redirects to /login until logged in.
+- 2026-12-15 23:50 — iOS profile sheet: new `src/Profile.tsx` (Modal; `Initial` avatar uses react-native-svg LinearGradient orange→pink, masked phone, Edit name, Log out); `setName()`/`logout()` in useStore; feed user icon opens it.

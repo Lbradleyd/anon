@@ -1,0 +1,84 @@
+import { useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { C, R } from '@/theme';
+import { logout, setName, state } from '@/useStore';
+
+// Profile sheet from the user icon (matches web profile()): initial on orange→pink, masked number, Edit name, Log out.
+export const maskPh = (p: string) => '+1 ••• ••• ' + (p || '').slice(-4);
+
+export function Initial({ size }: { size: number }) {
+  const n = state.user?.name || state.myName || '?';
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id="ug" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={C.o} />
+            <Stop offset="1" stopColor={C.pk} />
+          </LinearGradient>
+        </Defs>
+        <Rect width={size} height={size} fill="url(#ug)" />
+      </Svg>
+      <Text style={{ color: '#fff', fontWeight: '800', fontSize: size * 0.42 }}>{n[0].toUpperCase()}</Text>
+    </View>
+  );
+}
+
+export function Profile({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [edit, setEdit] = useState<string | null>(null);
+  const u = state.user;
+  const close = () => {
+    setEdit(null);
+    onClose();
+  };
+  if (!u) return null;
+  return (
+    <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
+      <Pressable style={st.sheet} onPress={close}>
+        <Pressable style={st.box} onPress={() => {}}>
+          <Initial size={64} />
+          <Text style={st.h}>{u.name}</Text>
+          <Text style={st.p}>{maskPh(u.phone)} · stays private</Text>
+          {edit === null ? (
+            <View style={st.col}>
+              <Pressable style={st.ghost} onPress={() => setEdit(u.name)}>
+                <Text style={st.ghostT}>Edit name</Text>
+              </Pressable>
+              <Pressable style={st.out} onPress={() => (close(), logout())}>
+                <Text style={st.outT}>Log out</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <View style={st.col}>
+              <TextInput style={st.in} value={edit} onChangeText={setEdit} maxLength={24} autoFocus accessibilityLabel="Your name" />
+              <Pressable
+                style={st.pri}
+                onPress={() => {
+                  const n = edit.trim();
+                  if (n) (setName(n), close());
+                }}>
+                <Text style={st.priT}>Save</Text>
+              </Pressable>
+            </View>
+          )}
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+const st = StyleSheet.create({
+  sheet: { flex: 1, backgroundColor: 'rgba(20,13,10,.45)', alignItems: 'flex-end', paddingTop: 96, paddingHorizontal: 16 },
+  box: { backgroundColor: C.pane, borderRadius: R, padding: 22, width: '100%', maxWidth: 320, alignItems: 'center' },
+  h: { fontSize: 20, fontWeight: '800', color: C.ink, marginTop: 10 },
+  p: { color: C.mut, fontSize: 14, marginTop: 4, marginBottom: 14 },
+  col: { alignSelf: 'stretch', gap: 8 },
+  ghost: { backgroundColor: C.soft, borderRadius: 999, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  ghostT: { color: C.ink, fontWeight: '600', fontSize: 15 },
+  out: { borderRadius: 999, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line },
+  outT: { color: C.pk, fontWeight: '700', fontSize: 15 },
+  in: { borderWidth: 1, borderColor: C.line, borderRadius: 14, minHeight: 44, paddingHorizontal: 14, fontSize: 16, color: C.ink },
+  pri: { backgroundColor: C.o, borderRadius: 999, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  priT: { color: '#fff', fontWeight: '700', fontSize: 15 },
+});

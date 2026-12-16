@@ -4,6 +4,7 @@ import { Redirect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, HUES, MIN, R } from '@/theme';
 import { ago } from '@/data';
+import { Initial, Profile } from '@/Profile';
 import { createChat, setTest, state, useStore } from '@/useStore';
 
 // Home feed: brand header, "Start a group chat" hero card, join-by-code row, chat list.
@@ -12,6 +13,7 @@ export default function Feed() {
   const ins = useSafeAreaInsets();
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
+  const [prof, setProf] = useState(false);
   const ids = Object.keys(s.mine)
     .filter((id) => s.chats[id])
     .sort((a, b) => (s.chats[b].lastTs || s.chats[b].createdAt) - (s.chats[a].lastTs || s.chats[a].createdAt));
@@ -27,15 +29,16 @@ export default function Feed() {
 
   return (
     <View style={[st.wrap, { paddingTop: ins.top }]}>
+      <Profile open={prof} onClose={() => setProf(false)} />
       <View style={st.head}>
         <Text style={st.brand}>anon</Text>
         <View style={st.acts}>
           <Pressable style={st.ghost} onPress={() => setTest(!state.test)}>
             <Text style={st.ghostT}>Test mode: {state.test ? 'on' : 'off'}</Text>
           </Pressable>
-          <View style={st.uicon}>
-            <Text style={st.uiconT}>{state.myName[0]}</Text>
-          </View>
+          <Pressable accessibilityLabel="Your profile" onPress={() => setProf(true)}>
+            <Initial size={40} />
+          </Pressable>
         </View>
       </View>
 
@@ -98,8 +101,6 @@ const st = StyleSheet.create({
   acts: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   ghost: { backgroundColor: C.soft, borderRadius: 999, minHeight: 40, paddingHorizontal: 14, justifyContent: 'center' },
   ghostT: { color: C.ink, fontWeight: '600', fontSize: 14 },
-  uicon: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.pk, alignItems: 'center', justifyContent: 'center' },
-  uiconT: { color: '#fff', fontWeight: '800', fontSize: 16 },
   hero: { marginHorizontal: 16, marginBottom: 14, borderRadius: R, padding: 18, backgroundColor: C.o, experimental_backgroundImage: `linear-gradient(135deg, ${C.o}, ${C.pk})` } as any,
   heroH: { color: '#fff', fontSize: 22, fontWeight: '800' },
   heroP: { color: '#fff', opacity: 0.92, fontSize: 14, marginTop: 6, marginBottom: 12, lineHeight: 20 },
