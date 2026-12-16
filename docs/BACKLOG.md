@@ -8,7 +8,6 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[ios]` Invite sheet, part 2: Invite opens a sheet with the code big + Copy invite + Done, matching web. Done when: iOS Invite opens it.
 - [ ] `[both]` Invite sheet, part 3: QR code of the join code in the sheet. Done when: QR shows on both.
 - [ ] `[web]` Phone layout: Test mode toggle reachable inside a chat (move to chat header menu). Done when: phone view can toggle test mode without going back.
 - [ ] `[both]` Report a message (long-press / hover menu → Report) with a confirmation toast. Front end only: store the report locally. Done when: report flow works on both.
@@ -22,11 +21,14 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 
 ## Later (not until Bradley says)
 - Scheduled send: queue a message to go out later so timing can't reveal the sender; delivered messages show a small clock icon (Bradley's idea 2026-12-16, "add to the doc for later").
+- Circles: everyone has 3 circles (1 close friends, 2 community friends, 3 distant friends) and assigns friends to them (Bradley's idea 2026-12-16, "just an idea").
+- Trip planner + scheduler like Partiful: a community calendar where friends post their trips so you can see who's away; creative invites made public to chosen circles (Bradley's idea 2026-12-16, "add to the doc for later").
 - "Guess who said it" reveal game (after the game platform).
 - Location-based communities ("local Reddit" of nearby groups and events).
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-16 `[ios]` Invite sheet, part 2: Invite opens a sheet with the code big, Copy invite and Done, matching web.
 - [x] 2026-12-16 `[web]` Invite sheet, part 1: Invite opens a sheet with the code big, Copy invite and Done.
 - [x] 2026-12-16 `[ios]` Hero card gradient: dropped, the hero card was removed by the compact new-chat change.
 - [x] 2026-12-16 `[both]` Compact "new chat" button like Messenger/WhatsApp: pencil icon in the header opens a small name row; big hero card removed (Bradley's request).

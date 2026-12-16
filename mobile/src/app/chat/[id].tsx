@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
@@ -16,6 +17,8 @@ export default function ChatScreen() {
   const [text, setText] = useState('');
   const list = useRef<FlatList<Msg>>(null);
   const [r, setR] = useState(roll);
+  const [inv, setInv] = useState(false);
+  const [copied, setCopied] = useState(false);
   const c = s.chats[id];
   const me = s.mine[id];
   if (!c) return null;
@@ -47,10 +50,31 @@ export default function ChatScreen() {
             {n} member{n === 1 ? '' : 's'} · {n < MIN ? `${MIN - n} more to unlock anon` : 'anon unlocked'}
           </Text>
         </View>
-        <Pressable style={st.ghost}>
+        <Pressable style={st.ghost} onPress={() => (setCopied(false), setInv(true))} accessibilityLabel="Invite friends">
           <Text style={st.ghostT}>Invite</Text>
         </Pressable>
       </View>
+
+      <Modal visible={inv} transparent animationType="fade" onRequestClose={() => setInv(false)}>
+        <Pressable style={st.iSheet} onPress={() => setInv(false)}>
+          <Pressable style={st.iBox} onPress={() => {}} accessibilityLabel="Invite friends">
+            <Text style={st.jH}>Invite friends</Text>
+            <Text style={st.jP}>Share this code. Anyone with it can join.</Text>
+            <Text style={st.iCode} selectable>{id}</Text>
+            <Pressable
+              style={[st.pri, { alignSelf: 'stretch', flex: 0 }]}
+              onPress={async () => {
+                await Clipboard.setStringAsync(`Join my Anon chat "${c.name}". Open Anon and paste code: ${id}`);
+                setCopied(true);
+              }}>
+              <Text style={st.priT}>{copied ? 'Invite copied' : 'Copy invite'}</Text>
+            </Pressable>
+            <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setInv(false)}>
+              <Text style={st.ghostT}>Done</Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       {!me ? (
         <View style={st.jWrap}>
@@ -168,5 +192,8 @@ const st = StyleSheet.create({
   jCard: { backgroundColor: C.pane, borderRadius: 24, padding: 24, alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line },
   jH: { fontSize: 24, fontFamily: F[800], color: C.ink, textAlign: 'center' },
   jP: { fontFamily: F[400], fontSize: 14, color: C.mut, textAlign: 'center', lineHeight: 20 },
+  iSheet: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 16 },
+  iBox: { backgroundColor: C.pane, borderRadius: 24, padding: 24, alignItems: 'center', gap: 10, borderWidth: 1, borderColor: C.line },
+  iCode: { fontSize: 34, fontFamily: F[800], letterSpacing: 2, color: C.ink, backgroundColor: C.soft, borderRadius: 14, paddingVertical: 16, paddingHorizontal: 10, alignSelf: 'stretch', textAlign: 'center', overflow: 'hidden', marginBottom: 4 },
   jGhost: { flex: 1, backgroundColor: C.soft, borderRadius: 999, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
 });
