@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { C, R } from '@/theme';
+import { C, R, F } from '@/theme';
 import { logout, setName, state } from '@/useStore';
 
 // Profile sheet from the user icon (matches web profile()): initial on orange→pink, masked number, Edit name, Log out.
@@ -20,7 +20,7 @@ export function Initial({ size }: { size: number }) {
         </Defs>
         <Rect width={size} height={size} fill="url(#ug)" />
       </Svg>
-      <Text style={{ color: '#fff', fontWeight: '800', fontSize: size * 0.42 }}>{n[0].toUpperCase()}</Text>
+      <Text style={{ color: '#fff', fontFamily: F[800], fontSize: size * 0.42 }}>{n[0].toUpperCase()}</Text>
     </View>
   );
 }
@@ -71,14 +71,14 @@ export function Profile({ open, onClose }: { open: boolean; onClose: () => void 
 const st = StyleSheet.create({
   sheet: { flex: 1, backgroundColor: 'rgba(20,13,10,.45)', alignItems: 'flex-end', paddingTop: 96, paddingHorizontal: 16 },
   box: { backgroundColor: C.pane, borderRadius: R, padding: 22, width: '100%', maxWidth: 320, alignItems: 'center' },
-  h: { fontSize: 20, fontWeight: '800', color: C.ink, marginTop: 10 },
-  p: { color: C.mut, fontSize: 14, marginTop: 4, marginBottom: 14 },
+  h: { fontSize: 20, fontFamily: F[800], color: C.ink, marginTop: 10 },
+  p: { color: C.mut, fontFamily: F[400], fontSize: 14, marginTop: 4, marginBottom: 14 },
   col: { alignSelf: 'stretch', gap: 8 },
   ghost: { backgroundColor: C.soft, borderRadius: 999, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  ghostT: { color: C.ink, fontWeight: '600', fontSize: 15 },
+  ghostT: { color: C.ink, fontFamily: F[600], fontSize: 15 },
   out: { borderRadius: 999, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line },
-  outT: { color: C.pk, fontWeight: '700', fontSize: 15 },
-  in: { borderWidth: 1, borderColor: C.line, borderRadius: 14, minHeight: 44, paddingHorizontal: 14, fontSize: 16, color: C.ink },
+  outT: { color: C.pk, fontFamily: F[700], fontSize: 15 },
+  in: { borderWidth: 1, borderColor: C.line, borderRadius: 14, minHeight: 44, paddingHorizontal: 14, fontFamily: F[400], fontSize: 16, color: C.ink },
   pri: { backgroundColor: C.o, borderRadius: 999, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  priT: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  priT: { color: '#fff', fontFamily: F[700], fontSize: 15 },
 });

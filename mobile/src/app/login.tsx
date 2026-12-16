@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, R } from '@/theme';
+import { C, R, F } from '@/theme';
 import { login, state } from '@/useStore';
 
 // Phone login, same three steps as the web gate: number → 6-digit code → first name. UI only.
@@ -108,17 +108,17 @@ export default function Login() {
 const st = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 20 },
   box: { backgroundColor: C.pane, borderRadius: R, padding: 24, gap: 12, borderWidth: 1, borderColor: C.line },
-  brand: { fontSize: 28, fontWeight: '800', color: C.o, letterSpacing: -1, textAlign: 'center' },
-  h: { fontSize: 22, fontWeight: '800', color: C.ink, textAlign: 'center' },
-  p: { fontSize: 14, color: C.mut, textAlign: 'center', marginBottom: 4 },
+  brand: { fontSize: 28, fontFamily: F[800], color: C.o, letterSpacing: -1, textAlign: 'center' },
+  h: { fontSize: 22, fontFamily: F[800], color: C.ink, textAlign: 'center' },
+  p: { fontFamily: F[400], fontSize: 14, color: C.mut, textAlign: 'center', marginBottom: 4 },
   ph: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, backgroundColor: C.bg },
-  cc: { fontSize: 17, fontWeight: '700', color: C.ink, marginRight: 8 },
-  phIn: { flex: 1, fontSize: 17, paddingVertical: 14, color: C.ink },
-  in: { borderWidth: 1, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 14, fontSize: 17, color: C.ink, backgroundColor: C.bg },
-  code: { textAlign: 'center', letterSpacing: 10, fontSize: 22, fontWeight: '700' },
-  err: { color: C.pk, fontSize: 13, textAlign: 'center' },
+  cc: { fontSize: 17, fontFamily: F[700], color: C.ink, marginRight: 8 },
+  phIn: { flex: 1, fontFamily: F[400], fontSize: 17, paddingVertical: 14, color: C.ink },
+  in: { borderWidth: 1, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 14, fontFamily: F[400], fontSize: 17, color: C.ink, backgroundColor: C.bg },
+  code: { textAlign: 'center', letterSpacing: 10, fontSize: 22, fontFamily: F[700] },
+  err: { color: C.pk, fontFamily: F[400], fontSize: 13, textAlign: 'center' },
   pri: { backgroundColor: C.o, borderRadius: 999, paddingVertical: 14, alignItems: 'center' },
-  priT: { color: '#fff', fontWeight: '800', fontSize: 16 },
-  link: { color: C.o, fontWeight: '700', textAlign: 'center', paddingVertical: 4 },
-  demo: { fontSize: 12, color: C.mut, textAlign: 'center', backgroundColor: C.soft, borderRadius: 12, padding: 10 },
+  priT: { color: '#fff', fontFamily: F[800], fontSize: 16 },
+  link: { color: C.o, fontFamily: F[700], textAlign: 'center', paddingVertical: 4 },
+  demo: { fontFamily: F[400], fontSize: 12, color: C.mut, textAlign: 'center', backgroundColor: C.soft, borderRadius: 12, padding: 10 },
 });

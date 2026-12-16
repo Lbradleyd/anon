@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, HUES, MIN, R } from '@/theme';
+import { C, HUES, MIN, R, F } from '@/theme';
 import { ago } from '@/data';
 import { Initial, Profile } from '@/Profile';
 import { createChat, openCode, setTest, state, useStore } from '@/useStore';
@@ -104,28 +104,28 @@ export default function Feed() {
 const st = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: C.pane },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12 },
-  brand: { fontSize: 32, fontWeight: '800', color: C.o, letterSpacing: -0.6 },
+  brand: { fontSize: 32, fontFamily: F[800], color: C.o, letterSpacing: -0.6 },
   acts: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   ghost: { backgroundColor: C.soft, borderRadius: 999, minHeight: 40, paddingHorizontal: 14, justifyContent: 'center' },
-  ghostT: { color: C.ink, fontWeight: '600', fontSize: 14 },
+  ghostT: { color: C.ink, fontFamily: F[600], fontSize: 14 },
   hero: { marginHorizontal: 16, marginBottom: 14, borderRadius: R, padding: 18, backgroundColor: C.o, experimental_backgroundImage: `linear-gradient(135deg, ${C.o}, ${C.pk})` } as any,
-  heroH: { color: '#fff', fontSize: 22, fontWeight: '800' },
-  heroP: { color: '#fff', opacity: 0.92, fontSize: 14, marginTop: 6, marginBottom: 12, lineHeight: 20 },
+  heroH: { color: '#fff', fontSize: 22, fontFamily: F[800] },
+  heroP: { color: '#fff', opacity: 0.92, fontFamily: F[400], fontSize: 14, marginTop: 6, marginBottom: 12, lineHeight: 20 },
   row: { flexDirection: 'row', gap: 8 },
-  input: { backgroundColor: C.pane, borderWidth: 2, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, minHeight: 46, fontSize: 16, color: C.ink },
+  input: { backgroundColor: C.pane, borderWidth: 2, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, minHeight: 46, fontFamily: F[400], fontSize: 16, color: C.ink },
   heroIn: { flex: 1, minWidth: 0, borderWidth: 0 },
   dark: { flexShrink: 0, backgroundColor: C.ink, borderRadius: 999, paddingHorizontal: 18, justifyContent: 'center', minHeight: 46 },
-  priT: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  priT: { color: '#fff', fontFamily: F[700], fontSize: 16 },
   out: { flexShrink: 0, borderWidth: 2, borderColor: C.o, borderRadius: 999, paddingHorizontal: 18, justifyContent: 'center', minHeight: 46 },
-  outT: { color: C.o, fontWeight: '700', fontSize: 16 },
-  lt: { fontSize: 13, color: C.mut, fontWeight: '600', paddingHorizontal: 18, paddingVertical: 6 },
-  empty: { color: C.mut, fontSize: 14, padding: 12 },
+  outT: { color: C.o, fontFamily: F[700], fontSize: 16 },
+  lt: { fontSize: 13, color: C.mut, fontFamily: F[600], paddingHorizontal: 18, paddingVertical: 6 },
+  empty: { color: C.mut, fontFamily: F[400], fontSize: 14, padding: 12 },
   card: { flexDirection: 'row', gap: 12, alignItems: 'center', borderRadius: 16, padding: 10, minHeight: 68 },
   gi: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  giT: { color: '#fff', fontWeight: '800', fontSize: 19 },
+  giT: { color: '#fff', fontFamily: F[800], fontSize: 19 },
   t: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  cname: { fontWeight: '700', fontSize: 16, color: C.ink, flexShrink: 1 },
-  tm: { color: C.mut, fontSize: 12 },
-  p: { color: C.mut, fontSize: 14, marginTop: 2 },
-  badge: { color: C.o, backgroundColor: C.soft, fontWeight: '600', fontSize: 12 },
+  cname: { fontFamily: F[700], fontSize: 16, color: C.ink, flexShrink: 1 },
+  tm: { color: C.mut, fontFamily: F[400], fontSize: 12 },
+  p: { color: C.mut, fontFamily: F[400], fontSize: 14, marginTop: 2 },
+  badge: { color: C.o, backgroundColor: C.soft, fontFamily: F[600], fontSize: 12 },
 });

@@ -6,7 +6,6 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 
 ## Bradley's requests
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
-- [ ] `[ios]` Font like Spotify's: load Figtree (@expo-google-fonts/figtree) for headings + body, matching web (email 2026-12-15 10:06 PM). Done when: tsc passes and screens use Figtree.
 - [ ] `[web]` New look, part 1: black main color with red accents (dark default), replacing orange/pink tokens; make it sleek (email 2026-12-15). Done when: web uses black + red everywhere.
 - [ ] `[web]` New look, part 2: light mode (white main, red accents) toggle in the profile sheet. Done when: toggle switches themes.
 - [ ] `[ios]` New look: black main + red accents, matching web. Done when: tsc passes and screens match web.
@@ -38,3 +37,4 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 - [x] 2026-12-15 `[ios]` Profile sheet from the user icon: initial on orange→pink gradient, masked number, Edit name, Log out.
 - [x] 2026-12-16 `[ios]` Join card with Reroll before entering a chat you haven't joined (try code `fridaynight`).
 - [x] 2026-12-16 `[web]` Font like Spotify's: Sora + Inter → Figtree (Bradley's request).
+- [x] 2026-12-16 `[ios]` Font like Spotify's: Figtree for headings + body, matching web (Bradley's request).
