@@ -7,6 +7,7 @@ import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
 import { ago, roll, type Msg } from '@/data';
 import { joinChat, send, state, useStore } from '@/useStore';
+import { qr } from '@/qr';
 
 // Chat screen: header (back, icon, name, member count, Invite), message list, composer
 // with "You are <alias> here" and the two send buttons.
@@ -61,6 +62,13 @@ export default function ChatScreen() {
             <Text style={st.jH}>Invite friends</Text>
             <Text style={st.jP}>Share this code. Anyone with it can join.</Text>
             <Text style={st.iCode} selectable>{id}</Text>
+            <View style={st.qr} accessibilityLabel={`QR code for ${id}`}>
+              {qr(id).map((row, y) => (
+                <View key={y} style={{ flexDirection: 'row' }}>
+                  {row.map((d, x) => <View key={x} style={{ width: 5, height: 5, backgroundColor: d ? '#000' : '#fff' }} />)}
+                </View>
+              ))}
+            </View>
             <Pressable
               style={[st.pri, { alignSelf: 'stretch', flex: 0 }]}
               onPress={async () => {
@@ -194,6 +202,7 @@ const st = StyleSheet.create({
   jP: { fontFamily: F[400], fontSize: 14, color: C.mut, textAlign: 'center', lineHeight: 20 },
   iSheet: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 16 },
   iBox: { backgroundColor: C.pane, borderRadius: 24, padding: 24, alignItems: 'center', gap: 10, borderWidth: 1, borderColor: C.line },
+  qr: { backgroundColor: '#fff', padding: 12, borderRadius: 14, marginBottom: 4 },
   iCode: { fontSize: 34, fontFamily: F[800], letterSpacing: 2, color: C.ink, backgroundColor: C.soft, borderRadius: 14, paddingVertical: 16, paddingHorizontal: 10, alignSelf: 'stretch', textAlign: 'center', overflow: 'hidden', marginBottom: 4 },
   jGhost: { flex: 1, backgroundColor: C.soft, borderRadius: 999, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
 });
