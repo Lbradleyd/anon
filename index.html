@@ -1,0 +1,285 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Anon chat</title>
+<meta name="claude:search" content="Anon is an anonymous group chat for friend groups. Log in with a phone number, create a chat, share its code, and everyone joins under a fresh random alias and avatar. Messages can be sent anonymously or under your own name. Orange, playful messaging app layout with a chat list and a conversation view, similar to a group messenger.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--o:#ff5a1f;--o2:#ff8a3d;--pk:#ff2e7e;
+--bg:light-dark(#fff8f3,#140d0a);--pane:light-dark(#ffffff,#1e1511);--ink:light-dark(#1b1210,#fbeee6);
+--mut:light-dark(#7a6a62,#b39d91);--line:light-dark(#f1e2d8,#33251f);--soft:light-dark(#ffe9dc,#3a2419);
+--them:light-dark(#f4ece6,#2a1e19);--r:20px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.brand{font-family:Sora,Inter,sans-serif;margin:0;line-height:1.1}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--o2);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--o);color:#fff}.pri:hover:not(:disabled){background:#ee4a10}
+.out{background:transparent;border:2px solid var(--o);color:var(--o)}
+.ghost{background:var(--soft);color:var(--ink)}
+input,textarea{background:var(--pane);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:16px;min-height:44px;width:100%}
+.app{display:grid;grid-template-columns:minmax(0,1fr);height:100%}
+@media(min-width:820px){.app{grid-template-columns:360px minmax(0,1fr)}.back{display:none}}
+@media(max-width:819px){.app.inchat .feed{display:none}.app:not(.inchat) .chat{display:none}}
+.feed{background:var(--pane);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
+.fhead{padding:18px max(16px,env(safe-area-inset-left,0px)) 12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fhead .acts{display:flex;gap:8px;align-items:center}
+.brand{font-size:30px;font-weight:800;color:var(--o);letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.uicon{width:44px;height:44px;padding:0;flex:none;border-radius:50%;background:linear-gradient(135deg,var(--o),var(--pk));color:#fff;font:800 17px Sora,sans-serif;display:grid;place-items:center}
+.uicon.big{width:68px;height:68px;font-size:28px;margin:0 auto 10px}
+.hero{margin:0 16px 14px;border-radius:var(--r);padding:18px;background:linear-gradient(135deg,var(--o),var(--pk));color:#fff}
+.hero h2{font-size:22px}.hero p{margin:6px 0 12px;opacity:.92;font-size:14px}
+.hero form{display:flex;gap:8px}.hero input{border:0;background:#fff;color:#1b1210}
+.hero .pri{background:#1b1210}
+.join{display:flex;gap:8px;margin:0 16px 10px}
+.list{overflow-y:auto;flex:1;padding:4px 8px 16px}
+.lt{font-size:13px;color:var(--mut);font-weight:600;padding:6px 10px}
+.card{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;border-radius:16px;padding:10px;min-height:68px;font-weight:400}
+.card:hover,.card.on{background:var(--soft)}
+.card .t{font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.card .p{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .tm{color:var(--mut);font-size:12px;font-weight:400;flex:none}
+.gi{width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;font:800 18px Sora,sans-serif}
+.badge{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--soft);color:var(--o)}
+.empty{color:var(--mut);font-size:14px;padding:12px 10px}
+.chat{display:flex;flex-direction:column;height:100%;overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
+.chead{display:flex;align-items:center;gap:10px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px 16px;border-bottom:1px solid var(--line);background:var(--pane)}
+.chead h2{font-size:19px}.chead .sub{font-size:13px;color:var(--mut)}
+.back{padding:0 12px;background:var(--soft)}
+.msgs{flex:1;overflow-y:auto;padding:18px max(16px,3vw);display:flex;flex-direction:column;gap:10px}
+.m{display:flex;gap:8px;align-items:flex-end;max-width:min(560px,86%)}
+.m.me{align-self:flex-end;flex-direction:row-reverse}
+.b{background:var(--them);border-radius:20px 20px 20px 6px;padding:9px 14px;overflow-wrap:anywhere}
+.me .b{background:var(--o);color:#fff;border-radius:20px 20px 6px 20px}
+.who{font-size:12px;font-weight:600;color:var(--mut);margin:0 0 2px 4px}
+.me .who{text-align:right;margin:0 4px 2px 0}
+.named{font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;background:var(--pk);color:#fff;margin-left:6px}
+.av{width:34px;height:34px;flex:none;border-radius:50%}
+.sys{align-self:center;font-size:13px;color:var(--mut);background:var(--soft);border-radius:999px;padding:4px 12px}
+.game{border:2px dashed var(--o);border-radius:16px;padding:10px 14px;color:var(--mut)}
+.comp{border-top:1px solid var(--line);background:var(--pane);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.me-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-bottom:8px;flex-wrap:wrap}
+.me-row b{color:var(--ink)}
+.linkb{background:none;min-height:32px;padding:0 6px;color:var(--o);font-size:13px}
+.comp form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
+.comp textarea{resize:none;height:46px;max-height:140px}
+@media(max-width:520px){.comp form{grid-template-columns:minmax(0,1fr) auto}.comp textarea{grid-column:1/-1}.comp form button{width:100%}}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+.welcome{flex:1;display:grid;place-items:center;text-align:center;padding:24px}
+.welcome svg{width:min(340px,70%);height:auto}
+.welcome h2{font-size:clamp(26px,4vw,40px);margin-top:16px}
+.welcome p{color:var(--mut);max-width:420px;margin:8px auto 0}
+.joincard{margin:auto;max-width:380px;text-align:center;background:var(--pane);border:1px solid var(--line);border-radius:var(--r);padding:28px 22px}
+.joincard .av{width:84px;height:84px;margin:0 auto 10px;display:block}
+.joincard h3{font-size:22px}.joincard p{color:var(--mut);font-size:14px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:9}
+.gate{position:fixed;inset:0;z-index:8;background:var(--bg);display:grid;place-items:center;padding:24px 16px;overflow:auto}
+.gate .box{width:100%;max-width:380px;text-align:center}
+.gate .brand{justify-content:center;font-size:46px}
+.gate h2{font-size:26px;margin:18px 0 6px}.gate p{color:var(--mut);font-size:14px;margin:0 0 16px}
+.gate form{display:grid;gap:10px}
+.ph{display:flex;gap:8px}.ph span{display:grid;place-items:center;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:var(--pane);font-weight:600}
+.code{letter-spacing:.45em;text-align:center;font-size:22px;font-weight:600}
+.demo{font-size:12px;color:var(--mut);margin-top:12px}
+.sheet{position:fixed;inset:0;z-index:8;background:rgba(20,13,10,.45);display:flex;align-items:flex-start;justify-content:flex-end;padding:72px 16px 16px}
+@media(min-width:820px){.sheet{justify-content:flex-start;padding-left:30px}}
+.sheet .box{background:var(--pane);border-radius:var(--r);padding:22px;width:min(320px,100%);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.sheet h3{font-size:20px}.sheet p{color:var(--mut);font-size:14px;margin:4px 0 14px}
+.sheet .col{display:grid;gap:8px}
+@media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
+</style>
+
+<div class="app" id="app">
+  <aside class="feed">
+    <div class="fhead"><div class="brand">anon</div><div class="acts"><button class="ghost" id="testBtn" title="Lets you try anonymous sending before 5 people join">Test mode: off</button><button class="uicon" id="userBtn" aria-label="Your profile">?</button></div></div>
+    <div class="hero">
+      <h2>Start a group chat</h2>
+      <p>Everyone gets a new secret name in each chat. Anonymous sending unlocks at 5 members.</p>
+      <form id="newForm"><input id="newName" maxlength="40" placeholder="Chat name, e.g. Ski trip crew" aria-label="Chat name"><button class="pri">Create</button></form>
+    </div>
+    <form class="join" id="joinForm"><input id="joinCode" maxlength="24" placeholder="Have a code? Paste it" aria-label="Invite code"><button class="out">Join</button></form>
+    <div class="list"><div class="lt">Your chats</div><div id="chats"></div></div>
+  </aside>
+  <main class="chat" id="chat"></main>
+</div>
+
+<script>
+{
+const MIN=5, ADJ="Velvet Neon Sunny Cosmic Quiet Spicy Lucky Fuzzy Brave Sly Mellow Zesty Rogue Misty Golden Turbo Witty Bold Chill Wild Lunar Pixel Toasty Swift Jolly Snowy Crispy Breezy Sneaky Dapper".split(" "),
+ANI="Otter Fox Panda Moose Falcon Koala Badger Lynx Gecko Walrus Puffin Bison Narwhal Raccoon Heron Yak Ferret Mantis Llama Orca Ibis Quokka Tapir Coyote Marmot Owl Wombat Hare Newt Crane".split(" "),
+HUES=["#ff5a1f","#ff2e7e","#ffb020","#7c4dff","#00b894","#0984e3","#e17055","#d63384"];
+const $=s=>document.querySelector(s);
+const h=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==='on')for(const[n,f]of Object.entries(v))e.addEventListener(n,f);else if(a in e&&a!=='style')e[a]=v;else e.setAttribute(a,v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:String(c));return e};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>"abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join('');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const roll=()=>({alias:pick(ADJ)+" "+pick(ANI),seed:Math.floor(Math.random()*1e6)});
+const ago=t=>{if(!t)return'';const s=(Date.now()-t)/1e3;return s<60?'now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':new Date(t).toLocaleDateString([], {month:'short',day:'numeric'})};
+const toast=m=>{const t=h('div',{className:'toast',role:'status'},m);document.body.append(t);setTimeout(()=>t.remove(),2200)};
+
+// Anon avatar: a seeded face (color, eye style, mouth) drawn in SVG
+const NS="http://www.w3.org/2000/svg";
+function avatar(seed,cls='av'){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 40 40');s.setAttribute('class',cls);s.setAttribute('aria-hidden','true');
+ const c=HUES[seed%HUES.length],e=(seed>>3)%3,m=(seed>>5)%3,ex=(seed>>7)%3-1;
+ s.innerHTML=`<circle cx="20" cy="20" r="20" fill="${c}"/><circle cx="31" cy="9" r="7" fill="#fff" opacity=".18"/>`+
+ (e===0?`<circle cx="${14+ex}" cy="17" r="2.6" fill="#1b1210"/><circle cx="${26+ex}" cy="17" r="2.6" fill="#1b1210"/>`:
+  e===1?`<rect x="${10+ex}" y="14" width="8" height="5" rx="2.5" fill="#1b1210"/><rect x="${22+ex}" y="14" width="8" height="5" rx="2.5" fill="#1b1210"/><rect x="${18+ex}" y="15.5" width="4" height="1.6" fill="#1b1210"/>`:
+  `<path d="M${11+ex} 18q3-4 6 0M${23+ex} 18q3-4 6 0" stroke="#1b1210" stroke-width="2.2" fill="none" stroke-linecap="round"/>`)+
+ (m===0?`<path d="M14 25q6 6 12 0" stroke="#1b1210" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:m===1?`<ellipse cx="20" cy="27" rx="3" ry="2.4" fill="#1b1210"/>`:`<path d="M15 26h10" stroke="#1b1210" stroke-width="2.2" stroke-linecap="round"/>`);
+ return s}
+const chatIcon=(c)=>{let n=0;for(const ch of c.id)n+=ch.charCodeAt(0);return h('div',{className:'gi',style:`background:${HUES[n%HUES.length]}`},(c.name||'?').trim()[0].toUpperCase())};
+
+// ---- state ----
+let db=null, chats={}, cur=null, curMsgs=[], unsubMsgs=null, unsubChat=null, lastSend=0;
+let mine=ls.get('anon.mine',{});           // chatId -> {mid, alias, seed} (this browser's membership)
+let myName=ls.get('anon.name','');
+let user=ls.get('anon.user',null);         // {phone,name,since} — UI-only login, kept in this browser, never written to db
+let test=ls.get('anon.test',false);
+const curChat=()=>chats[cur]||{};
+const anonOpen=()=>test||(curChat().members||0)>=MIN;
+
+// ---- account: phone login (UI only; no SMS yet) + user icon ----
+const digits=v=>v.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');
+const fmtPh=d=>d.length<4?d:d.length<7?`(${d.slice(0,3)}) ${d.slice(3)}`:`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6,10)}`;
+const maskPh=p=>'+1 ••• ••• '+(p||'').slice(-4);
+function drawUser(){const b=$('#userBtn');b.textContent=user?.name?user.name.trim()[0].toUpperCase():'?'}
+function gate(){$('.gate')?.remove();let phone='';
+ const box=h('div',{className:'box'});const g=h('div',{className:'gate',role:'dialog',ariaLabel:'Log in to Anon'},box);
+ const step=(title,sub,form,extra)=>{box.replaceChildren(h('div',{className:'brand'},'anon'),h('h2',{},title),h('p',{},sub),form,extra||'');form.querySelector('input')?.focus()};
+ const s1=()=>{const i=h('input',{id:'phoneIn',type:'tel',inputMode:'numeric',autocomplete:'tel-national',placeholder:'(801) 555-0123',maxLength:14,ariaLabel:'Phone number',
+   on:{input:()=>{i.value=fmtPh(digits(i.value).slice(0,10))}}});
+  step('Log in with your phone','We text you a code. Your number is never shown in chats.',
+   h('form',{on:{submit:e=>{e.preventDefault();const d=digits(i.value);if(d.length!==10)return toast('Enter a 10-digit number');phone=d;s2()}}},h('div',{className:'ph'},h('span',{},'+1'),i),h('button',{className:'pri'},'Send code')),
+   h('div',{className:'demo'},'Preview build: no text is sent yet. Any 6-digit code works.'))};
+ const s2=()=>{const i=h('input',{id:'codeIn',className:'code',inputMode:'numeric',autocomplete:'one-time-code',maxLength:6,placeholder:'••••••',ariaLabel:'6-digit code',on:{input:()=>{i.value=i.value.replace(/\D/g,'')}}});
+  step('Enter your code',`Sent to ${fmtPh(phone)}`,
+   h('form',{on:{submit:e=>{e.preventDefault();if(i.value.length!==6)return toast('Enter all 6 digits');s3()}}},i,h('button',{className:'pri'},'Verify'),h('button',{type:'button',className:'linkb',on:{click:s1}},'Change number')))};
+ const s3=()=>{const i=h('input',{id:'nameSet',maxLength:24,value:myName,placeholder:'First name',ariaLabel:'Your name'});
+  step('What do friends call you?','Shown only when you tap Send as me. Anon messages never use it.',
+   h('form',{on:{submit:e=>{e.preventDefault();const n=i.value.trim();if(!n)return toast('Add a name');
+    user={phone:'+1'+phone,name:n,since:Date.now()};ls.set('anon.user',user);myName=n;ls.set('anon.name',n);g.remove();drawUser();drawChat()}}},i,h('button',{className:'pri'},'Start chatting')))};
+ document.body.append(g);s1()}
+function profile(){if(!user)return gate();
+ const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
+ const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('div',{className:'uicon big'},user.name[0].toUpperCase()),h('h3',{},user.name),h('p',{},maskPh(user.phone)+' · stays private'),
+  h('div',{className:'col'},h('button',{className:'ghost',on:{click:()=>{const i=h('input',{maxLength:24,value:user.name,ariaLabel:'Your name'});
+    box.querySelector('.col').replaceChildren(i,h('button',{className:'pri',on:{click:()=>{const n=i.value.trim();if(!n)return;user.name=myName=n;ls.set('anon.user',user);ls.set('anon.name',n);close();drawUser();if(cur)drawChat()}}},'Save'));i.focus()}}},'Edit name'),
+   h('button',{className:'out',on:{click:()=>{user=null;try{localStorage.removeItem('anon.user')}catch{}close();drawUser();gate()}}},'Log out')));
+ const sh=h('div',{className:'sheet',role:'dialog',ariaLabel:'Your profile',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
+
+// ---- message type registry: games plug in here later ----
+const renderers={
+ text:m=>h('div',{className:'b'},m.text),
+ game:m=>h('div',{className:'game'},'Game: '+(m.game||'coming soon')),
+};
+const renderBody=m=>(renderers[m.type]||(()=>h('div',{className:'game'},'Unsupported message')))(m);
+
+// ---- feed ----
+function drawFeed(){const box=$('#chats');box.replaceChildren();
+ const ids=Object.keys(mine).filter(id=>chats[id]).sort((a,b)=>(chats[b].lastTs||chats[b].createdAt||0)-(chats[a].lastTs||chats[a].createdAt||0));
+ if(!ids.length){box.append(h('div',{className:'empty'},db?'No chats yet. Create one above or join with a code.':'Connecting…'));return}
+ for(const id of ids){const c=chats[id],n=c.members||0;
+  box.append(h('button',{className:'card'+(id===cur?' on':''),on:{click:()=>go(id)}},chatIcon(c),
+   h('div',{style:'flex:1'},h('div',{className:'t'},h('span',{},c.name),h('span',{className:'tm'},ago(c.lastTs||c.createdAt))),
+    h('div',{className:'p'},n<MIN?h('span',{className:'badge'},`${n}/${MIN} to unlock`):'',' ',c.lastText?(c.lastWho||'')+': '+c.lastText:'No messages yet'))))}}
+
+// ---- chat pane ----
+function drawChat(){const el=$('#chat');$('#app').classList.toggle('inchat',!!cur);
+ if(!cur){el.replaceChildren(h('div',{className:'welcome'},h('div',{},welcomeArt(),h('h2',{},'Say what you really think'),h('p',{},'Pick a chat on the left, or start one and share the code with at least 4 friends.'))));return}
+ const c=curChat(),me=mine[cur],n=c.members||0;
+ const head=h('div',{className:'chead'},h('button',{className:'back',ariaLabel:'Back to chats',on:{click:()=>go(null)}},'←'),chatIcon({id:cur,name:c.name||'…'}),
+  h('div',{style:'flex:1'},h('h2',{},c.name||'Loading…'),h('div',{className:'sub'},`${n} member${n===1?'':'s'}`,n<MIN?` · ${MIN-n} more to unlock anon`:' · anon unlocked')),
+  h('button',{className:'ghost',on:{click:()=>invite()}},'Invite'));
+ if(!me){el.replaceChildren(head,joinCard());return}
+ const list=h('div',{className:'msgs',id:'msgs'});
+ const ta=h('textarea',{id:'msgText',placeholder:'Message',maxLength:1000,rows:1,ariaLabel:'Message',on:{keydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(anonOpen()?'anon':'named')}},input:()=>{ta.style.height='46px';ta.style.height=Math.min(ta.scrollHeight,140)+'px'}}});
+ const comp=h('div',{className:'comp'},
+  h('div',{className:'me-row'},avatar(me.seed,'av'),h('span',{},'You are ',h('b',{},me.alias),' here'),myName?h('span',{},'· named as ',h('b',{},myName)):'',h('button',{className:'linkb',on:{click:setName}},myName?'Change name':'Set your name')),
+  h('form',{on:{submit:e=>e.preventDefault()}},ta,
+   h('button',{type:'button',className:'pri',id:'sendAnon',disabled:!anonOpen(),title:anonOpen()?'Send under your secret alias':`Unlocks at ${MIN} members`,on:{click:()=>send('anon')}},'Send as Anon'),
+   h('button',{type:'button',className:'out',id:'sendMe',on:{click:()=>send('named')}},'Send as me')),
+  h('div',{className:'hint'},anonOpen()?(test&&n<MIN?'Test mode is on: anon unlocked early. ':'')+'Enter sends anonymously. Shift+Enter for a new line.':`Anonymous sending unlocks at ${MIN} members (${n} now). You can still send as yourself. `,anonOpen()?'':h('button',{className:'linkb',id:'testIn',on:{click:()=>tb.click()}},'Try it now (test mode)')));
+ el.replaceChildren(head,list,comp);drawMsgs(true)}
+
+function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=stick||box.scrollHeight-box.scrollTop-box.clientHeight<80;
+ const me=mine[cur];box.replaceChildren();
+ if(!curMsgs.length)box.append(h('div',{className:'sys'},'No messages yet. Say hi.'));
+ for(const m of curMsgs){const isMe=m.mode==='anon'?m.aid===me?.mid:m.local===ls.get('anon.dev','');
+  const who=m.mode==='anon'?m.alias:m.name;
+  box.append(h('div',{className:'m'+(isMe?' me':'')},m.mode==='anon'?avatar(m.seed):h('div',{className:'av gi',style:'width:34px;height:34px;border-radius:50%;font-size:14px;background:#1b1210'},(m.name||'?')[0].toUpperCase()),
+   h('div',{},h('div',{className:'who'},isMe?'You'+(m.mode==='anon'?' ('+who+')':''):who,m.mode==='named'?h('span',{className:'named'},'named'):'',' · ',ago(m.ts)),renderBody(m))))}
+ if(near)box.scrollTop=box.scrollHeight}
+
+function joinCard(){let r=roll();const av=h('div',{},avatar(r.seed,'av'));const nm=h('h3',{},r.alias);
+ return h('div',{className:'msgs'},h('div',{className:'joincard'},av,h('p',{},'In this chat you will be'),nm,
+  h('p',{},'Nobody, including you, can link this name to your other chats.'),
+  h('div',{className:'row'},h('button',{className:'ghost',on:{click:()=>{r=roll();av.replaceChildren(avatar(r.seed,'av'));nm.textContent=r.alias}}},'Reroll'),
+   h('button',{className:'pri',on:{click:e=>{e.target.disabled=true;join(r).catch(err=>{e.target.disabled=false;toast('Could not join: '+(err.message||err.code||'error'))})}}},'Join chat'))))}
+
+// ---- actions ----
+async function create(name){if(!db)return toast('Still connecting…');const id=rid(8);
+ await db.doc('chats/'+id).set({name,createdAt:Date.now(),members:0});chats[id]={id,name,members:0,createdAt:Date.now()};go(id)}
+async function join(r){const col=db.collection(`chats/${cur}/members`);let snap=await col.get();
+ const taken=new Set(snap.docs.map(d=>d.data().alias));while(taken.has(r.alias))r=roll();
+ const mid=rid(12);await col.doc(mid).set({alias:r.alias,seed:r.seed,joinedAt:Date.now()});
+ snap=await col.get();await db.doc('chats/'+cur).update({members:snap.docs.length});
+ mine[cur]={mid,alias:r.alias,seed:r.seed};ls.set('anon.mine',mine);chats[cur].members=snap.docs.length;drawFeed();drawChat()}
+function setName(){const el=$('.me-row');const i=h('input',{id:'nameIn',value:myName,maxLength:24,placeholder:'Your name',style:'flex:1;min-width:140px'});
+ el.replaceChildren(i,h('button',{className:'pri',on:{click:()=>{myName=i.value.trim();ls.set('anon.name',myName);if(user&&myName){user.name=myName;ls.set('anon.user',user);drawUser()}drawChat()}}},'Save'));i.focus()}
+async function send(mode){const ta=$('#msgText');const text=ta.value.trim();if(!text)return;
+ if(mode==='anon'&&!anonOpen())return toast(`Anon unlocks at ${MIN} members`);
+ if(mode==='named'&&!myName){setName();return toast('Add your name first')}
+ if(Date.now()-lastSend<1500)return toast('Slow down a little');lastSend=Date.now();
+ const me=mine[cur],ts=Date.now();
+ // anon messages carry only the per-chat alias; named ones only the name. Never both.
+ const m=mode==='anon'?{type:'text',mode,text,ts,aid:me.mid,alias:me.alias,seed:me.seed}:{type:'text',mode,text,ts,name:myName,local:dev()};
+ ta.value='';ta.style.height='46px';
+ try{await db.collection(`chats/${cur}/messages`).add(m);
+  await db.doc('chats/'+cur).update({lastText:text.slice(0,80),lastWho:mode==='anon'?me.alias:myName,lastTs:ts})}
+ catch(e){ta.value=text;toast(e.code==='quota_exceeded'?'Chat storage is full':'Not sent: '+(e.message||e.code||'error'))}}
+function dev(){let d=ls.get('anon.dev','');if(!d){d=rid(10);ls.set('anon.dev',d)}return d}
+async function invite(){const t=`Join my Anon chat "${curChat().name}". Open Anon and paste code: ${cur}`;
+ try{await navigator.clipboard.writeText(t);toast('Invite copied: code '+cur)}catch{toast('Invite code: '+cur)}}
+
+function go(id){cur=id;try{history.replaceState(null,'',id?'#c-'+id:location.pathname+location.search)}catch{}
+ unsubMsgs?.();unsubChat?.();unsubMsgs=unsubChat=null;curMsgs=[];drawFeed();drawChat();if(!id||!db)return;
+ unsubChat=db.doc('chats/'+id).onSnapshot(s=>{if(!s.exists){if(!s.metadata?.fromCache){toast('No chat with that code');go(null)}return}
+  const before=chats[id]?.members;chats[id]={id,...s.data()};drawFeed();
+  if(before!==chats[id].members||!$('#msgs'))drawChat();else{const h2=$('.chead h2');if(h2)h2.textContent=chats[id].name}});
+ unsubMsgs=db.collection(`chats/${id}/messages`).orderBy('ts','desc').limit(200).onSnapshot(s=>{curMsgs=s.docs.map(d=>d.data()).reverse();drawMsgs()},e=>toast('Messages failed to load'))}
+
+function welcomeArt(){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 320 220');s.setAttribute('aria-hidden','true');
+ s.innerHTML=`<defs><linearGradient id="g1" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#ff2e7e"/><stop offset="1" stop-color="#ff5a7e"/></linearGradient></defs>
+ <ellipse cx="160" cy="205" rx="120" ry="10" fill="#ff5a1f" opacity=".12"/>
+ <path d="M30 40q0-26 26-26h130q26 0 26 26v62q0 26-26 26H96l-34 28 6-28h-12q-26 0-26-26z" fill="url(#g1)"/>
+ <circle cx="88" cy="70" r="9" fill="#1b1210"/><circle cx="128" cy="70" r="9" fill="#1b1210"/><rect x="72" y="58" width="72" height="8" rx="4" fill="#1b1210" opacity=".9"/><path d="M96 94q12 10 24 0" stroke="#1b1210" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M150 104q0-22 22-22h104q22 0 22 22v50q0 22-22 22h-6l4 26-30-26h-72q-22 0-22-22z" fill="url(#g2)"/>
+ <path d="M196 124q8-8 16 0M236 124q8-8 16 0" stroke="#1b1210" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="224" cy="148" rx="8" ry="6" fill="#1b1210"/>
+ <circle cx="262" cy="40" r="6" fill="#ffb020"/><circle cx="286" cy="64" r="4" fill="#ff5a1f"/><circle cx="22" cy="150" r="5" fill="#ffb020"/>`;return s}
+
+// ---- wiring ----
+$('#newForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#newName').value.trim();if(!n)return $('#newName').focus();$('#newName').value='';create(n).catch(err=>toast('Could not create: '+(err.message||err.code)))});
+$('#joinForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#joinCode').value.trim().replace(/^.*#c-/,'').toLowerCase();if(!/^[a-z0-9]{4,24}$/.test(c))return toast('That code looks wrong');$('#joinCode').value='';go(c)});
+const tb=$('#testBtn');const drawTest=()=>tb.textContent='Test mode: '+(test?'on':'off');drawTest();
+tb.addEventListener('click',()=>{test=!test;ls.set('anon.test',test);drawTest();if(cur)drawChat()});
+$('#userBtn').addEventListener('click',profile);
+window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#c-([a-z0-9]+)$/);if(m&&m[1]!==cur)go(m[1])});
+drawUser();drawFeed();drawChat();if(!user)gate();
+setInterval(()=>{drawFeed()},60000);
+
+(async()=>{db=await window.claude?.use?.('db');
+ if(!db){$('#chats').replaceChildren(h('div',{className:'empty'},'Chat storage is unavailable here. Open Anon on claude.ai while signed in.'));return}
+ const ids=Object.keys(mine);
+ for(const id of ids){try{const s=await db.doc('chats/'+id).get();if(s.exists)chats[id]={id,...s.data()};else if(!s.metadata?.fromCache){delete mine[id]}}catch{}}
+ ls.set('anon.mine',mine);
+ const m=location.hash.match(/^#c-([a-z0-9]+)$/);go(m?m[1]:null)})();
+}
+</script>
+
+</body></html>
