@@ -6,7 +6,6 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 
 ## Bradley's requests
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
-- [ ] `[web]` New look, part 2: light mode (white main, red accents) toggle in the profile sheet. Done when: toggle switches themes.
 - [ ] `[ios]` New look: black main + red accents, matching web. Done when: tsc passes and screens match web.
 - [ ] `[both]` Center buttons that sit off-center (login steps, join card, empty states) (email 2026-12-15). Done when: primary buttons are centered on both apps.
 
@@ -29,6 +28,7 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-16 `[web]` New look, part 2: light mode toggle in the profile sheet (Bradley's request).
 - [x] 2026-12-16 `[web]` New look, part 1: black main + red accents, dark by default (Bradley's request).
 - [x] 2026-12-15 `[web]` v1: feed, chat, create/join by code, aliases + avatars, db messages, two send buttons, 5-member gate + test mode.
 - [x] 2026-12-15 `[web]` Phone login UI + profile sheet.

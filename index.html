@@ -117,6 +117,7 @@ HUES=["#ff5a1f","#ff2e7e","#ffb020","#7c4dff","#00b894","#0984e3","#e17055","#d6
 const $=s=>document.querySelector(s);
 const h=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==='on')for(const[n,f]of Object.entries(v))e.addEventListener(n,f);else if(a in e&&a!=='style')e[a]=v;else e.setAttribute(a,v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:String(c));return e};
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const setTheme=t=>{document.documentElement.dataset.theme=t;ls.set('anon.theme',t)};setTheme(ls.get('anon.theme','dark'));
 const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>"abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join('');
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const roll=()=>({alias:pick(ADJ)+" "+pick(ANI),seed:Math.floor(Math.random()*1e6)});
@@ -170,6 +171,7 @@ function profile(){if(!user)return gate();
  const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('div',{className:'uicon big'},user.name[0].toUpperCase()),h('h3',{},user.name),h('p',{},maskPh(user.phone)+' · stays private'),
   h('div',{className:'col'},h('button',{className:'ghost',on:{click:()=>{const i=h('input',{maxLength:24,value:user.name,ariaLabel:'Your name'});
     box.querySelector('.col').replaceChildren(i,h('button',{className:'pri',on:{click:()=>{const n=i.value.trim();if(!n)return;user.name=myName=n;ls.set('anon.user',user);ls.set('anon.name',n);close();drawUser();if(cur)drawChat()}}},'Save'));i.focus()}}},'Edit name'),
+   h('button',{className:'ghost',id:'themeBtn',ariaPressed:String(document.documentElement.dataset.theme==='light'),on:{click:e=>{const l=document.documentElement.dataset.theme!=='light';setTheme(l?'light':'dark');e.currentTarget.textContent=l?'Dark mode':'Light mode';e.currentTarget.ariaPressed=String(l)}}},document.documentElement.dataset.theme==='light'?'Dark mode':'Light mode'),
    h('button',{className:'out',on:{click:()=>{user=null;try{localStorage.removeItem('anon.user')}catch{}close();drawUser();gate()}}},'Log out')));
  const sh=h('div',{className:'sheet',role:'dialog',ariaLabel:'Your profile',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 
