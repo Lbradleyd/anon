@@ -1,15 +1,15 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Anon chat</title>
-<meta name="claude:search" content="Anon is an anonymous group chat for friend groups. Log in with a phone number, create a chat, share its code, and everyone joins under a fresh random alias and avatar. Messages can be sent anonymously or under your own name. Orange, playful messaging app layout with a chat list and a conversation view, similar to a group messenger.">
+<meta name="claude:search" content="Anon is an anonymous group chat for friend groups. Log in with a phone number, create a chat, share its code, and everyone joins under a fresh random alias and avatar. Messages can be sent anonymously or under your own name. Sleek black-and-red messaging app layout with a chat list and a conversation view, similar to a group messenger.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---o:#ff5a1f;--o2:#ff8a3d;--pk:#ff2e7e;
---bg:light-dark(#fff8f3,#140d0a);--pane:light-dark(#ffffff,#1e1511);--ink:light-dark(#1b1210,#fbeee6);
---mut:light-dark(#7a6a62,#b39d91);--line:light-dark(#f1e2d8,#33251f);--soft:light-dark(#ffe9dc,#3a2419);
---them:light-dark(#f4ece6,#2a1e19);--r:20px}
+:root{color-scheme:dark;
+--o:#e11d2e;--o2:#ff4d5a;--pk:#a50d1c;
+--bg:light-dark(#ffffff,#0a0a0a);--pane:light-dark(#ffffff,#141414);--ink:light-dark(#111111,#f5f5f5);
+--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#ececec,#262626);--soft:light-dark(#fde8ea,#2a1114);
+--them:light-dark(#f2f2f2,#1e1e1e);--r:20px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -19,7 +19,7 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:600}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--o2);outline-offset:2px}
 button:disabled{opacity:.45;cursor:not-allowed}
-.pri{background:var(--o);color:#fff}.pri:hover:not(:disabled){background:#ee4a10}
+.pri{background:var(--o);color:#fff}.pri:hover:not(:disabled){background:#c41626}
 .out{background:transparent;border:2px solid var(--o);color:var(--o)}
 .ghost{background:var(--soft);color:var(--ink)}
 input,textarea{background:var(--pane);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:16px;min-height:44px;width:100%}
@@ -34,8 +34,8 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .uicon.big{width:68px;height:68px;font-size:28px;margin:0 auto 10px}
 .hero{margin:0 16px 14px;border-radius:var(--r);padding:18px;background:linear-gradient(135deg,var(--o),var(--pk));color:#fff}
 .hero h2{font-size:22px}.hero p{margin:6px 0 12px;opacity:.92;font-size:14px}
-.hero form{display:flex;gap:8px}.hero input{border:0;background:#fff;color:#1b1210}
-.hero .pri{background:#1b1210}
+.hero form{display:flex;gap:8px}.hero input{border:0;background:#fff;color:#111}
+.hero .pri{background:#0a0a0a}
 .join{display:flex;gap:8px;margin:0 16px 10px}
 .list{overflow-y:auto;flex:1;padding:4px 8px 16px}
 .lt{font-size:13px;color:var(--mut);font-weight:600;padding:6px 10px}
@@ -255,13 +255,13 @@ function go(id){cur=id;try{history.replaceState(null,'',id?'#c-'+id:location.pat
  unsubMsgs=db.collection(`chats/${id}/messages`).orderBy('ts','desc').limit(200).onSnapshot(s=>{curMsgs=s.docs.map(d=>d.data()).reverse();drawMsgs()},e=>toast('Messages failed to load'))}
 
 function welcomeArt(){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 320 220');s.setAttribute('aria-hidden','true');
- s.innerHTML=`<defs><linearGradient id="g1" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#ff2e7e"/><stop offset="1" stop-color="#ff5a7e"/></linearGradient></defs>
- <ellipse cx="160" cy="205" rx="120" ry="10" fill="#ff5a1f" opacity=".12"/>
+ s.innerHTML=`<defs><linearGradient id="g1" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff4d5a"/><stop offset="1" stop-color="#e11d2e"/></linearGradient><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#a50d1c"/><stop offset="1" stop-color="#e11d2e"/></linearGradient></defs>
+ <ellipse cx="160" cy="205" rx="120" ry="10" fill="#e11d2e" opacity=".12"/>
  <path d="M30 40q0-26 26-26h130q26 0 26 26v62q0 26-26 26H96l-34 28 6-28h-12q-26 0-26-26z" fill="url(#g1)"/>
  <circle cx="88" cy="70" r="9" fill="#1b1210"/><circle cx="128" cy="70" r="9" fill="#1b1210"/><rect x="72" y="58" width="72" height="8" rx="4" fill="#1b1210" opacity=".9"/><path d="M96 94q12 10 24 0" stroke="#1b1210" stroke-width="5" fill="none" stroke-linecap="round"/>
  <path d="M150 104q0-22 22-22h104q22 0 22 22v50q0 22-22 22h-6l4 26-30-26h-72q-22 0-22-22z" fill="url(#g2)"/>
  <path d="M196 124q8-8 16 0M236 124q8-8 16 0" stroke="#1b1210" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="224" cy="148" rx="8" ry="6" fill="#1b1210"/>
- <circle cx="262" cy="40" r="6" fill="#ffb020"/><circle cx="286" cy="64" r="4" fill="#ff5a1f"/><circle cx="22" cy="150" r="5" fill="#ffb020"/>`;return s}
+ <circle cx="262" cy="40" r="6" fill="#ffb020"/><circle cx="286" cy="64" r="4" fill="#e11d2e"/><circle cx="22" cy="150" r="5" fill="#ffb020"/>`;return s}
 
 // ---- wiring ----
 $('#newForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#newName').value.trim();if(!n)return $('#newName').focus();$('#newName').value='';create(n).catch(err=>toast('Could not create: '+(err.message||err.code)))});
