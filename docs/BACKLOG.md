@@ -8,7 +8,6 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[ios]` Phone login screen like the web: +1 number with live (801) 555-0123 formatting → 6-digit code → first name. UI only. Done when: first launch shows it and the name feeds "Send as me".
 - [ ] `[ios]` Profile sheet from the user icon: initial on orange→pink gradient, masked number, Edit name, Log out. Done when: tapping the icon opens it.
 - [ ] `[ios]` Join card with Reroll before entering a chat you haven't joined. Done when: "Join chat" with a code shows the alias + avatar and Reroll works.
 - [ ] `[ios]` Load Sora + Inter fonts (expo-font / @expo-google-fonts) and use them for headings/body. Done when: screenshots show Sora headings.
@@ -33,3 +32,4 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 - [x] 2026-12-15 `[web]` v1: feed, chat, create/join by code, aliases + avatars, db messages, two send buttons, 5-member gate + test mode.
 - [x] 2026-12-15 `[web]` Phone login UI + profile sheet.
 - [x] 2026-12-15 `[ios]` Expo app started: feed + chat screens, avatars, two send buttons, gate + test mode, sample data.
+- [x] 2026-12-15 `[ios]` Phone login screen: +1 number with live formatting → 6-digit code → first name (feeds "Send as me").

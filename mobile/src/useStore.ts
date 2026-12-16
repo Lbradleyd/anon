@@ -14,7 +14,15 @@ export function useStore() {
   return store;
 }
 
-export const state = { test: false, myName: 'Bradley' };
+export type User = { phone: string; name: string; since: number };
+// UI-only login (no SMS yet). Kept in memory; the name feeds "Send as me".
+export const state: { test: boolean; myName: string; user: User | null } = { test: false, myName: 'Bradley', user: null };
+
+export function login(phone: string, name: string) {
+  state.user = { phone: '+1' + phone, name, since: Date.now() };
+  state.myName = name;
+  emit();
+}
 
 export function setTest(v: boolean) {
   state.test = v;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, HUES, MIN, R } from '@/theme';
 import { ago } from '@/data';
@@ -22,6 +22,8 @@ export default function Feed() {
     setName('');
     router.push(`/chat/${createChat(n)}`);
   };
+
+  if (!state.user) return <Redirect href="/login" />;
 
   return (
     <View style={[st.wrap, { paddingTop: ins.top }]}>
