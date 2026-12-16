@@ -2,18 +2,20 @@ import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 import { C, HUES, MIN, R, F } from '@/theme';
 import { ago } from '@/data';
 import { Initial, Profile } from '@/Profile';
 import { createChat, openCode, setTest, state, useStore } from '@/useStore';
 
-// Home feed: brand header, "Start a group chat" hero card, join-by-code row, chat list.
+// Home feed: brand header with a compact compose (pencil) button that opens a new-chat row, join-by-code row, chat list.
 export default function Feed() {
   const s = useStore();
   const ins = useSafeAreaInsets();
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [prof, setProf] = useState(false);
+  const [compose, setCompose] = useState(false);
   const ids = Object.keys(s.mine)
     .filter((id) => s.chats[id])
     .sort((a, b) => (s.chats[b].lastTs || s.chats[b].createdAt) - (s.chats[a].lastTs || s.chats[a].createdAt));
@@ -22,6 +24,7 @@ export default function Feed() {
     const n = name.trim();
     if (!n) return;
     setName('');
+    setCompose(false);
     router.push(`/chat/${createChat(n)}`);
   };
 
@@ -43,22 +46,34 @@ export default function Feed() {
           <Pressable style={st.ghost} onPress={() => setTest(!state.test)}>
             <Text style={st.ghostT}>Test mode: {state.test ? 'on' : 'off'}</Text>
           </Pressable>
+          <Pressable
+            accessibilityLabel="New chat"
+            accessibilityState={{ expanded: compose }}
+            style={[st.cbtn, compose && { backgroundColor: C.o }]}
+            onPress={() => setCompose(!compose)}
+          >
+            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={compose ? '#fff' : C.ink} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
+              <Path d="M17.5 2.5a2.1 2.1 0 0 1 3 3L12 14l-4 1 1-4z" />
+            </Svg>
+          </Pressable>
           <Pressable accessibilityLabel="Your profile" onPress={() => setProf(true)}>
             <Initial size={40} />
           </Pressable>
         </View>
       </View>
 
-      <View style={st.hero}>
-        <Text style={st.heroH}>Start a group chat</Text>
-        <Text style={st.heroP}>Everyone gets a new secret name in each chat. Anonymous sending unlocks at {MIN} members.</Text>
-        <View style={st.row}>
-          <TextInput style={[st.input, st.heroIn]} value={name} onChangeText={setName} placeholder="Chat name, e.g. Ski trip crew" placeholderTextColor={C.mut} maxLength={40} onSubmitEditing={create} returnKeyType="go" />
-          <Pressable style={st.dark} onPress={create}>
-            <Text style={st.priT}>Create</Text>
-          </Pressable>
+      {compose ? (
+        <View style={st.newbox}>
+          <View style={st.row}>
+            <TextInput style={[st.input, { flex: 1, minWidth: 0 }]} value={name} onChangeText={setName} placeholder="New chat name, e.g. Ski trip crew" placeholderTextColor={C.mut} maxLength={40} onSubmitEditing={create} returnKeyType="go" autoFocus />
+            <Pressable style={st.pri} onPress={create}>
+              <Text style={st.priT}>Create</Text>
+            </Pressable>
+          </View>
+          <Text style={st.hint}>Everyone gets a new secret name in each chat. Anonymous sending unlocks at {MIN} members.</Text>
         </View>
-      </View>
+      ) : null}
 
       <View style={[st.row, { marginHorizontal: 16, marginBottom: 10 }]}>
         <TextInput style={[st.input, { flex: 1 }]} value={code} onChangeText={setCode} placeholder="Have a code? Paste it" placeholderTextColor={C.mut} autoCapitalize="none" onSubmitEditing={join} returnKeyType="go" />
@@ -72,7 +87,7 @@ export default function Feed() {
         data={ids}
         keyExtractor={(id) => id}
         contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: ins.bottom + 16 }}
-        ListEmptyComponent={<Text style={st.empty}>No chats yet. Create one above or join with a code.</Text>}
+        ListEmptyComponent={<Text style={st.empty}>No chats yet. Tap the pencil to start one, or join with a code.</Text>}
         renderItem={({ item: id }) => {
           const c = s.chats[id];
           let n = 0;
@@ -108,13 +123,12 @@ const st = StyleSheet.create({
   acts: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   ghost: { backgroundColor: C.soft, borderRadius: 999, minHeight: 40, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center' },
   ghostT: { color: C.ink, fontFamily: F[600], fontSize: 14 },
-  hero: { marginHorizontal: 16, marginBottom: 14, borderRadius: R, padding: 18, backgroundColor: C.o, experimental_backgroundImage: `linear-gradient(135deg, ${C.o}, ${C.pk})` } as any,
-  heroH: { color: '#fff', fontSize: 22, fontFamily: F[800] },
-  heroP: { color: '#fff', opacity: 0.92, fontFamily: F[400], fontSize: 14, marginTop: 6, marginBottom: 12, lineHeight: 20 },
+  cbtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  newbox: { marginHorizontal: 16, marginBottom: 10 },
+  hint: { color: C.mut, fontFamily: F[400], fontSize: 12, marginTop: 6, marginHorizontal: 4 },
   row: { flexDirection: 'row', gap: 8 },
   input: { backgroundColor: C.pane, borderWidth: 2, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, minHeight: 46, fontFamily: F[400], fontSize: 16, color: C.ink },
-  heroIn: { flex: 1, minWidth: 0, borderWidth: 0 },
-  dark: { flexShrink: 0, backgroundColor: C.ink, borderRadius: 999, paddingHorizontal: 18, justifyContent: 'center', alignItems: 'center', minHeight: 46 },
+  pri: { flexShrink: 0, backgroundColor: C.o, borderRadius: 999, paddingHorizontal: 18, justifyContent: 'center', alignItems: 'center', minHeight: 46 },
   priT: { color: '#fff', fontFamily: F[700], fontSize: 16 },
   out: { flexShrink: 0, borderWidth: 2, borderColor: C.o, borderRadius: 999, paddingHorizontal: 18, justifyContent: 'center', alignItems: 'center', minHeight: 46 },
   outT: { color: C.o, fontFamily: F[700], fontSize: 16 },

@@ -26,6 +26,7 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-16 `[both]` Compact "new chat" button like Messenger/WhatsApp: pencil icon in the header opens a small name row; big hero card removed (Bradley's request).
 - [x] 2026-12-16 `[both]` Center buttons that sat off-center: login steps, join card, empty states (Bradley's request).
 - [x] 2026-12-16 `[ios]` New look: black main + red accents, matching web (Bradley's request).
 - [x] 2026-12-16 `[web]` New look, part 2: light mode toggle in the profile sheet (Bradley's request).
