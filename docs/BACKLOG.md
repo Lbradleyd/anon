@@ -6,9 +6,13 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 
 ## Bradley's requests
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
+- [ ] `[ios]` Font like Spotify's: load Figtree (@expo-google-fonts/figtree) for headings + body, matching web (email 2026-12-15 10:06 PM). Done when: tsc passes and screens use Figtree.
+- [ ] `[web]` New look, part 1: black main color with red accents (dark default), replacing orange/pink tokens; make it sleek (email 2026-12-15). Done when: web uses black + red everywhere.
+- [ ] `[web]` New look, part 2: light mode (white main, red accents) toggle in the profile sheet. Done when: toggle switches themes.
+- [ ] `[ios]` New look: black main + red accents, matching web. Done when: tsc passes and screens match web.
+- [ ] `[both]` Center buttons that sit off-center (login steps, join card, empty states) (email 2026-12-15). Done when: primary buttons are centered on both apps.
 
 ## Up next
-- [ ] `[ios]` Load Sora + Inter fonts (expo-font / @expo-google-fonts) and use them for headings/body. Done when: screenshots show Sora headings.
 - [ ] `[ios]` Hero card orange→pink gradient (expo-linear-gradient). Done when: hero matches the web gradient.
 - [ ] `[both]` Invite sheet: shows the join code big, Copy button, and a QR code of the code (idea 2026-12-15, Proposed). Done when: Invite opens it on both apps.
 - [ ] `[web]` Phone layout: Test mode toggle reachable inside a chat (move to chat header menu). Done when: phone view can toggle test mode without going back.
@@ -33,3 +37,4 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 - [x] 2026-12-15 `[ios]` Phone login screen: +1 number with live formatting → 6-digit code → first name (feeds "Send as me").
 - [x] 2026-12-15 `[ios]` Profile sheet from the user icon: initial on orange→pink gradient, masked number, Edit name, Log out.
 - [x] 2026-12-16 `[ios]` Join card with Reroll before entering a chat you haven't joined (try code `fridaynight`).
+- [x] 2026-12-16 `[web]` Font like Spotify's: Sora + Inter → Figtree (Bradley's request).
