@@ -13,6 +13,7 @@ Anon is a website-first group chat for friend groups. Everyone in a chat gets a 
 | `index.html` | The whole app: one self-contained HTML page (HTML + CSS + JS). |
 | `docs/MVP.md` | Snapshot of the MVP plan doc: concept, features, anonymity mechanics, build plan, ideas, needs work, build log. |
 | `docs/CHANGELOG.md` | One line per build run. |
+| `mobile/` | The iOS app (Expo / React Native). See [`mobile/README.md`](mobile/README.md) to run it on your iPhone with Expo Go. |
 | `CLAUDE.md` | How the scheduled build runs work on this repo. |
 
 ## How it runs

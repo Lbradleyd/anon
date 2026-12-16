@@ -1,0 +1,43 @@
+// Front-end only: an in-memory store with sample chats, so screens can be built and
+// screenshotted before the real backend exists. The shape mirrors the web app's db:
+//   chat    { id, name, members, lastText, lastWho, lastTs }
+//   member  { mid, alias, seed }            (this device's identity in that chat)
+//   message anon:  { type, mode:'anon',  text, ts, aid, alias, seed }
+//           named: { type, mode:'named', text, ts, name, mine }
+// Anon messages never carry a name; named ones never carry an alias.
+
+const ADJ = 'Velvet Neon Sunny Cosmic Quiet Spicy Lucky Fuzzy Brave Sly Mellow Zesty Rogue Misty Golden Turbo Witty Bold Chill Wild Lunar Pixel Toasty Swift Jolly Snowy Crispy Breezy Sneaky Dapper'.split(' ');
+const ANI = 'Otter Fox Panda Moose Falcon Koala Badger Lynx Gecko Walrus Puffin Bison Narwhal Raccoon Heron Yak Ferret Mantis Llama Orca Ibis Quokka Tapir Coyote Marmot Owl Wombat Hare Newt Crane'.split(' ');
+const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+export const roll = () => ({ alias: pick(ADJ) + ' ' + pick(ANI), seed: Math.floor(Math.random() * 1e6) });
+export const rid = (n: number) => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
+
+export type Chat = { id: string; name: string; members: number; lastText?: string; lastWho?: string; lastTs?: number; createdAt: number };
+export type Me = { mid: string; alias: string; seed: number };
+export type Msg = { id: string; type: 'text'; mode: 'anon' | 'named'; text: string; ts: number; aid?: string; alias?: string; seed?: number; name?: string; mine?: boolean };
+
+const now = Date.now();
+export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]> } = {
+  chats: {
+    ski: { id: 'ski', name: 'Ski trip crew', members: 7, createdAt: now - 864e5, lastText: 'who is actually driving saturday', lastWho: 'Cosmic Walrus', lastTs: now - 4 * 6e4 },
+    rm: { id: 'rm', name: 'Roommates', members: 3, createdAt: now - 3 * 864e5, lastText: 'dishes. again.', lastWho: 'Jake', lastTs: now - 2 * 36e5 },
+  },
+  mine: {
+    ski: { mid: 'me1', alias: 'Velvet Otter', seed: 4242 },
+    rm: { mid: 'me2', alias: 'Lucky Heron', seed: 913 },
+  },
+  msgs: {
+    ski: [
+      { id: 'a', type: 'text', mode: 'anon', text: 'honestly alta > snowbird and I will not be taking questions', ts: now - 30 * 6e4, aid: 'x1', alias: 'Spicy Moose', seed: 77 },
+      { id: 'b', type: 'text', mode: 'named', text: 'I can drive if someone covers gas', ts: now - 12 * 6e4, name: 'Bradley', mine: true },
+      { id: 'c', type: 'text', mode: 'anon', text: 'who is actually driving saturday', ts: now - 4 * 6e4, aid: 'x2', alias: 'Cosmic Walrus', seed: 5120 },
+    ],
+    rm: [{ id: 'd', type: 'text', mode: 'named', text: 'dishes. again.', ts: now - 2 * 36e5, name: 'Jake' }],
+  },
+};
+
+export const ago = (t?: number) => {
+  if (!t) return '';
+  const s = (Date.now() - t) / 1e3;
+  return s < 60 ? 'now' : s < 3600 ? Math.floor(s / 60) + 'm' : s < 86400 ? Math.floor(s / 3600) + 'h' : new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
+};

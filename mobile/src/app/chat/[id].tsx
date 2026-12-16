@@ -1,0 +1,145 @@
+import { useRef, useState } from 'react';
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Avatar } from '@/Avatar';
+import { C, HUES, MIN } from '@/theme';
+import { ago, type Msg } from '@/data';
+import { send, state, useStore } from '@/useStore';
+
+// Chat screen: header (back, icon, name, member count, Invite), message list, composer
+// with "You are <alias> here" and the two send buttons.
+export default function ChatScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const s = useStore();
+  const ins = useSafeAreaInsets();
+  const [text, setText] = useState('');
+  const list = useRef<FlatList<Msg>>(null);
+  const c = s.chats[id];
+  const me = s.mine[id];
+  if (!c || !me) return null;
+  const n = c.members;
+  const open = state.test || n >= MIN;
+  let h = 0;
+  for (const ch of id) h += ch.charCodeAt(0);
+
+  const go = (mode: 'anon' | 'named') => {
+    const t = text.trim();
+    if (!t || (mode === 'anon' && !open)) return;
+    send(id, mode, t);
+    setText('');
+    setTimeout(() => list.current?.scrollToEnd({ animated: true }), 50);
+  };
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={[st.head, { paddingTop: ins.top + 8 }]}>
+        <Pressable style={st.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityLabel="Back to chats">
+          <Text style={st.backT}>←</Text>
+        </Pressable>
+        <View style={[st.gi, { backgroundColor: HUES[h % HUES.length] }]}>
+          <Text style={st.giT}>{c.name.trim()[0].toUpperCase()}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={st.h2} numberOfLines={1}>{c.name}</Text>
+          <Text style={st.sub}>
+            {n} member{n === 1 ? '' : 's'} · {n < MIN ? `${MIN - n} more to unlock anon` : 'anon unlocked'}
+          </Text>
+        </View>
+        <Pressable style={st.ghost}>
+          <Text style={st.ghostT}>Invite</Text>
+        </Pressable>
+      </View>
+
+      <FlatList
+        ref={list}
+        data={s.msgs[id] || []}
+        keyExtractor={(m) => m.id}
+        contentContainerStyle={{ padding: 16, gap: 10 }}
+        onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
+        ListEmptyComponent={<Text style={st.sys}>No messages yet. Say hi.</Text>}
+        renderItem={({ item: m }) => {
+          const mine = m.mode === 'anon' ? m.aid === me.mid : !!m.mine;
+          const who = m.mode === 'anon' ? m.alias : m.name;
+          return (
+            <View style={[st.m, mine && st.mMe]}>
+              {m.mode === 'anon' ? (
+                <Avatar seed={m.seed || 0} />
+              ) : (
+                <View style={st.named0}>
+                  <Text style={st.named0T}>{(m.name || '?')[0].toUpperCase()}</Text>
+                </View>
+              )}
+              <View style={{ flexShrink: 1 }}>
+                <Text style={[st.who, mine && { textAlign: 'right' }]}>
+                  {mine ? 'You' + (m.mode === 'anon' ? ` (${who})` : '') : who}
+                  {m.mode === 'named' ? '  ' : ''}
+                  {m.mode === 'named' ? <Text style={st.namedTag}> named </Text> : null} · {ago(m.ts)}
+                </Text>
+                <View style={[st.b, mine && st.bMe]}>
+                  <Text style={[st.bT, mine && { color: '#fff' }]}>{m.text}</Text>
+                </View>
+              </View>
+            </View>
+          );
+        }}
+      />
+
+      <View style={[st.comp, { paddingBottom: ins.bottom + 10 }]}>
+        <View style={st.meRow}>
+          <Avatar seed={me.seed} size={26} />
+          <Text style={st.meT}>
+            You are <Text style={st.meB}>{me.alias}</Text> here · named as <Text style={st.meB}>{state.myName}</Text>
+          </Text>
+        </View>
+        <TextInput style={st.input} value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={C.mut} multiline maxLength={1000} />
+        <View style={st.btns}>
+          <Pressable style={[st.pri, !open && { opacity: 0.45 }]} disabled={!open} onPress={() => go('anon')}>
+            <Text style={st.priT}>Send as Anon</Text>
+          </Pressable>
+          <Pressable style={st.out} onPress={() => go('named')}>
+            <Text style={st.outT}>Send as me</Text>
+          </Pressable>
+        </View>
+        <Text style={st.hint}>
+          {open
+            ? (state.test && n < MIN ? 'Test mode is on: anon unlocked early.' : 'Anon messages show only your secret name.')
+            : `Anonymous sending unlocks at ${MIN} members (${n} now). You can still send as yourself.`}
+        </Text>
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+const st = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingBottom: 12, backgroundColor: C.pane, borderBottomWidth: 1, borderBottomColor: C.line },
+  back: { backgroundColor: C.soft, borderRadius: 999, width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  backT: { fontSize: 18, color: C.ink, fontWeight: '700' },
+  gi: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  giT: { color: '#fff', fontWeight: '800', fontSize: 17 },
+  h2: { fontSize: 18, fontWeight: '800', color: C.ink },
+  sub: { fontSize: 13, color: C.mut },
+  ghost: { backgroundColor: C.soft, borderRadius: 999, minHeight: 40, paddingHorizontal: 14, justifyContent: 'center' },
+  ghostT: { color: C.ink, fontWeight: '600' },
+  sys: { alignSelf: 'center', fontSize: 13, color: C.mut, backgroundColor: C.soft, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, overflow: 'hidden' },
+  m: { flexDirection: 'row', gap: 8, alignItems: 'flex-end', maxWidth: '86%' },
+  mMe: { alignSelf: 'flex-end', flexDirection: 'row-reverse' },
+  who: { fontSize: 12, fontWeight: '600', color: C.mut, marginHorizontal: 4, marginBottom: 2 },
+  namedTag: { fontSize: 11, color: '#fff', backgroundColor: C.pk, fontWeight: '700' },
+  b: { backgroundColor: C.them, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderBottomRightRadius: 20, borderBottomLeftRadius: 6, paddingHorizontal: 14, paddingVertical: 9 },
+  bMe: { backgroundColor: C.o, borderBottomLeftRadius: 20, borderBottomRightRadius: 6 },
+  bT: { fontSize: 16, color: C.ink, lineHeight: 22 },
+  named0: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' },
+  named0T: { color: '#fff', fontWeight: '800', fontSize: 14 },
+  comp: { backgroundColor: C.pane, borderTopWidth: 1, borderTopColor: C.line, paddingHorizontal: 16, paddingTop: 10, gap: 8 },
+  meRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  meT: { fontSize: 13, color: C.mut, flexShrink: 1 },
+  meB: { color: C.ink, fontWeight: '700' },
+  input: { backgroundColor: C.pane, borderWidth: 2, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, minHeight: 46, maxHeight: 140, fontSize: 16, color: C.ink },
+  btns: { flexDirection: 'row', gap: 8 },
+  pri: { flex: 1, backgroundColor: C.o, borderRadius: 999, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
+  priT: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  out: { flex: 1, borderWidth: 2, borderColor: C.o, borderRadius: 999, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
+  outT: { color: C.o, fontWeight: '700', fontSize: 16 },
+  hint: { fontSize: 12, color: C.mut },
+});

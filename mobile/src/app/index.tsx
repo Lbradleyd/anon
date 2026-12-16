@@ -1,0 +1,121 @@
+import { useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { C, HUES, MIN, R } from '@/theme';
+import { ago } from '@/data';
+import { createChat, setTest, state, useStore } from '@/useStore';
+
+// Home feed: brand header, "Start a group chat" hero card, join-by-code row, chat list.
+export default function Feed() {
+  const s = useStore();
+  const ins = useSafeAreaInsets();
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const ids = Object.keys(s.mine)
+    .filter((id) => s.chats[id])
+    .sort((a, b) => (s.chats[b].lastTs || s.chats[b].createdAt) - (s.chats[a].lastTs || s.chats[a].createdAt));
+
+  const create = () => {
+    const n = name.trim();
+    if (!n) return;
+    setName('');
+    router.push(`/chat/${createChat(n)}`);
+  };
+
+  return (
+    <View style={[st.wrap, { paddingTop: ins.top }]}>
+      <View style={st.head}>
+        <Text style={st.brand}>anon</Text>
+        <View style={st.acts}>
+          <Pressable style={st.ghost} onPress={() => setTest(!state.test)}>
+            <Text style={st.ghostT}>Test mode: {state.test ? 'on' : 'off'}</Text>
+          </Pressable>
+          <View style={st.uicon}>
+            <Text style={st.uiconT}>{state.myName[0]}</Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={st.hero}>
+        <Text style={st.heroH}>Start a group chat</Text>
+        <Text style={st.heroP}>Everyone gets a new secret name in each chat. Anonymous sending unlocks at {MIN} members.</Text>
+        <View style={st.row}>
+          <TextInput style={[st.input, st.heroIn]} value={name} onChangeText={setName} placeholder="Chat name, e.g. Ski trip crew" placeholderTextColor={C.mut} maxLength={40} onSubmitEditing={create} returnKeyType="go" />
+          <Pressable style={st.dark} onPress={create}>
+            <Text style={st.priT}>Create</Text>
+          </Pressable>
+        </View>
+      </View>
+
+      <View style={[st.row, { marginHorizontal: 16, marginBottom: 10 }]}>
+        <TextInput style={[st.input, { flex: 1 }]} value={code} onChangeText={setCode} placeholder="Have a code? Paste it" placeholderTextColor={C.mut} autoCapitalize="none" />
+        <Pressable style={st.out} onPress={() => setCode('')}>
+          <Text style={st.outT}>Join</Text>
+        </Pressable>
+      </View>
+
+      <Text style={st.lt}>Your chats</Text>
+      <FlatList
+        data={ids}
+        keyExtractor={(id) => id}
+        contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: ins.bottom + 16 }}
+        ListEmptyComponent={<Text style={st.empty}>No chats yet. Create one above or join with a code.</Text>}
+        renderItem={({ item: id }) => {
+          const c = s.chats[id];
+          let n = 0;
+          for (const ch of id) n += ch.charCodeAt(0);
+          return (
+            <Pressable style={({ pressed }) => [st.card, pressed && { backgroundColor: C.soft }]} onPress={() => router.push(`/chat/${id}`)}>
+              <View style={[st.gi, { backgroundColor: HUES[n % HUES.length] }]}>
+                <Text style={st.giT}>{c.name.trim()[0].toUpperCase()}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <View style={st.t}>
+                  <Text style={st.cname} numberOfLines={1}>{c.name}</Text>
+                  <Text style={st.tm}>{ago(c.lastTs || c.createdAt)}</Text>
+                </View>
+                <Text style={st.p} numberOfLines={1}>
+                  {c.members < MIN ? <Text style={st.badge}> {c.members}/{MIN} to unlock </Text> : null}
+                  {c.members < MIN ? ' ' : ''}
+                  {c.lastText ? `${c.lastWho}: ${c.lastText}` : 'No messages yet'}
+                </Text>
+              </View>
+            </Pressable>
+          );
+        }}
+      />
+    </View>
+  );
+}
+
+const st = StyleSheet.create({
+  wrap: { flex: 1, backgroundColor: C.pane },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12 },
+  brand: { fontSize: 32, fontWeight: '800', color: C.o, letterSpacing: -0.6 },
+  acts: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  ghost: { backgroundColor: C.soft, borderRadius: 999, minHeight: 40, paddingHorizontal: 14, justifyContent: 'center' },
+  ghostT: { color: C.ink, fontWeight: '600', fontSize: 14 },
+  uicon: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.pk, alignItems: 'center', justifyContent: 'center' },
+  uiconT: { color: '#fff', fontWeight: '800', fontSize: 16 },
+  hero: { marginHorizontal: 16, marginBottom: 14, borderRadius: R, padding: 18, backgroundColor: C.o, experimental_backgroundImage: `linear-gradient(135deg, ${C.o}, ${C.pk})` } as any,
+  heroH: { color: '#fff', fontSize: 22, fontWeight: '800' },
+  heroP: { color: '#fff', opacity: 0.92, fontSize: 14, marginTop: 6, marginBottom: 12, lineHeight: 20 },
+  row: { flexDirection: 'row', gap: 8 },
+  input: { backgroundColor: C.pane, borderWidth: 2, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, minHeight: 46, fontSize: 16, color: C.ink },
+  heroIn: { flex: 1, minWidth: 0, borderWidth: 0 },
+  dark: { flexShrink: 0, backgroundColor: C.ink, borderRadius: 999, paddingHorizontal: 18, justifyContent: 'center', minHeight: 46 },
+  priT: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  out: { flexShrink: 0, borderWidth: 2, borderColor: C.o, borderRadius: 999, paddingHorizontal: 18, justifyContent: 'center', minHeight: 46 },
+  outT: { color: C.o, fontWeight: '700', fontSize: 16 },
+  lt: { fontSize: 13, color: C.mut, fontWeight: '600', paddingHorizontal: 18, paddingVertical: 6 },
+  empty: { color: C.mut, fontSize: 14, padding: 12 },
+  card: { flexDirection: 'row', gap: 12, alignItems: 'center', borderRadius: 16, padding: 10, minHeight: 68 },
+  gi: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  giT: { color: '#fff', fontWeight: '800', fontSize: 19 },
+  t: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  cname: { fontWeight: '700', fontSize: 16, color: C.ink, flexShrink: 1 },
+  tm: { color: C.mut, fontSize: 12 },
+  p: { color: C.mut, fontSize: 14, marginTop: 2 },
+  badge: { color: C.o, backgroundColor: C.soft, fontWeight: '600', fontSize: 12 },
+});
