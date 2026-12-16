@@ -71,6 +71,12 @@ export function joinChat(id: string, r: { alias: string; seed: number }) {
   emit();
 }
 
+// Reports: front end only, kept in memory; stores chat + message time, never who reported or who sent.
+export const reports: { chat: string; ts: number; at: number }[] = [];
+export function report(chat: string, ts: number) {
+  if (!reports.some((x) => x.chat === chat && x.ts === ts)) reports.push({ chat, ts, at: Date.now() });
+}
+
 export function send(id: string, mode: 'anon' | 'named', text: string) {
   const me = store.mine[id];
   const ts = Date.now();

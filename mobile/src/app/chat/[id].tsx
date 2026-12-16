@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
 import { ago, roll, type Msg } from '@/data';
-import { joinChat, send, state, useStore } from '@/useStore';
+import { joinChat, report, send, state, useStore } from '@/useStore';
 import { qr } from '@/qr';
 
 // Chat screen: header (back, icon, name, member count, Invite), message list, composer
@@ -20,6 +20,9 @@ export default function ChatScreen() {
   const [r, setR] = useState(roll);
   const [inv, setInv] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [rep, setRep] = useState<Msg | null>(null);
+  const [toast, setToast] = useState('');
+  const flash = (t: string) => (setToast(t), setTimeout(() => setToast(''), 2200));
   const c = s.chats[id];
   const me = s.mine[id];
   if (!c) return null;
@@ -84,6 +87,28 @@ export default function ChatScreen() {
         </Pressable>
       </Modal>
 
+      <Modal visible={!!rep} transparent animationType="fade" onRequestClose={() => setRep(null)}>
+        <Pressable style={st.iSheet} onPress={() => setRep(null)}>
+          <Pressable style={st.iBox} onPress={() => {}} accessibilityLabel="Report message">
+            <Text style={st.jH}>Report message?</Text>
+            <Text style={st.jP}>The chat creator will review it. The sender won't know it was you.</Text>
+            <Text style={st.rQuote} numberOfLines={4}>{(rep?.text || '').slice(0, 200) || '(no text)'}</Text>
+            <Pressable
+              style={[st.pri, { alignSelf: 'stretch', flex: 0 }]}
+              onPress={() => {
+                if (rep) report(id, rep.ts);
+                setRep(null);
+                flash('Reported. Thanks for keeping it kind.');
+              }}>
+              <Text style={st.priT}>Report</Text>
+            </Pressable>
+            <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setRep(null)}>
+              <Text style={st.ghostT}>Cancel</Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
       {!me ? (
         <View style={st.jWrap}>
           <View style={st.jCard}>
@@ -128,9 +153,13 @@ export default function ChatScreen() {
                   {m.mode === 'named' ? '  ' : ''}
                   {m.mode === 'named' ? <Text style={st.namedTag}> named </Text> : null} · {ago(m.ts)}
                 </Text>
-                <View style={[st.b, mine && st.bMe]}>
+                <Pressable
+                  style={[st.b, mine && st.bMe]}
+                  onLongPress={mine ? undefined : () => setRep(m)}
+                  delayLongPress={350}
+                  accessibilityHint={mine ? undefined : 'Long-press to report'}>
                   <Text style={[st.bT, mine && { color: '#fff' }]}>{m.text}</Text>
-                </View>
+                </Pressable>
               </View>
             </View>
           );
@@ -161,6 +190,11 @@ export default function ChatScreen() {
       </View>
       </>
       )}
+      {toast ? (
+        <View style={[st.toast, { top: ins.top + 70 }]} pointerEvents="none" accessibilityLiveRegion="polite">
+          <Text style={st.toastT}>{toast}</Text>
+        </View>
+      ) : null}
     </KeyboardAvoidingView>
   );
 }
@@ -204,5 +238,8 @@ const st = StyleSheet.create({
   iBox: { backgroundColor: C.pane, borderRadius: 24, padding: 24, alignItems: 'center', gap: 10, borderWidth: 1, borderColor: C.line },
   qr: { backgroundColor: '#fff', padding: 12, borderRadius: 14, marginBottom: 4 },
   iCode: { fontSize: 34, fontFamily: F[800], letterSpacing: 2, color: C.ink, backgroundColor: C.soft, borderRadius: 14, paddingVertical: 16, paddingHorizontal: 10, alignSelf: 'stretch', textAlign: 'center', overflow: 'hidden', marginBottom: 4 },
+  rQuote: { alignSelf: 'stretch', fontFamily: F[400], fontSize: 15, color: C.ink, backgroundColor: C.soft, borderRadius: 14, padding: 12, overflow: 'hidden' },
+  toast: { position: 'absolute', alignSelf: 'center', backgroundColor: C.ink, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
+  toastT: { color: C.bg, fontFamily: F[600], fontSize: 14 },
   jGhost: { flex: 1, backgroundColor: C.soft, borderRadius: 999, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
 });

@@ -22,3 +22,4 @@ One line per build run: date — what changed (technical note); next; issues.
 - 2026-12-16 11:55 — Invite sheet QR (both): dependency-free QR encoder (byte mode, EC L, v1-4, mask 0) in `mobile/src/qr.ts`, same code inlined as `qr()`/`qrSvg()` in index.html; web renders an SVG, iOS a grid of Views. Verified decode with jsQR.
 - 2026-12-16 12:50 — [web] Chat header ⋯ menu (`chatMenu()`): Test mode toggle (proxies #testBtn) + Invite friends; one document click listener closes it. Phone view no longer has to go back to the feed to toggle test mode.
 - 2026-12-16 13:55 — [web] Report a message: ⋯ on others' bubbles (hover) + contextmenu opens a Report sheet with a quote; saves {chat, ts, at} to localStorage anon.reports (no reporter/sender ids); toast confirms.
+- 2026-12-16 14:50 — [ios] Report a message: long-press others' bubbles opens a Report modal (quote, Report/Cancel) and a toast; reports kept in memory (chat + ts only) via report() in useStore.ts.
