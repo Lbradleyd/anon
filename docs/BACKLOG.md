@@ -8,7 +8,6 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[ios]` Join card with Reroll before entering a chat you haven't joined. Done when: "Join chat" with a code shows the alias + avatar and Reroll works.
 - [ ] `[ios]` Load Sora + Inter fonts (expo-font / @expo-google-fonts) and use them for headings/body. Done when: screenshots show Sora headings.
 - [ ] `[ios]` Hero card orange→pink gradient (expo-linear-gradient). Done when: hero matches the web gradient.
 - [ ] `[both]` Invite sheet: shows the join code big, Copy button, and a QR code of the code (idea 2026-12-15, Proposed). Done when: Invite opens it on both apps.
@@ -33,3 +32,4 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 - [x] 2026-12-15 `[ios]` Expo app started: feed + chat screens, avatars, two send buttons, gate + test mode, sample data.
 - [x] 2026-12-15 `[ios]` Phone login screen: +1 number with live formatting → 6-digit code → first name (feeds "Send as me").
 - [x] 2026-12-15 `[ios]` Profile sheet from the user icon: initial on orange→pink gradient, masked number, Edit name, Log out.
+- [x] 2026-12-16 `[ios]` Join card with Reroll before entering a chat you haven't joined (try code `fridaynight`).

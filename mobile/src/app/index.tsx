@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, HUES, MIN, R } from '@/theme';
 import { ago } from '@/data';
 import { Initial, Profile } from '@/Profile';
-import { createChat, setTest, state, useStore } from '@/useStore';
+import { createChat, openCode, setTest, state, useStore } from '@/useStore';
 
 // Home feed: brand header, "Start a group chat" hero card, join-by-code row, chat list.
 export default function Feed() {
@@ -23,6 +23,13 @@ export default function Feed() {
     if (!n) return;
     setName('');
     router.push(`/chat/${createChat(n)}`);
+  };
+
+  const join = () => {
+    const id = openCode(code);
+    if (!id) return;
+    setCode('');
+    router.push(`/chat/${id}`);
   };
 
   if (!state.user) return <Redirect href="/login" />;
@@ -54,8 +61,8 @@ export default function Feed() {
       </View>
 
       <View style={[st.row, { marginHorizontal: 16, marginBottom: 10 }]}>
-        <TextInput style={[st.input, { flex: 1 }]} value={code} onChangeText={setCode} placeholder="Have a code? Paste it" placeholderTextColor={C.mut} autoCapitalize="none" />
-        <Pressable style={st.out} onPress={() => setCode('')}>
+        <TextInput style={[st.input, { flex: 1 }]} value={code} onChangeText={setCode} placeholder="Have a code? Paste it" placeholderTextColor={C.mut} autoCapitalize="none" onSubmitEditing={join} returnKeyType="go" />
+        <Pressable style={st.out} onPress={join}>
           <Text style={st.outT}>Join</Text>
         </Pressable>
       </View>

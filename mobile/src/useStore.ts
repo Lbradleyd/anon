@@ -51,6 +51,26 @@ export function createChat(name: string) {
   return id;
 }
 
+// Join by code: unknown codes open an empty chat (front end only, no lookup yet).
+export function openCode(raw: string) {
+  const id = raw.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!id) return null;
+  if (!store.chats[id]) {
+    store.chats[id] = { id, name: 'Chat ' + id, members: 0, createdAt: Date.now() };
+    store.msgs[id] = [];
+  }
+  return id;
+}
+
+// Takes the alias shown on the join card; rerolls if someone in the chat already uses it.
+export function joinChat(id: string, r: { alias: string; seed: number }) {
+  const taken = new Set((store.msgs[id] || []).map((m) => m.alias).filter(Boolean));
+  while (taken.has(r.alias)) r = roll();
+  store.mine[id] = { mid: rid(12), ...r };
+  store.chats[id].members += 1;
+  emit();
+}
+
 export function send(id: string, mode: 'anon' | 'named', text: string) {
   const me = store.mine[id];
   const ts = Date.now();

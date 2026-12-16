@@ -4,8 +4,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN } from '@/theme';
-import { ago, type Msg } from '@/data';
-import { send, state, useStore } from '@/useStore';
+import { ago, roll, type Msg } from '@/data';
+import { joinChat, send, state, useStore } from '@/useStore';
 
 // Chat screen: header (back, icon, name, member count, Invite), message list, composer
 // with "You are <alias> here" and the two send buttons.
@@ -15,9 +15,10 @@ export default function ChatScreen() {
   const ins = useSafeAreaInsets();
   const [text, setText] = useState('');
   const list = useRef<FlatList<Msg>>(null);
+  const [r, setR] = useState(roll);
   const c = s.chats[id];
   const me = s.mine[id];
-  if (!c || !me) return null;
+  if (!c) return null;
   const n = c.members;
   const open = state.test || n >= MIN;
   let h = 0;
@@ -51,6 +52,25 @@ export default function ChatScreen() {
         </Pressable>
       </View>
 
+      {!me ? (
+        <View style={st.jWrap}>
+          <View style={st.jCard}>
+            <Avatar seed={r.seed} size={72} />
+            <Text style={st.jP}>In this chat you will be</Text>
+            <Text style={st.jH}>{r.alias}</Text>
+            <Text style={st.jP}>Nobody, including you, can link this name to your other chats.</Text>
+            <View style={[st.btns, { alignSelf: 'stretch', marginTop: 8 }]}>
+              <Pressable style={st.jGhost} onPress={() => setR(roll())}>
+                <Text style={st.ghostT}>Reroll</Text>
+              </Pressable>
+              <Pressable style={st.pri} onPress={() => joinChat(id, r)}>
+                <Text style={st.priT}>Join chat</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      ) : (
+      <>
       <FlatList
         ref={list}
         data={s.msgs[id] || []}
@@ -107,6 +127,8 @@ export default function ChatScreen() {
             : `Anonymous sending unlocks at ${MIN} members (${n} now). You can still send as yourself.`}
         </Text>
       </View>
+      </>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -142,4 +164,9 @@ const st = StyleSheet.create({
   out: { flex: 1, borderWidth: 2, borderColor: C.o, borderRadius: 999, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
   outT: { color: C.o, fontWeight: '700', fontSize: 16 },
   hint: { fontSize: 12, color: C.mut },
+  jWrap: { flex: 1, justifyContent: 'center', padding: 20 },
+  jCard: { backgroundColor: C.pane, borderRadius: 24, padding: 24, alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line },
+  jH: { fontSize: 24, fontWeight: '800', color: C.ink, textAlign: 'center' },
+  jP: { fontSize: 14, color: C.mut, textAlign: 'center', lineHeight: 20 },
+  jGhost: { flex: 1, backgroundColor: C.soft, borderRadius: 999, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
 });

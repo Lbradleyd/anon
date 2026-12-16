@@ -21,6 +21,8 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
   chats: {
     ski: { id: 'ski', name: 'Ski trip crew', members: 7, createdAt: now - 864e5, lastText: 'who is actually driving saturday', lastWho: 'Cosmic Walrus', lastTs: now - 4 * 6e4 },
     rm: { id: 'rm', name: 'Roommates', members: 3, createdAt: now - 3 * 864e5, lastText: 'dishes. again.', lastWho: 'Jake', lastTs: now - 2 * 36e5 },
+    // Not joined yet: try the join card with code "fridaynight".
+    fridaynight: { id: 'fridaynight', name: 'Friday night', members: 6, createdAt: now - 2 * 864e5, lastText: 'karaoke or bowling', lastWho: 'Neon Badger', lastTs: now - 50 * 6e4 },
   },
   mine: {
     ski: { mid: 'me1', alias: 'Velvet Otter', seed: 4242 },
@@ -32,6 +34,7 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
       { id: 'b', type: 'text', mode: 'named', text: 'I can drive if someone covers gas', ts: now - 12 * 6e4, name: 'Bradley', mine: true },
       { id: 'c', type: 'text', mode: 'anon', text: 'who is actually driving saturday', ts: now - 4 * 6e4, aid: 'x2', alias: 'Cosmic Walrus', seed: 5120 },
     ],
+    fridaynight: [{ id: 'e', type: 'text', mode: 'anon', text: 'karaoke or bowling', ts: now - 50 * 6e4, aid: 'x3', alias: 'Neon Badger', seed: 3301 }],
     rm: [{ id: 'd', type: 'text', mode: 'named', text: 'dishes. again.', ts: now - 2 * 36e5, name: 'Jake' }],
   },
 };
