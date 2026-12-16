@@ -55,6 +55,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .m.me{align-self:flex-end;flex-direction:row-reverse}
 .b{background:var(--them);border-radius:20px 20px 20px 6px;padding:9px 14px;overflow-wrap:anywhere}
 .me .b{background:var(--o);color:#fff;border-radius:20px 20px 6px 20px}
+.rep{background:none;border:0;color:var(--mut);font:inherit;font-size:13px;cursor:pointer;padding:0 4px;opacity:0;transition:opacity .15s}.m:hover .rep,.rep:focus-visible{opacity:1}@media(hover:none){.rep{display:none}}.rquote{background:var(--soft);border-radius:14px;padding:10px 12px;margin:0 0 14px;font-size:14px;text-align:left;overflow-wrap:anywhere;max-height:90px;overflow:hidden}
 .who{font-size:12px;font-weight:600;color:var(--mut);margin:0 0 2px 4px}
 .me .who{text-align:right;margin:0 4px 2px 0}
 .named{font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;background:var(--pk);color:#fff;margin-left:6px}
@@ -218,8 +219,8 @@ function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=stick||b
  if(!curMsgs.length)box.append(h('div',{className:'sys'},'No messages yet. Say hi.'));
  for(const m of curMsgs){const isMe=m.mode==='anon'?m.aid===me?.mid:m.local===ls.get('anon.dev','');
   const who=m.mode==='anon'?m.alias:m.name;
-  box.append(h('div',{className:'m'+(isMe?' me':'')},m.mode==='anon'?avatar(m.seed):h('div',{className:'av gi',style:'width:34px;height:34px;border-radius:50%;font-size:14px;background:#1b1210'},(m.name||'?')[0].toUpperCase()),
-   h('div',{},h('div',{className:'who'},isMe?'You'+(m.mode==='anon'?' ('+who+')':''):who,m.mode==='named'?h('span',{className:'named'},'named'):'',' · ',ago(m.ts)),renderBody(m))))}
+  box.append(h('div',{className:'m'+(isMe?' me':''),on:isMe?{}:{contextmenu:e=>{e.preventDefault();report(m)}}},m.mode==='anon'?avatar(m.seed):h('div',{className:'av gi',style:'width:34px;height:34px;border-radius:50%;font-size:14px;background:#1b1210'},(m.name||'?')[0].toUpperCase()),
+   h('div',{},h('div',{className:'who'},isMe?'You'+(m.mode==='anon'?' ('+who+')':''):who,m.mode==='named'?h('span',{className:'named'},'named'):'',' · ',ago(m.ts),isMe?'':h('button',{className:'rep',title:'Report',ariaLabel:'Report message',on:{click:()=>report(m)}},'⋯')),renderBody(m))))}
  if(near)box.scrollTop=box.scrollHeight}
 
 function joinCard(){let r=roll();const av=h('div',{},avatar(r.seed,'av'));const nm=h('h3',{},r.alias);
@@ -262,6 +263,13 @@ function invite(){const t=`Join my Anon chat "${curChat().name}". Open Anon and 
   h('div',{className:'col'},h('button',{className:'pri',on:{click:copy}},'Copy invite'),h('button',{className:'ghost',on:{click:close}},'Done')));
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Invite friends',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 
+// Report: front end only, kept in this browser (anon.reports); stores chat + message time, never who reported or who sent
+function report(m){const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
+ const send=()=>{const r=ls.get('anon.reports',[]);if(!r.some(x=>x.chat===cur&&x.ts===m.ts)){r.push({chat:cur,ts:m.ts,at:Date.now()});ls.set('anon.reports',r)}close();toast('Reported. Thanks for keeping it kind.')};
+ const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('h3',{},'Report message?'),h('p',{},'The chat creator will review it. The sender won\'t know it was you.'),
+  h('div',{className:'rquote'},String(m.text||'').slice(0,200)||'(no text)'),
+  h('div',{className:'col'},h('button',{className:'pri',id:'reportBtn',on:{click:send}},'Report'),h('button',{className:'ghost',on:{click:close}},'Cancel')));
+ const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Report message',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 function go(id){cur=id;try{history.replaceState(null,'',id?'#c-'+id:location.pathname+location.search)}catch{}
  unsubMsgs?.();unsubChat?.();unsubMsgs=unsubChat=null;curMsgs=[];drawFeed();drawChat();if(!id||!db)return;
  unsubChat=db.doc('chats/'+id).onSnapshot(s=>{if(!s.exists){if(!s.metadata?.fromCache){toast('No chat with that code');go(null)}return}
