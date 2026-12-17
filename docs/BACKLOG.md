@@ -8,7 +8,7 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[both]` Anonymous reactions: tap-and-hold a bubble for 6 emoji; show counts only, never who (idea 2026-12-15, Proposed).
+- [ ] `[ios]` Anonymous reactions, part 2: long-press sheet gets the 6-emoji row; count pills under bubbles, tap to toggle, matching web.
 - [ ] `[both]` Unread counts on feed cards (track last-read timestamp per chat locally).
 - [ ] `[web]` Live presence: "Live" dot on feed cards + anonymous "someone is typing" line (room capability).
 - [ ] `[both]` Game platform: plugin interface on the message `type` registry + a test "poll" plugin.
@@ -24,6 +24,7 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-16 `[web]` Anonymous reactions, part 1: ⋯ / right-click / long-press sheet opens with 6 emoji; count pills under bubbles (counts only, never who), tap to toggle.
 - [x] 2026-12-16 `[ios]` Creator tools, part 3: delete for everyone + mute alias in the long-press sheet, matching web.
 - [x] 2026-12-16 `[web]` Creator tools, part 2: creator can mute/unmute an alias from the message sheet; that alias's anon messages are hidden for everyone (creator sees them dimmed with a "muted" tag).
 - [x] 2026-12-16 `[web]` Creator tools, part 1: the chat's creator gets "Delete for everyone" in the ⋯ message sheet; removed messages show "Message removed by the chat creator".
