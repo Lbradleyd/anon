@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from 'react';
-import { store, rid, roll, type Chat, type Msg } from './data';
+import { store, codeIn, rid, roll, type Chat, type Msg } from './data';
 import { preview } from './messages';
 
 // Minimal pub/sub so every screen re-renders when the in-memory store changes.
@@ -54,7 +54,7 @@ export function createChat(name: string) {
 
 // Join by code: unknown codes open an empty chat (front end only, no lookup yet).
 export function openCode(raw: string) {
-  const id = raw.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+  const id = codeIn(raw).replace(/[^a-z0-9]/g, '');
   if (!id) return null;
   if (!store.chats[id]) {
     store.chats[id] = { id, name: 'Chat ' + id, members: 0, createdAt: Date.now() };

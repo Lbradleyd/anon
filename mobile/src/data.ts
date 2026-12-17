@@ -11,6 +11,15 @@ const ADJ = 'Velvet Neon Sunny Cosmic Quiet Spicy Lucky Fuzzy Brave Sly Mellow Z
 const ANI = 'Otter Fox Panda Moose Falcon Koala Badger Lynx Gecko Walrus Puffin Bison Narwhal Raccoon Heron Yak Ferret Mantis Llama Orca Ibis Quokka Tapir Coyote Marmot Owl Wombat Hare Newt Crane'.split(' ');
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 export const roll = () => ({ alias: pick(ADJ) + ' ' + pick(ANI), seed: Math.floor(Math.random() * 1e6) });
+// Invite links open the web app straight on the join card (claude.ai passes only a plain #name, so #join-<code>).
+// The iOS app also opens anon://join/<code> (src/app/join/[code].tsx).
+export const WEB = 'https://claude.ai/artifact/9S6vo5sqSKc4ayAFgsWoSQ';
+export const linkOf = (code: string) => `${WEB}#join-${code}`;
+// Pulls the code out of a pasted invite link (#join-x, ?join=x, /join/x, #c-x) or returns the text as typed.
+export const codeIn = (t: string) => {
+  const m = t.trim().match(/(?:#join-|[?&]join=|\/join\/|#c-)([a-z0-9]{4,24})/i);
+  return (m ? m[1] : t).trim().toLowerCase();
+};
 export const rid = (n: number) => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
 
 // count = messages ever sent (drives unread pills); here = other people in the chat right now (simulated live presence).

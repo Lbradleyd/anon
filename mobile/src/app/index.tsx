@@ -55,7 +55,7 @@ export default function Feed() {
     const id = openCode(code);
     if (!id) return;
     setCode('');
-    router.push(`/chat/${id}`);
+    router.push({ pathname: '/chat/[id]', params: s.mine[id] ? { id } : { id, invited: '1' } });
   };
 
   if (!state.user) return <Redirect href="/login" />;
@@ -99,7 +99,7 @@ export default function Feed() {
       ) : null}
 
       <View style={[st.row, { marginHorizontal: 16, marginBottom: 10 }]}>
-        <TextInput style={[st.input, { flex: 1 }]} value={code} onChangeText={setCode} placeholder="Have a code? Paste it" placeholderTextColor={C.mut} autoCapitalize="none" onSubmitEditing={join} returnKeyType="go" />
+        <TextInput style={[st.input, { flex: 1 }]} value={code} onChangeText={setCode} placeholder="Paste a code or invite link" placeholderTextColor={C.mut} autoCapitalize="none" onSubmitEditing={join} returnKeyType="go" />
         <Pressable style={st.out} onPress={join}>
           <Text style={st.outT}>Join</Text>
         </Pressable>

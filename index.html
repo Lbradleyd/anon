@@ -103,7 +103,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .sheet .col{display:grid;gap:8px}
 .rxpick{display:flex;justify-content:space-between;gap:4px;margin:0 0 14px}.rxpick button{font-size:24px;background:var(--soft);border:0;border-radius:50%;width:42px;height:42px;cursor:pointer}.rxpick button:hover{transform:scale(1.15)}
 .rxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.rx{font-size:12px;background:var(--soft);color:var(--ink);border:1px solid transparent;border-radius:999px;padding:2px 8px;cursor:pointer}.rx.on{border-color:#ff5a1f}
-.iqr{line-height:0;margin:0 auto 14px;border-radius:14px;overflow:hidden;width:150px}.sheet.invite{align-items:center;justify-content:center;padding:16px}.ctitle{flex:1;min-width:0;background:none;border:0;padding:4px 6px;margin:-4px -6px;border-radius:12px;text-align:left;color:inherit;font:inherit;cursor:pointer}.ctitle:hover{background:var(--soft)}.ctitle h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.info .gi{margin:0 auto 10px;width:56px;height:56px;font-size:24px;border-radius:18px}.gbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 4px}.gbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--pk),var(--o),var(--o2));border-radius:99px}.gtxt{font-size:13px;color:var(--mut);margin-bottom:14px}
+.invban{background:var(--soft);border-radius:14px;padding:10px 12px;margin:-6px 0 16px;font-size:14px}.invban span{color:var(--mut)}.ilink{width:100%;font-size:13px;text-align:center;margin:0 0 8px;color:var(--mut)}.icode.sm{font-size:15px;padding:6px 10px;margin:0 auto 12px;display:inline-block;letter-spacing:1px}.iqr{line-height:0;margin:0 auto 14px;border-radius:14px;overflow:hidden;width:150px}.sheet.invite{align-items:center;justify-content:center;padding:16px}.ctitle{flex:1;min-width:0;background:none;border:0;padding:4px 6px;margin:-4px -6px;border-radius:12px;text-align:left;color:inherit;font:inherit;cursor:pointer}.ctitle:hover{background:var(--soft)}.ctitle h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.info .gi{margin:0 auto 10px;width:56px;height:56px;font-size:24px;border-radius:18px}.gbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 4px}.gbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--pk),var(--o),var(--o2));border-radius:99px}.gtxt{font-size:13px;color:var(--mut);margin-bottom:14px}
 .rate{margin:0 16px 6px;padding:8px 12px;border-radius:12px;background:var(--soft);color:var(--mut);font-size:13px;text-align:center}.rate[hidden]{display:none}
 .replist{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto;margin:0 0 12px;text-align:left}.repitem{background:var(--soft);border-radius:14px;padding:10px 12px}.repitem .rquote{background:none;padding:0;margin:0 0 8px}.repmeta{font-size:12px;color:var(--mut);margin-bottom:8px}.repbtns{display:flex;gap:6px;flex-wrap:wrap}.repbtns button{padding:6px 12px;font-size:13px;min-height:0}.ime{display:flex;align-items:center;gap:10px;text-align:left;background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:14px}.ime .av{width:38px;height:38px;flex:none}.ime small{display:block;color:var(--mut);font-size:12px}.renrow{display:flex;gap:8px}.renrow input{flex:1;min-width:0}.danger{color:var(--o2)!important}.lwarn{font-size:13px;color:var(--mut);margin:0 0 4px}.icode{font:800 34px/1.1 Figtree,sans-serif;letter-spacing:.06em;color:var(--ink);background:var(--soft);border-radius:14px;padding:16px 10px;margin:0 0 14px;word-break:break-all;user-select:all}
 @media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
@@ -116,7 +116,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
       <form id="newForm"><input id="newName" maxlength="40" placeholder="New chat name, e.g. Ski trip crew" aria-label="Chat name"><button class="pri">Create</button></form>
       <p>Everyone gets a new secret name in each chat. Anonymous sending unlocks at 5 members.</p>
     </div>
-    <form class="join" id="joinForm"><input id="joinCode" maxlength="24" placeholder="Have a code? Paste it" aria-label="Invite code"><button class="out">Join</button></form>
+    <form class="join" id="joinForm"><input id="joinCode" maxlength="200" placeholder="Paste a code or invite link" aria-label="Invite code"><button class="out">Join</button></form>
     <div class="list"><div class="lt">Your chats</div><div id="chats"></div></div>
   </aside>
   <main class="chat" id="chat"></main>
@@ -155,6 +155,12 @@ let mine=ls.get('anon.mine',{});           // chatId -> {mid, alias, seed} (this
 let myName=ls.get('anon.name','');
 let user=ls.get('anon.user',null);         // {phone,name,since} — UI-only login, kept in this browser, never written to db
 let test=ls.get('anon.test',false);
+// Invite links: claude.ai passes only a plain #name to the page, so links are <artifact>#join-<code>; ?join=<code> also works when the page is opened directly.
+const WEB='https://claude.ai/artifact/9S6vo5sqSKc4ayAFgsWoSQ',linkOf=c=>WEB+'#join-'+c;
+const codeIn=t=>{t=String(t||'').trim();const m=t.match(/(?:#join-|[?&]join=|\/join\/|#c-)([a-z0-9]{4,24})/i);return (m?m[1]:t).toLowerCase()};
+const hashCode=()=>{const m=location.hash.match(/^#(c|join)-([a-z0-9]{4,24})$/i);if(m)return {code:m[2].toLowerCase(),invited:m[1]==='join'};
+ const q=location.search.match(/[?&]join=([a-z0-9]{4,24})/i);return q?{code:q[1].toLowerCase(),invited:true}:null};
+let invited=null;                          // chat code this browser arrived at through an invite link
 let reads=ls.get('anon.read',{});         // chatId -> {n,ts} last-read message count + timestamp (this browser only)
 function markRead(id){const c=chats[id];if(!c)return;reads[id]={n:c.count||0,ts:c.lastTs||0};ls.set('anon.read',reads)}
 // ---- live: who is in a chat right now (room presence). Presence carries only a hashed chat tag and a typing flag: never a name, alias or member id. ----
@@ -271,7 +277,8 @@ function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=stick||b
  if(near)box.scrollTop=box.scrollHeight}
 
 function joinCard(){let r=roll();const av=h('div',{},avatar(r.seed,'av'));const nm=h('h3',{},r.alias);
- return h('div',{className:'msgs'},h('div',{className:'joincard'},av,h('p',{},'In this chat you will be'),nm,
+ const c=curChat(),n=c.members||0,inv=invited===cur;
+ return h('div',{className:'msgs'},h('div',{className:'joincard',id:'joinCard'},inv?h('div',{className:'invban',id:'inviteBanner'},'You\'re invited to ',h('b',{},c.name||'this chat'),h('span',{},` · ${n} member${n===1?'':'s'}`)):'',av,h('p',{},'In this chat you will be'),nm,
   h('p',{},'Nobody, including you, can link this name to your other chats.'),
   h('div',{className:'row'},h('button',{className:'ghost',on:{click:()=>{r=roll();av.replaceChildren(avatar(r.seed,'av'));nm.textContent=r.alias}}},'Reroll'),
    h('button',{className:'pri',on:{click:e=>{e.target.disabled=true;join(r).catch(err=>{e.target.disabled=false;toast('Could not join: '+(err.message||err.code||'error'))})}}},'Join chat'))))}
@@ -332,13 +339,14 @@ function dev(){let d=ls.get('anon.dev','');if(!d){d=rid(10);ls.set('anon.dev',d)
 // QR encoder (byte mode, EC L, v1-4, mask 0); same as mobile/src/qr.ts
 const qr=(()=>{const DATA = [0, 19, 34, 55, 80], ECC = [0, 7, 10, 15, 20];const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) {z = (z << 1) ^ ((z >>> 7) * 0x11d);z ^= ((y >>> i) & 1) * x} return z; };function qr(text) {const bytes = Array.from(unescape(encodeURIComponent(text)), (c) => c.charCodeAt(0));let v = 1;while (v < 4 && bytes.length + 2 > DATA[v])v++;const cap = DATA[v], n = ECC[v], size = 17 + 4 * v;const bits = [], put = (val, len) => { for (let i = len - 1; i >= 0; i--)bits.push((val >>> i) & 1); };put(4, 4);put(bytes.length, 8);bytes.slice(0, cap - 2).forEach((b) => put(b, 8));put(0, Math.min(4, cap * 8 - bits.length));while (bits.length % 8)bits.push(0);const data = [];for (let i = 0; i < bits.length; i += 8)data.push(parseInt(bits.slice(i, i + 8).join(''), 2));for (let p = 0xec; data.length < cap; p ^= 0xec ^ 0x11)data.push(p);const div = Array(n).fill(0);div[n - 1] = 1;for (let i = 0, r = 1; i < n; i++, r = mul(r, 2))for (let j = 0; j < n; j++) {div[j] = mul(div[j], r);if (j + 1 < n)div[j] ^= div[j + 1]}const rem = Array(n).fill(0);for (const b of data) {const f = b ^ rem.shift();rem.push(0);for (let i = 0; i < n; i++)rem[i] ^= mul(div[i], f)}const all = data.concat(rem);const m = Array.from({ length: size }, () => Array(size).fill(false)), fn = m.map((r) => r.map(() => false));const set = (x, y, d) => { m[y][x] = d; fn[y][x] = true; };for (let i = 0; i < size; i++) {set(6, i, i % 2 === 0);set(i, 6, i % 2 === 0)}for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]])for (let dy = -4; dy <= 4; dy++)for (let dx = -4; dx <= 4; dx++) {const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;if (x >= 0 && x < size && y >= 0 && y < size)set(x, y, d !== 2 && d !== 4)}if (v > 1) {const p = size - 7;for (let dy = -2; dy <= 2; dy++)for (let dx = -2; dx <= 2; dx++)set(p + dx, p + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1)}let f = 1 << 3;for (let i = 0; i < 10; i++)f = (f << 1) ^ ((f >>> 9) * 0x537);f = ((1 << 13) | f) ^ 0x5412;const fb = (i) => ((f >>> i) & 1) === 1;for (let i = 0; i <= 5; i++)set(8, i, fb(i));set(8, 7, fb(6));set(8, 8, fb(7));set(7, 8, fb(8));for (let i = 9; i < 15; i++)set(14 - i, 8, fb(i));for (let i = 0; i < 8; i++)set(size - 1 - i, 8, fb(i));for (let i = 8; i < 15; i++)set(8, size - 15 + i, fb(i));set(8, size - 8, true);let k = 0;for (let right = size - 1; right >= 1; right -= 2) {if (right === 6)right = 5;for (let vert = 0; vert < size; vert++)for (let j = 0; j < 2; j++) {const x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - vert : vert;if (!fn[y][x]) {if (k < all.length * 8) {m[y][x] = ((all[k >>> 3] >>> (7 - (k & 7))) & 1) === 1;k++}if ((x + y) % 2 === 0)m[y][x] = !m[y][x]}}}return m}return qr})();
 const qrSvg=t=>{const m=qr(t),n=m.length;let d='';m.forEach((r,y)=>r.forEach((v,x)=>{if(v)d+=`M${x} ${y}h1v1h-1z`}));return `<svg viewBox="-2 -2 ${n+4} ${n+4}" width="150" height="150" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n+4}" height="${n+4}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`};
-function invite(){const t=`Join my Anon chat "${curChat().name}". Open Anon and paste code: ${cur}`;
+function invite(){const link=linkOf(cur),t=`Join my Anon chat "${curChat().name}": ${link}\n(or open Anon and paste code: ${cur})`;
  const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
- const copy=async()=>{try{await navigator.clipboard.writeText(t);toast('Invite copied');close()}catch{toast('Copy failed: code '+cur)}};
- const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('h3',{},'Invite friends'),h('p',{},'Share this code. Anyone with it can join.'),
-  h('div',{className:'icode',id:'inviteCode'},cur),
-  h('div',{className:'iqr',id:'inviteQr',innerHTML:qrSvg(cur),ariaLabel:'QR code for '+cur}),
-  h('div',{className:'col'},h('button',{className:'pri',on:{click:copy}},'Copy invite'),h('button',{className:'ghost',on:{click:close}},'Done')));
+ const copy=async(x,msg)=>{try{await navigator.clipboard.writeText(x);toast(msg);close()}catch{toast('Copy failed. Code: '+cur)}};
+ const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('h3',{},'Invite friends'),h('p',{},'Send the link or show the QR. Anyone with it can join.'),
+  h('div',{className:'iqr',id:'inviteQr',innerHTML:qrSvg(link),ariaLabel:'QR code for the invite link'}),
+  h('input',{className:'ilink',id:'inviteLink',value:link,readOnly:true,ariaLabel:'Invite link',on:{focus:e=>e.target.select()}}),
+  h('div',{className:'icode sm',id:'inviteCode',title:'Invite code'},cur),
+  h('div',{className:'col'},h('button',{className:'pri',id:'copyLink',on:{click:()=>copy(t,'Invite link copied')}},'Copy invite link'),h('button',{className:'out',id:'copyCode',on:{click:()=>copy(cur,'Code copied')}},'Copy code only'),h('button',{className:'ghost',on:{click:close}},'Done')));
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Invite friends',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 
 // Chat info: members + gate progress, your alias here, Invite, Rename (creator only), Leave chat
@@ -403,7 +411,7 @@ function report(m,isMe){const own=isOwner();const close=()=>{sh.remove();documen
   h('div',{className:'rquote'},preview(m).slice(0,200)||'(no text)'),
   h('div',{className:'col'},own?h('button',{className:'pri',id:'delBtn',on:{click:()=>{close();delMsg(m)}}},'Delete for everyone'):'',own&&!isMe&&m.mode==='anon'&&m.aid?(mt=>h('button',{className:'out',id:'muteBtn',on:{click:()=>{close();muteAlias(m,!mt)}}},(mt?'Unmute ':'Mute ')+m.alias))((chats[cur]?.muted||[]).includes(m.aid)):'',isMe?'':h('button',{className:own?'out':'pri',id:'reportBtn',on:{click:send}},'Report'),h('button',{className:'ghost',on:{click:close}},'Cancel')));
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Message options',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
-function go(id){cur=id;try{history.replaceState(null,'',id?'#c-'+id:location.pathname+location.search)}catch{}
+function go(id){cur=id;try{const q=location.search.replace(/([?&])join=[^&]*&?/,'$1').replace(/[?&]$/,'');history.replaceState(null,'',location.pathname+q+(id?'#c-'+id:''))}catch{}
  unsubMsgs?.();unsubChat?.();unsubMsgs=unsubChat=null;curMsgs=[];if(id)markRead(id);clearTimeout(typingOff);typingAt=0;setPresence({chat:id?tagOf(id):null,typing:false});drawFeed();drawChat();if(!id||!db)return;
  unsubChat=db.doc('chats/'+id).onSnapshot(s=>{if(!s.exists){if(!s.metadata?.fromCache){toast('No chat with that code');go(null)}return}
   const before=chats[id]?.members;chats[id]={id,...s.data()};if(id===cur)markRead(id);drawFeed();
@@ -423,12 +431,12 @@ function welcomeArt(){const s=document.createElementNS(NS,'svg');s.setAttribute(
 $('#newBtn').addEventListener('click',()=>{const b=$('#newBox'),o=b.hidden;b.hidden=!o;$('#newBtn').setAttribute('aria-expanded',o);if(o)$('#newName').focus()});
 $('#newName').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#newBox').hidden=true;$('#newBtn').setAttribute('aria-expanded','false');$('#newBtn').focus()}});
 $('#newForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#newName').value.trim();if(!n)return $('#newName').focus();$('#newName').value='';$('#newBox').hidden=true;$('#newBtn').setAttribute('aria-expanded','false');create(n).catch(err=>toast('Could not create: '+(err.message||err.code)))});
-$('#joinForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#joinCode').value.trim().replace(/^.*#c-/,'').toLowerCase();if(!/^[a-z0-9]{4,24}$/.test(c))return toast('That code looks wrong');$('#joinCode').value='';go(c)});
+$('#joinForm').addEventListener('submit',e=>{e.preventDefault();const c=codeIn($('#joinCode').value);if(!/^[a-z0-9]{4,24}$/.test(c))return toast('That code looks wrong');$('#joinCode').value='';invited=mine[c]?null:c;go(c)});
 const tb=$('#testBtn');const drawTest=()=>tb.textContent='Test mode: '+(test?'on':'off');drawTest();
 tb.addEventListener('click',()=>{test=!test;ls.set('anon.test',test);drawTest();if(cur)drawChat()});
 $('#userBtn').addEventListener('click',profile);
 document.addEventListener('click',e=>{for(const m of [$('#chatMenu'),$('#plusMenu')])if(m&&!m.contains(e.target))m.hidden=true});
-window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#c-([a-z0-9]+)$/);if(m&&m[1]!==cur)go(m[1])});
+window.addEventListener('hashchange',()=>{const m=hashCode();if(m&&m.code!==cur){if(m.invited&&!mine[m.code])invited=m.code;go(m.code)}});
 drawUser();drawFeed();drawChat();if(!user)gate();
 setInterval(()=>{drawFeed()},60000);
 let liveSig='';const liveFeed=()=>{const g=Object.keys(mine).map(id=>liveIn(id)+(typingIn(id)?'t':'')).join();if(g!==liveSig){liveSig=g;drawFeed()}};
@@ -442,7 +450,7 @@ setInterval(()=>{if(room){drawLive();liveFeed()}},2000);
  const ids=Object.keys(mine);
  for(const id of ids){try{const s=await db.doc('chats/'+id).get();if(s.exists)chats[id]={id,...s.data()};else if(!s.metadata?.fromCache){delete mine[id]}}catch{}}
  ls.set('anon.mine',mine);
- const m=location.hash.match(/^#c-([a-z0-9]+)$/);go(m?m[1]:null)})();
+ const m=hashCode();if(m?.invited&&!mine[m.code])invited=m.code;go(m?m.code:null)})();
 }
 </script>
 

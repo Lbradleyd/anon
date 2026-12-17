@@ -8,7 +8,6 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[both]` **Join by link** (Roadmap 6): web invite link (`?join=<code>`) that opens straight into the join card with Reroll; iOS share sheet sends that link. Done when: opening the link in a fresh browser lands on the join card for that chat.
 - [ ] `[both]` **Polish sweep: chat screen on phones** (Roadmap 7): header title on one line with truncation, composer on one row with both send buttons, empty and error states on feed and chat. Done when: 390px-wide screenshots show no wrapping in the header or composer on either app.
 
 ## Later (not until Bradley says)
@@ -20,6 +19,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-17 `[both]` Join by link: invite links (`<artifact>#join-<code>`, `?join=` also works) open straight on the join card with a "You're invited to <chat>" banner + Reroll; invite sheet shows the link, QR of the link, Copy link / Copy code; iOS Share link opens the share sheet and `anon://join/<code>` deep-links to the join card; join boxes accept pasted links.
 - [x] 2026-12-17 `[both]` Safety complete: send rate limit (5 per 10 s, calm inline countdown above the composer); creator's Reports list in Chat info (quote + report count + alias/name, Delete / Mute alias / Dismiss), never who reported.
 - [x] 2026-12-17 `[both]` Chat info screen: tap the chat title (or ⋯ → Chat info) for member count + gate progress bar, your alias + avatar, Invite, Rename (creator only), Leave chat (asks first, removes the chat from your feed); iOS gets the ⋯ menu (Test mode, Invite, Chat info).
 - [x] 2026-12-17 `[both]` Polls, part 2: one vote per alias, change or take back your vote, counts + bars only (never who voted), poll author or chat creator can close a poll.

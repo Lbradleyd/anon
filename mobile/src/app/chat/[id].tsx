@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
-import { ago, roll, type Msg } from '@/data';
+import { ago, linkOf, roll, type Msg } from '@/data';
 import { RX, closePoll, delMsg, dismissReport, joinChat, leaveChat, markRead, muteAlias, myRx, myVote, rateWait, react, renameChat, report, reportedMsgs, send, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
 import { isCard, preview, renderBody } from '@/messages';
 import { qr } from '@/qr';
@@ -13,14 +13,14 @@ import { qr } from '@/qr';
 // Chat screen: header (back, icon, name, member count, Invite), message list, composer
 // with "You are <alias> here" and the two send buttons.
 export default function ChatScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, invited } = useLocalSearchParams<{ id: string; invited?: string }>();
   const s = useStore();
   const ins = useSafeAreaInsets();
   const [text, setText] = useState('');
   const list = useRef<FlatList<Msg>>(null);
   const [r, setR] = useState(roll);
   const [inv, setInv] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState('');
   const [rep, setRep] = useState<Msg | null>(null);
   const [toast, setToast] = useState('');
   // + menu and poll composer (question + 2-4 options)
@@ -55,6 +55,8 @@ export default function ChatScreen() {
   const repMine = !!rep && !!me && (rep.mode === 'anon' ? rep.aid === me.mid : !!rep.mine);
   const repMuted = !!rep?.aid && muted.includes(rep.aid);
   const open = state.test || n >= MIN;
+  const link = linkOf(id);
+  const inviteText = `Join my Anon chat "${c.name}": ${link}\n(or open Anon and paste code: ${id})`;
   let h = 0;
   for (const ch of id) h += ch.charCodeAt(0);
 
@@ -105,7 +107,7 @@ export default function ChatScreen() {
             {c.here ? <Text style={{ color: C.o2 }}>{`  ● ${c.here} here now`}</Text> : null}
           </Text>
         </Pressable>
-        <Pressable style={st.ghost} onPress={() => (setCopied(false), setInv(true))} accessibilityLabel="Invite friends">
+        <Pressable style={st.ghost} onPress={() => (setCopied(''), setInv(true))} accessibilityLabel="Invite friends">
           <Text style={st.ghostT}>Invite</Text>
         </Pressable>
         <Pressable style={[st.ghost, { width: 40, paddingHorizontal: 0 }]} onPress={() => setMenu(!menu)} accessibilityLabel="Chat options" accessibilityState={{ expanded: menu }}>
@@ -117,7 +119,7 @@ export default function ChatScreen() {
           <Pressable style={st.pItem} onPress={() => (setMenu(false), setTest(!state.test))} accessibilityRole="menuitem" accessibilityState={{ checked: state.test }}>
             <Text style={st.ghostT}>Test mode: {state.test ? 'on' : 'off'}</Text>
           </Pressable>
-          <Pressable style={st.pItem} onPress={() => (setMenu(false), setCopied(false), setInv(true))} accessibilityRole="menuitem">
+          <Pressable style={st.pItem} onPress={() => (setMenu(false), setCopied(''), setInv(true))} accessibilityRole="menuitem">
             <Text style={st.ghostT}>Invite friends</Text>
           </Pressable>
           <Pressable style={st.pItem} onPress={openInfo} accessibilityRole="menuitem">
@@ -205,7 +207,7 @@ export default function ChatScreen() {
                 </>
               ) : (
                 <>
-                  <Pressable style={[st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setInfo(false), setCopied(false), setInv(true))}>
+                  <Pressable style={[st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setInfo(false), setCopied(''), setInv(true))}>
                     <Text style={st.priT}>Invite friends</Text>
                   </Pressable>
                   {own ? (
@@ -237,23 +239,37 @@ export default function ChatScreen() {
         <Pressable style={st.iSheet} onPress={() => setInv(false)}>
           <Pressable style={st.iBox} onPress={() => {}} accessibilityLabel="Invite friends">
             <Text style={st.jH}>Invite friends</Text>
-            <Text style={st.jP}>Share this code. Anyone with it can join.</Text>
-            <Text style={st.iCode} selectable>{id}</Text>
-            <View style={st.qr} accessibilityLabel={`QR code for ${id}`}>
-              {qr(id).map((row, y) => (
+            <Text style={st.jP}>Send the link or show the QR. Anyone with it can join.</Text>
+            <View style={st.qr} accessibilityLabel="QR code for the invite link">
+              {qr(link).map((row, y) => (
                 <View key={y} style={{ flexDirection: 'row' }}>
-                  {row.map((d, x) => <View key={x} style={{ width: 5, height: 5, backgroundColor: d ? '#000' : '#fff' }} />)}
+                  {row.map((d, x) => <View key={x} style={{ width: 4, height: 4, backgroundColor: d ? '#000' : '#fff' }} />)}
                 </View>
               ))}
             </View>
+            <Text style={st.iLink} numberOfLines={1} ellipsizeMode="middle" selectable>{link}</Text>
+            <Text style={st.iCodeSm} selectable accessibilityLabel={'Invite code ' + id}>{id}</Text>
             <Pressable
               style={[st.pri, { alignSelf: 'stretch', flex: 0 }]}
+              accessibilityLabel="Share invite link"
               onPress={async () => {
-                await Clipboard.setStringAsync(`Join my Anon chat "${c.name}". Open Anon and paste code: ${id}`);
-                setCopied(true);
+                try {
+                  const r = await Share.share({ message: inviteText, url: link });
+                  if (r.action === Share.sharedAction) setInv(false);
+                } catch {
+                  flash('Could not open sharing');
+                }
               }}>
-              <Text style={st.priT}>{copied ? 'Invite copied' : 'Copy invite'}</Text>
+              <Text style={st.priT}>Share link</Text>
             </Pressable>
+            <View style={[st.btns, { alignSelf: 'stretch' }]}>
+              <Pressable style={st.jGhost} onPress={async () => (await Clipboard.setStringAsync(inviteText), setCopied('link'))}>
+                <Text style={st.ghostT}>{copied === 'link' ? 'Link copied' : 'Copy link'}</Text>
+              </Pressable>
+              <Pressable style={st.jGhost} onPress={async () => (await Clipboard.setStringAsync(id), setCopied('code'))}>
+                <Text style={st.ghostT}>{copied === 'code' ? 'Code copied' : 'Copy code'}</Text>
+              </Pressable>
+            </View>
             <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setInv(false)}>
               <Text style={st.ghostT}>Done</Text>
             </Pressable>
@@ -365,6 +381,11 @@ export default function ChatScreen() {
       {!me ? (
         <View style={st.jWrap}>
           <View style={st.jCard}>
+            {invited ? (
+              <Text style={st.invBan} accessibilityLabel={`You're invited to ${c.name}, ${n} members`}>
+                You're invited to <Text style={{ fontFamily: F[700], color: C.ink }}>{c.name}</Text> · {n} member{n === 1 ? '' : 's'}
+              </Text>
+            ) : null}
             <Avatar seed={r.seed} size={72} />
             <Text style={st.jP}>In this chat you will be</Text>
             <Text style={st.jH}>{r.alias}</Text>
@@ -526,6 +547,9 @@ const st = StyleSheet.create({
   out: { flex: 1, borderWidth: 2, borderColor: C.o, borderRadius: 999, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
   outT: { color: C.o, fontFamily: F[700], fontSize: 16 },
   hint: { fontFamily: F[400], fontSize: 12, color: C.mut },
+  invBan: { fontFamily: F[400], fontSize: 14, color: C.mut, textAlign: 'center', backgroundColor: C.soft, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, alignSelf: 'stretch', overflow: 'hidden', marginBottom: 10 },
+  iLink: { fontFamily: F[400], fontSize: 13, color: C.mut, backgroundColor: C.soft, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, alignSelf: 'stretch', textAlign: 'center', overflow: 'hidden' },
+  iCodeSm: { fontFamily: F[700], fontSize: 15, letterSpacing: 1, color: C.ink, backgroundColor: C.soft, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 12, overflow: 'hidden', marginBottom: 4 },
   jWrap: { flex: 1, justifyContent: 'center', padding: 20 },
   jCard: { backgroundColor: C.pane, borderRadius: 24, padding: 24, alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line },
   jH: { fontSize: 24, fontFamily: F[800], color: C.ink, textAlign: 'center' },
@@ -546,7 +570,6 @@ const st = StyleSheet.create({
   rxT: { fontSize: 13, color: C.ink, fontFamily: F[600] },
   iBox: { backgroundColor: C.pane, borderRadius: 24, padding: 24, alignItems: 'center', gap: 10, borderWidth: 1, borderColor: C.line },
   qr: { backgroundColor: '#fff', padding: 12, borderRadius: 14, marginBottom: 4 },
-  iCode: { fontSize: 34, fontFamily: F[800], letterSpacing: 2, color: C.ink, backgroundColor: C.soft, borderRadius: 14, paddingVertical: 16, paddingHorizontal: 10, alignSelf: 'stretch', textAlign: 'center', overflow: 'hidden', marginBottom: 4 },
   rQuote: { alignSelf: 'stretch', fontFamily: F[400], fontSize: 15, color: C.ink, backgroundColor: C.soft, borderRadius: 14, padding: 12, overflow: 'hidden' },
   toast: { position: 'absolute', alignSelf: 'center', backgroundColor: C.ink, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
   toastT: { color: C.bg, fontFamily: F[600], fontSize: 14 },
