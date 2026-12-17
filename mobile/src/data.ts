@@ -4,7 +4,7 @@
 //   member  { mid, alias, seed }            (this device's identity in that chat)
 //   message anon:  { type, mode:'anon',  text, ts, aid, alias, seed }
 //           named: { type, mode:'named', text, ts, name, mine }
-//   type 'text' uses text; type 'poll' adds q + opts (2-4) and keeps text = q as a preview (see src/messages.tsx)
+//   type 'text' uses text; type 'poll' adds q + opts (2-4) and keeps text = q as a preview (see src/messages.tsx); polls keep v (vote count per option) + closed, never who voted
 // Anon messages never carry a name; named ones never carry an alias.
 
 const ADJ = 'Velvet Neon Sunny Cosmic Quiet Spicy Lucky Fuzzy Brave Sly Mellow Zesty Rogue Misty Golden Turbo Witty Bold Chill Wild Lunar Pixel Toasty Swift Jolly Snowy Crispy Breezy Sneaky Dapper'.split(' ');
@@ -17,7 +17,7 @@ export const rid = (n: number) => Array.from({ length: n }, () => 'abcdefghijkmn
 export type Chat = { id: string; name: string; members: number; lastText?: string; lastWho?: string; lastTs?: number; createdAt: number; owner?: boolean; muted?: string[]; count?: number; here?: number };
 export type Me = { mid: string; alias: string; seed: number };
 export type MsgType = 'text' | 'poll' | (string & {});
-export type Msg = { id: string; type: MsgType; q?: string; opts?: string[]; mode: 'anon' | 'named'; text: string; ts: number; aid?: string; alias?: string; seed?: number; name?: string; mine?: boolean; deleted?: boolean; rx?: Record<string, number> };
+export type Msg = { id: string; type: MsgType; q?: string; opts?: string[]; mode: 'anon' | 'named'; text: string; ts: number; aid?: string; alias?: string; seed?: number; name?: string; mine?: boolean; deleted?: boolean; rx?: Record<string, number>; v?: number[]; closed?: boolean };
 
 const now = Date.now();
 export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]> } = {
@@ -39,7 +39,7 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
     ],
     fridaynight: [
       { id: 'e', type: 'text', mode: 'anon', text: 'karaoke or bowling', ts: now - 55 * 6e4, aid: 'x3', alias: 'Neon Badger', seed: 3301 },
-      { id: 'f', type: 'poll', mode: 'anon', q: 'Friday plan?', opts: ['Karaoke', 'Bowling', 'Both, obviously'], text: 'Friday plan?', ts: now - 50 * 6e4, aid: 'x3', alias: 'Neon Badger', seed: 3301 },
+      { id: 'f', type: 'poll', mode: 'anon', q: 'Friday plan?', opts: ['Karaoke', 'Bowling', 'Both, obviously'], v: [2, 1, 0], text: 'Friday plan?', ts: now - 50 * 6e4, aid: 'x3', alias: 'Neon Badger', seed: 3301 },
     ],
     rm: [{ id: 'd', type: 'text', mode: 'named', text: 'dishes. again.', ts: now - 2 * 36e5, name: 'Jake' }],
   },

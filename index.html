@@ -67,7 +67,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .av{width:34px;height:34px;flex:none;border-radius:50%}
 .sys{align-self:center;font-size:13px;color:var(--mut);background:var(--soft);border-radius:999px;padding:4px 12px}.sys.del{font-style:italic}.m.muted{opacity:.45}.mtag{font-size:11px;background:var(--soft);border-radius:999px;padding:1px 7px;margin-left:4px}
 .game{border:2px dashed var(--o);border-radius:16px;padding:10px 14px;color:var(--mut)}
-.poll{background:var(--them);border:1px solid var(--line);border-radius:20px 20px 20px 6px;padding:12px 14px;min-width:min(240px,60vw)}.me .poll{border-color:var(--o);border-radius:20px 20px 6px 20px}.poll .pk{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--o2)}.poll .pq{font-weight:700;margin:2px 0 8px;overflow-wrap:anywhere}.popt{display:flex;justify-content:space-between;gap:10px;background:var(--soft);border-radius:12px;padding:8px 12px;margin-top:6px;font-size:15px;overflow-wrap:anywhere}.popt span:last-child{color:var(--mut);font-size:13px;flex:none}.poll .pf{font-size:12px;color:var(--mut);margin-top:8px}
+.poll{background:var(--them);border:1px solid var(--line);border-radius:20px 20px 20px 6px;padding:12px 14px;min-width:min(240px,60vw)}.me .poll{border-color:var(--o);border-radius:20px 20px 6px 20px}.poll .pk{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--o2)}.poll .pq{font-weight:700;margin:2px 0 8px;overflow-wrap:anywhere}.popt{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--soft);border:1px solid transparent;border-radius:12px;padding:8px 12px;margin-top:6px;font-size:15px;font-weight:400;overflow-wrap:anywhere;min-height:0}.popt:disabled{cursor:default;opacity:1}.popt span{position:relative}.popt .pbar{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--o) 28%,transparent);transition:width .3s}.popt.on{border-color:var(--o2)}.popt.on span:first-child{font-weight:700}.poll.closed .pbar{background:color-mix(in srgb,var(--mut) 25%,transparent)}.pf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.pclose{font-size:12px}.popt span:last-child{color:var(--mut);font-size:13px;flex:none}.poll .pf{font-size:12px;color:var(--mut);margin-top:8px}
 .trow{display:flex;gap:8px;align-items:end}.trow textarea{flex:1}.plus{width:46px;min-height:46px;padding:0;flex:none;background:var(--soft);color:var(--o2);font-size:24px;font-weight:700;line-height:1}
 .pmenu{position:absolute;bottom:calc(100% + 8px);left:0;top:auto}.pwrap{position:relative;flex:none}
 .sheet.pollsh .box{text-align:left;width:min(400px,100%)}.pollsh .col input{width:100%}.popr{display:flex;gap:6px;align-items:center}.popr input{flex:1}.popr .x{min-height:40px;width:40px;padding:0;background:var(--soft);flex:none}.pollsh .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
@@ -205,11 +205,23 @@ function profile(){if(!user)return gate();
 //   text: {text}   poll: {q, opts:[2-4 strings], text:q}   unknown types render a placeholder (same registry in mobile/src/messages.tsx)
 const renderers={
  text:m=>h('div',{className:'b'},m.text),
- poll:m=>{const o=Array.isArray(m.opts)?m.opts.slice(0,4):[];return h('div',{className:'poll',role:'group',ariaLabel:'Poll: '+(m.q||'')},h('div',{className:'pk'},'📊 Poll'),h('div',{className:'pq'},m.q||m.text||''),
-  o.map(t=>h('div',{className:'popt'},h('span',{},String(t)),h('span',{},'0'))),h('div',{className:'pf'},`${o.length} options · voting opens soon`))},
+ poll:(m,isMe)=>pollCard(m,isMe),
  game:m=>h('div',{className:'game'},'Game: '+(m.game||'coming soon')),
 };
-const renderBody=m=>(renderers[m.type||'text']||(()=>h('div',{className:'game'},'This message needs a newer version of Anon')))(m);
+const renderBody=(m,isMe)=>(renderers[m.type||'text']||(()=>h('div',{className:'game'},'This message needs a newer version of Anon')))(m,isMe);
+// Polls: counts only. The message keeps v:[n per option] and closed; nothing stored links a vote to a member or alias.
+// This browser's membership (one alias per chat) remembers its own pick in anon.pv, so each alias votes once and can change it.
+function pollCard(m,isMe){const o=Array.isArray(m.opts)?m.opts.slice(0,4):[],v=o.map((_,i)=>Math.max(0,+(m.v||[])[i]||0)),tot=v.reduce((a,b)=>a+b,0),pick=ls.get('anon.pv',{})[cur+'/'+m._id],shut=!!m.closed,canClose=(isMe||isOwner())&&!shut&&!!m._id,canVote=!shut&&!!m._id&&!!mine[cur];
+ return h('div',{className:'poll'+(shut?' closed':''),role:'group',ariaLabel:'Poll: '+(m.q||'')},h('div',{className:'pk'},shut?'📊 Poll · closed':'📊 Poll'),h('div',{className:'pq'},m.q||m.text||''),
+  o.map((t,i)=>{const pct=tot?Math.round(v[i]*100/tot):0,on=pick===i;
+   return h('button',{type:'button',className:'popt'+(on?' on':''),disabled:!canVote,ariaPressed:String(on),ariaLabel:`${t}: ${v[i]} vote${v[i]===1?'':'s'}${on?', your vote':''}`,on:{click:()=>vote(m,i)}},
+    h('i',{className:'pbar',style:`width:${pct}%`}),h('span',{},(on?'✓ ':'')+String(t)),h('span',{},tot?`${v[i]} · ${pct}%`:'0'))}),
+  h('div',{className:'pf'},h('span',{},`${tot} vote${tot===1?'':'s'} · `+(shut?'voting closed':pick!=null?'tap another to change':'tap to vote')+' · counts only'),canClose?h('button',{type:'button',className:'linkb pclose',on:{click:()=>closePoll(m)}},'Close poll'):''))}
+async function vote(m,i){if(!m._id||m.closed||!mine[cur])return;const k=cur+'/'+m._id,all=ls.get('anon.pv',{}),prev=all[k],ref=db.doc(`chats/${cur}/messages/${m._id}`);
+ try{const s=await ref.get(),d=s.exists?s.data():m;if(d.closed){toast('This poll is closed');return}
+  const v=(d.opts||[]).slice(0,4).map((_,j)=>Math.max(0,+(d.v||[])[j]||0));if(prev!=null&&v[prev]>0)v[prev]--;
+  if(prev!==i){v[i]++;all[k]=i}else delete all[k];ls.set('anon.pv',all);await ref.update({v})}catch(e){toast('Could not vote')}}
+async function closePoll(m){if(!m._id)return;try{await db.doc(`chats/${cur}/messages/${m._id}`).update({closed:true});toast('Poll closed')}catch(e){toast('Could not close poll')}}
 const preview=m=>m.type==='poll'?'📊 '+(m.q||''):String(m.text||'');
 
 // ---- feed ----
@@ -252,7 +264,7 @@ function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=stick||b
   const mu=m.mode==='anon'&&muted.includes(m.aid);if(mu&&!owner)continue;
   const who=m.mode==='anon'?m.alias:m.name,tools=true;
   box.append(h('div',{className:'m'+(isMe?' me':'')+(mu?' muted':''),on:tools?{contextmenu:e=>{e.preventDefault();report(m,isMe)}}:{}},m.mode==='anon'?avatar(m.seed):h('div',{className:'av gi',style:'width:34px;height:34px;border-radius:50%;font-size:14px;background:#1b1210'},(m.name||'?')[0].toUpperCase()),
-   h('div',{},h('div',{className:'who'},isMe?'You'+(m.mode==='anon'?' ('+who+')':''):who,m.mode==='named'?h('span',{className:'named'},'named'):'',mu?h('span',{className:'mtag'},'muted'):'',' · ',ago(m.ts),h('button',{className:'rep',title:'React or report',ariaLabel:'Message options',on:{click:()=>report(m,isMe)}},'⋯')),renderBody(m),rxRow(m))))}
+   h('div',{},h('div',{className:'who'},isMe?'You'+(m.mode==='anon'?' ('+who+')':''):who,m.mode==='named'?h('span',{className:'named'},'named'):'',mu?h('span',{className:'mtag'},'muted'):'',' · ',ago(m.ts),h('button',{className:'rep',title:'React or report',ariaLabel:'Message options',on:{click:()=>report(m,isMe)}},'⋯')),renderBody(m,isMe),rxRow(m))))}
  if(near)box.scrollTop=box.scrollHeight}
 
 function joinCard(){let r=roll();const av=h('div',{},avatar(r.seed,'av'));const nm=h('h3',{},r.alias);
@@ -301,7 +313,7 @@ function pollSheet(){const close=()=>{sh.remove();document.removeEventListener('
   if(os.length<2)return toast('Add at least 2 options');
   if(new Set(os.map(o=>o.toLowerCase())).size!==os.length)return toast('Options need to be different');
   if(!canPost(mode))return;close();await post(mode,{type:'poll',q:qt,opts:os,text:qt})};
- const box=h('form',{className:'box',on:{click:e=>e.stopPropagation(),submit:e=>{e.preventDefault();go(anonOpen()?'anon':'named')}}},h('h3',{},'New poll'),h('p',{},'Votes will show counts only, never who.'),
+ const box=h('form',{className:'box',on:{click:e=>e.stopPropagation(),submit:e=>{e.preventDefault();go(anonOpen()?'anon':'named')}}},h('h3',{},'New poll'),h('p',{},'Everyone gets one vote and can change it. Only counts show, never who.'),
   h('div',{className:'col'},q,opts,add),
   h('div',{className:'row2'},h('button',{type:'button',className:'pri',id:'pollAnon',disabled:!anonOpen(),title:anonOpen()?'Post under your secret alias':`Unlocks at ${MIN} members`,on:{click:()=>go('anon')}},'Send as Anon'),
    h('button',{type:'button',className:'out',id:'pollMe',on:{click:()=>go('named')}},'Send as me')),

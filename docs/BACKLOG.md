@@ -8,7 +8,6 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[both]` **Polls, part 2** (Roadmap 3): one vote per alias, change your vote, counts and bars only (never who voted), creator can close a poll. Done when: votes from two tabs add up correctly and nothing in the stored vote links to a member id.
 - [ ] `[both]` **Chat info screen** (Roadmap 4): tap the chat title → member count and gate progress, your alias + avatar, Invite, Rename (creator only), Leave chat; iOS gets the ⋯ menu (Test mode + Invite) matching web. Done when: every item works on both apps and leaving removes the chat from your feed.
 - [ ] `[both]` **Safety complete** (Roadmap 5): send rate limit (about 5 messages per 10 seconds, calm inline notice); a Reports list in chat info for the creator (quote + report count, delete or mute from there). Done when: rapid sending is held back on both apps and the creator can act on a report without learning who sent it.
 - [ ] `[both]` **Join by link** (Roadmap 6): web invite link (`?join=<code>`) that opens straight into the join card with Reroll; iOS share sheet sends that link. Done when: opening the link in a fresh browser lands on the join card for that chat.
@@ -23,6 +22,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-17 `[both]` Polls, part 2: one vote per alias, change or take back your vote, counts + bars only (never who voted), poll author or chat creator can close a poll.
 - [x] 2026-12-16 `[both]` Game platform + polls, part 1: message-type registry (text, poll, placeholder for unknown) on web and iOS; + button in the composer opens a Poll sheet (question + 2-4 options, Send as Anon / Send as me); poll card bubble.
 - [x] 2026-12-16 `[both]` Live feed: Live dot on feed cards, anonymous "someone is typing…" (web via room presence, iOS simulated), "N here now" in the chat header, iOS unread pills + bold titles cleared on open, feed sorted by latest activity.
 - [x] 2026-12-16 `[web]` Unread counts, part 1: chat doc keeps a message `count`; this browser stores last-read count/ts per chat; feed cards show a gradient count pill + bold title, cleared on open.

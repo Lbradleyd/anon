@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
 import { ago, roll, type Msg } from '@/data';
-import { RX, delMsg, joinChat, markRead, muteAlias, myRx, react, report, send, sendPoll, startLive, state, typing, useStore } from '@/useStore';
+import { RX, closePoll, delMsg, joinChat, markRead, muteAlias, myRx, myVote, react, report, send, sendPoll, startLive, state, typing, useStore, vote } from '@/useStore';
 import { isCard, preview, renderBody } from '@/messages';
 import { qr } from '@/qr';
 
@@ -264,7 +264,12 @@ export default function ChatScreen() {
                   onLongPress={() => setRep(m)}
                   delayLongPress={350}
                   accessibilityHint="Long-press to react or for message options">
-                  {renderBody(m, mine)}
+                  {renderBody(m, mine, {
+                    owner: own,
+                    pick: myVote[id + '/' + m.id],
+                    vote: (i) => (vote(id, m.id, i) ? null : flash('This poll is closed')),
+                    close: () => (closePoll(id, m.id), flash('Poll closed')),
+                  })}
                 </Pressable>
                 {RX.some((e) => (m.rx?.[e] || 0) > 0) ? (
                   <View style={[st.rxs, mine && { justifyContent: 'flex-end' }]}>

@@ -107,6 +107,31 @@ export function react(chat: string, mid: string, e: string) {
   emit();
 }
 
+// Polls: counts only (v on the message), never who. Each alias (this device's membership in the chat) gets one vote,
+// kept locally in myVote so it can be changed or taken back. Same as web's anon.pv.
+export const myVote: Record<string, number> = {};
+export function vote(chat: string, mid: string, i: number) {
+  const k = chat + '/' + mid, prev = myVote[k];
+  let ok = false;
+  store.msgs[chat] = (store.msgs[chat] || []).map((m) => {
+    if (m.id !== mid || m.closed || !store.mine[chat]) return m;
+    ok = true;
+    const v = (m.opts || []).slice(0, 4).map((_, j) => Math.max(0, m.v?.[j] || 0));
+    if (prev !== undefined && v[prev] > 0) v[prev]--;
+    if (prev !== i) v[i]++;
+    return { ...m, v };
+  });
+  if (!ok) return false;
+  if (prev !== i) myVote[k] = i;
+  else delete myVote[k];
+  emit();
+  return true;
+}
+export function closePoll(chat: string, mid: string) {
+  store.msgs[chat] = (store.msgs[chat] || []).map((m) => (m.id === mid ? { ...m, closed: true } : m));
+  emit();
+}
+
 type Body = Pick<Msg, 'type' | 'text' | 'q' | 'opts'>;
 // One write path for every message type (same as web's post()).
 function post(id: string, mode: 'anon' | 'named', body: Body) {
