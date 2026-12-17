@@ -60,7 +60,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .me .who{text-align:right;margin:0 4px 2px 0}
 .named{font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;background:var(--pk);color:#fff;margin-left:6px}
 .av{width:34px;height:34px;flex:none;border-radius:50%}
-.sys{align-self:center;font-size:13px;color:var(--mut);background:var(--soft);border-radius:999px;padding:4px 12px}.sys.del{font-style:italic}
+.sys{align-self:center;font-size:13px;color:var(--mut);background:var(--soft);border-radius:999px;padding:4px 12px}.sys.del{font-style:italic}.m.muted{opacity:.45}.mtag{font-size:11px;background:var(--soft);border-radius:999px;padding:1px 7px;margin-left:4px}
 .game{border:2px dashed var(--o);border-radius:16px;padding:10px 14px;color:var(--mut)}
 .comp{border-top:1px solid var(--line);background:var(--pane);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .me-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-bottom:8px;flex-wrap:wrap}
@@ -215,13 +215,14 @@ function drawChat(){const el=$('#chat');$('#app').classList.toggle('inchat',!!cu
  el.replaceChildren(head,list,comp);drawMsgs(true)}
 
 function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=stick||box.scrollHeight-box.scrollTop-box.clientHeight<80;
- const me=mine[cur],owner=isOwner();box.replaceChildren();
+ const me=mine[cur],owner=isOwner(),muted=chats[cur]?.muted||[];box.replaceChildren();
  if(!curMsgs.length)box.append(h('div',{className:'sys'},'No messages yet. Say hi.'));
  for(const m of curMsgs){const isMe=m.mode==='anon'?m.aid===me?.mid:m.local===ls.get('anon.dev','');
   if(m.deleted){box.append(h('div',{className:'sys del'},'Message removed by the chat creator'));continue}
+  const mu=m.mode==='anon'&&muted.includes(m.aid);if(mu&&!owner)continue;
   const who=m.mode==='anon'?m.alias:m.name,tools=!isMe||owner;
-  box.append(h('div',{className:'m'+(isMe?' me':''),on:tools?{contextmenu:e=>{e.preventDefault();report(m,isMe)}}:{}},m.mode==='anon'?avatar(m.seed):h('div',{className:'av gi',style:'width:34px;height:34px;border-radius:50%;font-size:14px;background:#1b1210'},(m.name||'?')[0].toUpperCase()),
-   h('div',{},h('div',{className:'who'},isMe?'You'+(m.mode==='anon'?' ('+who+')':''):who,m.mode==='named'?h('span',{className:'named'},'named'):'',' · ',ago(m.ts),tools?h('button',{className:'rep',title:owner?'Message options':'Report',ariaLabel:owner?'Message options':'Report message',on:{click:()=>report(m,isMe)}},'⋯'):''),renderBody(m))))}
+  box.append(h('div',{className:'m'+(isMe?' me':'')+(mu?' muted':''),on:tools?{contextmenu:e=>{e.preventDefault();report(m,isMe)}}:{}},m.mode==='anon'?avatar(m.seed):h('div',{className:'av gi',style:'width:34px;height:34px;border-radius:50%;font-size:14px;background:#1b1210'},(m.name||'?')[0].toUpperCase()),
+   h('div',{},h('div',{className:'who'},isMe?'You'+(m.mode==='anon'?' ('+who+')':''):who,m.mode==='named'?h('span',{className:'named'},'named'):'',mu?h('span',{className:'mtag'},'muted'):'',' · ',ago(m.ts),tools?h('button',{className:'rep',title:owner?'Message options':'Report',ariaLabel:owner?'Message options':'Report message',on:{click:()=>report(m,isMe)}},'⋯'):''),renderBody(m))))}
  if(near)box.scrollTop=box.scrollHeight}
 
 function joinCard(){let r=roll();const av=h('div',{},avatar(r.seed,'av'));const nm=h('h3',{},r.alias);
@@ -267,18 +268,20 @@ function invite(){const t=`Join my Anon chat "${curChat().name}". Open Anon and 
 // Report: front end only, kept in this browser (anon.reports); stores chat + message time, never who reported or who sent
 // Creator tools: the device that created a chat (anon.owned) can remove any message for everyone (soft delete: deleted:true, text cleared)
 function isOwner(){return ls.get('anon.owned',[]).includes(cur)}
+// Mute: creator adds an alias id (aid) to chats/{id}.muted; that alias's anon messages are hidden for everyone (creator sees them dimmed, to unmute)
+async function muteAlias(m,on){const cur0=chats[cur]?.muted||[];const muted=on?[...new Set([...cur0,m.aid])]:cur0.filter(x=>x!==m.aid);try{await db.doc('chats/'+cur).update({muted});toast(on?m.alias+' muted':m.alias+' unmuted')}catch(e){toast('Could not update mute')}}
 async function delMsg(m){if(!m._id)return;try{await db.doc(`chats/${cur}/messages/${m._id}`).update({deleted:true,text:''});toast('Message removed')}catch(e){toast('Could not remove')}}
 function report(m,isMe){const own=isOwner();const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
  const send=()=>{const r=ls.get('anon.reports',[]);if(!r.some(x=>x.chat===cur&&x.ts===m.ts)){r.push({chat:cur,ts:m.ts,at:Date.now()});ls.set('anon.reports',r)}close();toast('Reported. Thanks for keeping it kind.')};
  const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('h3',{},own?'Message options':'Report message?'),h('p',{},own?'You created this chat, so you can remove any message for everyone.':'The chat creator will review it. The sender won\'t know it was you.'),
   h('div',{className:'rquote'},String(m.text||'').slice(0,200)||'(no text)'),
-  h('div',{className:'col'},own?h('button',{className:'pri',id:'delBtn',on:{click:()=>{close();delMsg(m)}}},'Delete for everyone'):'',isMe?'':h('button',{className:own?'out':'pri',id:'reportBtn',on:{click:send}},'Report'),h('button',{className:'ghost',on:{click:close}},'Cancel')));
+  h('div',{className:'col'},own?h('button',{className:'pri',id:'delBtn',on:{click:()=>{close();delMsg(m)}}},'Delete for everyone'):'',own&&!isMe&&m.mode==='anon'&&m.aid?(mt=>h('button',{className:'out',id:'muteBtn',on:{click:()=>{close();muteAlias(m,!mt)}}},(mt?'Unmute ':'Mute ')+m.alias))((chats[cur]?.muted||[]).includes(m.aid)):'',isMe?'':h('button',{className:own?'out':'pri',id:'reportBtn',on:{click:send}},'Report'),h('button',{className:'ghost',on:{click:close}},'Cancel')));
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:own?'Message options':'Report message',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 function go(id){cur=id;try{history.replaceState(null,'',id?'#c-'+id:location.pathname+location.search)}catch{}
  unsubMsgs?.();unsubChat?.();unsubMsgs=unsubChat=null;curMsgs=[];drawFeed();drawChat();if(!id||!db)return;
  unsubChat=db.doc('chats/'+id).onSnapshot(s=>{if(!s.exists){if(!s.metadata?.fromCache){toast('No chat with that code');go(null)}return}
   const before=chats[id]?.members;chats[id]={id,...s.data()};drawFeed();
-  if(before!==chats[id].members||!$('#msgs'))drawChat();else{const h2=$('.chead h2');if(h2)h2.textContent=chats[id].name}});
+  if(before!==chats[id].members||!$('#msgs'))drawChat();else{drawMsgs();const h2=$('.chead h2');if(h2)h2.textContent=chats[id].name}});
  unsubMsgs=db.collection(`chats/${id}/messages`).orderBy('ts','desc').limit(200).onSnapshot(s=>{curMsgs=s.docs.map(d=>({...d.data(),_id:d.id})).reverse();drawMsgs()},e=>toast('Messages failed to load'))}
 
 function welcomeArt(){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 320 220');s.setAttribute('aria-hidden','true');
