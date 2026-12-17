@@ -36,8 +36,23 @@ export type Post = { id: string; text: string; ts: number; mode: 'anon' | 'named
 // named replies carry only the name.
 export type Reply = { id: string; text: string; ts: number; mode: 'anon' | 'named'; alias?: string; seed?: number; name?: string; mine?: boolean };
 
+// Calendar events (like Partiful). Hosted as Anon: alias + seed, never a name; hosted as me: name only.
+// RSVPs are counts (going/maybe/cant); a name goes into names[k] only when the person chose "Show my name".
+export type Rsvp = 'going' | 'maybe' | 'cant';
+export type Ev = { id: string; title: string; start: number; place: string; circle: Circle; ts: number; mode: 'anon' | 'named'; alias?: string; seed?: number; name?: string; going: number; maybe: number; cant: number; names: Record<Rsvp, string[]>; mine?: boolean };
+// "I'm away" trips: always named so friends can plan around each other. from/to are YYYY-MM-DD.
+export type Trip = { id: string; name: string; from: string; to: string; place: string; ts: number; mine?: boolean };
+export const pad2 = (n: number) => String(n).padStart(2, '0');
+export const dkey = (t: number) => { const d = new Date(t); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+
 const now = Date.now();
-export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; posts: Post[]; replies: Record<string, Reply[]> } = {
+const at = (days: number, h: number) => { const d = new Date(now); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d.getTime(); };
+export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; posts: Post[]; replies: Record<string, Reply[]>; events: Ev[]; trips: Trip[] } = {
+  events: [
+    { id: 'e1', title: 'Taco Tuesday', start: at(2, 19), place: 'Los Tacos', circle: 'friends', ts: now - 864e5, mode: 'named', name: 'Maya', going: 4, maybe: 2, cant: 1, names: { going: ['Maya', 'Jake'], maybe: [], cant: [] } },
+    { id: 'e2', title: 'Ski day', start: at(9, 7), place: 'Big Sky', circle: 'community', ts: now - 2 * 864e5, mode: 'anon', alias: 'Lunar Gecko', seed: 6731, going: 6, maybe: 3, cant: 0, names: { going: [], maybe: [], cant: [] } },
+  ],
+  trips: [{ id: 't1', name: 'Jake', from: dkey(at(4, 12)), to: dkey(at(8, 12)), place: 'Denver', ts: now - 864e5 }],
   replies: {
     p3: [
       { id: 'r1', mode: 'named', text: 'yes. I can find a place near Big Sky', ts: now - 4 * 36e5, name: 'Maya' },

@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from 'react';
-import { store, codeIn, rid, roll, type Chat, type Circle, type Msg, type Post, type Reply } from './data';
+import { store, codeIn, rid, roll, type Chat, type Circle, type Ev, type Msg, type Post, type Reply, type Rsvp, type Trip } from './data';
 import { preview } from './messages';
 
 // Minimal pub/sub so every screen re-renders when the in-memory store changes.
@@ -31,6 +31,55 @@ export function setCircle(c: Circle | 'all') {
 }
 export function setAud(c: Circle) {
   state.aud = c;
+  emit();
+}
+
+// Calendar (same as web's newEvent/setRsvp/tripSheet). Events share the post rate limit (3 per minute).
+export function addEvent(mode: 'anon' | 'named', title: string, start: number, place: string, circle: Circle) {
+  if (postWait()) return null;
+  const r = roll();
+  const ts = Date.now();
+  postLog.push(ts);
+  const base = { id: rid(10), title, start, place, circle, ts, mode, going: 0, maybe: 0, cant: 0, names: { going: [], maybe: [], cant: [] }, mine: true };
+  // hosted as Anon: alias + face only; as me: name only. Never both.
+  const e: Ev = mode === 'anon' ? { ...base, alias: r.alias, seed: r.seed } : { ...base, name: state.myName };
+  store.events = [...store.events, e].sort((a, b) => a.start - b.start);
+  emit();
+  return mode === 'anon' ? r.alias : '';
+}
+export const myRsvp: Record<string, { k: Rsvp; named: boolean; name?: string }> = {};
+export function setRsvp(id: string, next: { k: Rsvp; named: boolean } | null) {
+  const prev = myRsvp[id];
+  const nx: { k: Rsvp; named: boolean; name?: string } | null = next && (next.named ? { ...next, name: state.myName } : next);
+  store.events = store.events.map((e) => {
+    if (e.id !== id) return e;
+    const o: Ev = { ...e, names: { going: [...e.names.going], maybe: [...e.names.maybe], cant: [...e.names.cant] } };
+    if (prev) {
+      o[prev.k] = Math.max(0, o[prev.k] - 1);
+      const i = prev.named && prev.name ? o.names[prev.k].indexOf(prev.name) : -1;
+      if (i >= 0) o.names[prev.k].splice(i, 1);
+    }
+    if (nx) {
+      o[nx.k] += 1;
+      if (nx.named && nx.name) o.names[nx.k].push(nx.name);
+    }
+    return o;
+  });
+  if (nx) myRsvp[id] = nx;
+  else delete myRsvp[id];
+  emit();
+}
+export function delEvent(id: string) {
+  store.events = store.events.filter((e) => e.id !== id);
+  emit();
+}
+export function addTrip(from: string, to: string, place: string) {
+  const t: Trip = { id: rid(10), name: state.myName, from, to, place, ts: Date.now(), mine: true };
+  store.trips = [...store.trips, t].sort((a, b) => (a.from < b.from ? -1 : 1));
+  emit();
+}
+export function delTrip(id: string) {
+  store.trips = store.trips.filter((t) => t.id !== id);
   emit();
 }
 

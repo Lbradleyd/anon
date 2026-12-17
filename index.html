@@ -132,9 +132,20 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .reply{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}.reply .av,.reply .nav{width:34px;height:34px;font-size:14px}.reply .ptxt{font-size:15px;margin:2px 0 0}.rdel{background:none;color:var(--mut);font-size:13px;font-weight:600;min-height:30px;padding:0;margin-top:2px}.rdel.danger{color:var(--o2)}.rnone{color:var(--mut);text-align:center;padding:24px;font-size:14px}
 .rcomp{position:sticky;bottom:0;margin:12px 16px 0;background:var(--pane);border:1px solid var(--line);border-radius:var(--r);padding:10px}.rcomp textarea{border:0;resize:none;min-height:40px;background:transparent;padding:4px}.rcomp textarea:focus-visible{outline:0}.rcomp:focus-within{border-color:var(--o)}.rrow{display:flex;align-items:center;gap:8px}.rrow .hint{flex:1;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rrow button{min-height:38px;padding:0 16px}
 .copt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;color:var(--ink);font:inherit;cursor:pointer}.copt[aria-checked=true]{border-color:var(--o)}.copt b{display:block;font-size:16px}.copt small{color:var(--mut);font-size:13px}.copt i{font-style:normal;color:var(--mut)}.copt[aria-checked=true] i{color:var(--o2)}
-.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 16px 18px}.mgrid div{aspect-ratio:1;display:grid;place-items:center;border-radius:12px;font-size:15px;font-weight:600;background:var(--pane)}.mgrid .dow{aspect-ratio:auto;background:none;color:var(--mut);font-size:12px;padding-bottom:4px}.mgrid .blank{background:none}.mgrid .past{color:var(--mut)}.mgrid .today{background:var(--o);color:#fff;font-weight:800}
-@media(min-width:820px){.mgrid div{aspect-ratio:1.5}}@media(max-width:819px){.shell:not([data-tab=msgs].inchat)~.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
-.soon{margin:0 16px;background:var(--pane);border:1px solid var(--line);border-radius:var(--r);padding:18px}.soon h3{font-size:18px}.soon p{color:var(--mut);font-size:14px;margin:4px 0 10px}.soon ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}.soon li{display:flex;gap:10px;align-items:flex-start;font-size:15px}.soon li span:first-child{width:34px;height:34px;flex:none;border-radius:11px;background:var(--soft);display:grid;place-items:center}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 16px 8px}.mgrid>*{aspect-ratio:1;min-height:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;font-size:15px;font-weight:600;background:var(--pane);color:var(--ink);border:2px solid transparent}.mgrid .dow{aspect-ratio:auto;background:none;color:var(--mut);font-size:12px;padding-bottom:4px}.mgrid .blank{background:none}.mgrid .past{color:var(--mut)}.mgrid .today{background:var(--o);color:#fff;font-weight:800}.mgrid .away:not(.today){background:repeating-linear-gradient(135deg,var(--pane) 0 6px,var(--soft) 6px 12px)}.mgrid .sel{border-color:var(--o2)}
+.edots{display:flex;gap:3px;height:5px}.edots i{width:5px;height:5px;border-radius:50%;background:var(--o2)}.today .edots i{background:#fff}
+@media(min-width:820px){.mgrid>*:not(.dow){aspect-ratio:1.5}}@media(max-width:819px){.shell:not([data-tab=msgs].inchat)~.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+.calbar{display:flex;gap:6px}.calbar button{min-height:38px;padding:0 14px;font-size:14px}.mnav{display:flex;align-items:center;justify-content:space-between;padding:0 16px 6px}.mnav b{font-size:17px}.mnav button{background:var(--soft);color:var(--ink);width:40px;height:40px;min-height:40px;padding:0;font-size:20px}
+.csec{padding:0 16px;margin-top:16px}.csec h3{font-size:18px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}.csec h3 button{min-height:34px;padding:0 12px;font-size:13px;background:var(--soft);color:var(--o2)}.cnone{color:var(--mut);font-size:14px;padding:4px 0 8px}
+.ev{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--pane);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;color:var(--ink);font:inherit;cursor:pointer;min-height:0;font-weight:400}.ev:hover{border-color:var(--o)}
+.edate{width:48px;flex:none;text-align:center;border-radius:12px;background:var(--soft);padding:6px 0}.edate small{display:block;font-size:11px;font-weight:700;color:var(--o2);text-transform:uppercase}.edate b{font-size:20px;line-height:1.1}
+.einfo{flex:1;min-width:0}.einfo b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.einfo span{color:var(--mut);font-size:13px}.ego{font-size:12px;font-weight:700;color:var(--o2);flex:none}
+.trip{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px dashed var(--line);border-radius:14px;margin-bottom:8px;font-size:14px}.trip>span:nth-child(2){flex:1;min-width:0}.trip small{color:var(--mut)}
+.sheet.evsh .box{text-align:left;width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto}.sheet.evsh h3{overflow-wrap:anywhere}
+.flab{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:10px 0 4px}.frow{display:flex;gap:8px}.frow>*{flex:1;min-width:0}.fchips{display:flex;gap:6px}.fbtns{display:flex;gap:8px;margin-top:16px}.fbtns button{flex:1}
+.rsvp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 8px}.rsvp button{min-height:54px;padding:0 6px;flex-direction:column;background:var(--soft);color:var(--ink);font-size:14px;border-radius:14px;line-height:1.25}.rsvp button small{font-size:12px;font-weight:600;opacity:.8}.rsvp button[aria-pressed=true]{background:var(--o);color:#fff}
+.ckrow{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);cursor:pointer}.ckrow input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--o)}
+.edl{margin:6px 0;font-size:15px;display:flex;gap:8px}.edl span:first-child{width:20px;flex:none;text-align:center}.enames{font-size:13px;color:var(--mut);margin:6px 0 0}
 @media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
 </style>
 
@@ -587,16 +598,124 @@ async function likePost(p){const on=!liked[p._id];if(on)liked[p._id]=1;else dele
 async function delPost(p,b){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to delete';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete';b.classList.remove('danger')}},3000);return}
  try{const ref=db.doc('posts/'+p._id);if(typeof ref.delete==='function')await ref.delete();else await ref.update({deleted:true,text:''});
   posts=posts.filter(x=>x._id!==p._id);myPosts=myPosts.filter(x=>x!==p._id);ls.set('anon.myposts',myPosts);drawPosts();toast('Post deleted')}catch(e){toast('Could not delete: '+(e.message||e.code||'error'))}}
-function drawCal(){const d=new Date(),y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),t=d.getDate();
+// ---- Calendar (left page), like Partiful ----
+// events {title,start,place,circle,ts,mode,going,maybe,cant,names:{going,maybe,cant}} + {alias,seed} when hosted as Anon (never a name) or {name} (never an alias).
+// RSVPs are counts; a name is added to names[k] only if you tick "Show my name". trips {name,from,to,place,ts}: "I'm away" so friends can plan around it.
+let events=[],trips=[],calErr=false,unsubEv=null,unsubTr=null,calM=null,calSel=null,evOpen=null,closeEv=null;
+let myEvents=ls.get('anon.myevents',[]),myTrips=ls.get('anon.mytrips',[]),myRsvp=ls.get('anon.rsvp',{});
+const RS=[['going','Going'],['maybe','Maybe'],['cant','Can\'t']];
+const pad2=n=>String(n).padStart(2,'0');
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
+const fmtDay=k=>new Date(k+'T12:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+const fmtWhen=t=>new Date(t).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const awayOn=k=>trips.filter(t=>t.from<=k&&k<=t.to);
+function watchCal(){if(!db)return;
+ if(!unsubEv)unsubEv=db.collection('events').orderBy('start','asc').limit(300).onSnapshot(s=>{calErr=false;events=s.docs.map(d=>({...d.data(),_id:d.id})).filter(e=>!e.deleted);if(tab==='cal')drawCal();drawEvSheet()},()=>{calErr=true;unsubEv=null;if(tab==='cal')drawCal()});
+ if(!unsubTr)unsubTr=db.collection('trips').orderBy('from','asc').limit(200).onSnapshot(s=>{trips=s.docs.map(d=>({...d.data(),_id:d.id})).filter(t=>!t.deleted);if(tab==='cal')drawCal()},()=>{unsubTr=null})}
+function drawCal(){const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now.getMonth()};const {y,m}=calM,tk=dkey(Date.now());
+ const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),label=new Date(y,m,1).toLocaleDateString([],{month:'long',year:'numeric'});
+ const byDay={};for(const e of events){const k=dkey(e.start);(byDay[k]=byDay[k]||[]).push(e)}
  const cells=['S','M','T','W','T','F','S'].map(x=>h('div',{className:'dow',ariaHidden:'true'},x));
  for(let i=0;i<first;i++)cells.push(h('div',{className:'blank'}));
- for(let i=1;i<=days;i++)cells.push(h('div',{className:i===t?'today':i<t?'past':''},String(i)));
- const li=(i,txt)=>h('li',{},h('span',{ariaHidden:'true'},i),h('span',{},txt));
- $('#cal').replaceChildren(h('div',{className:'hcol'},
-  h('div',{className:'hhead'},h('h2',{},'Calendar'),h('span',{className:'tm'},d.toLocaleDateString([],{month:'long',year:'numeric'}))),
-  h('div',{className:'mgrid',id:'mgrid',role:'img',ariaLabel:`${d.toLocaleDateString([],{month:'long',year:'numeric'})}, today is the ${t}th. No plans yet.`},cells),
-  h('div',{className:'soon'},h('h3',{},'Plans with your people'),h('p',{},'Coming next to this page:'),
-   h('ul',{},li('🎉','Post events open to Friends or Community'),li('✅','RSVP Going, Maybe or Can\'t'),li('✈️','Mark when you\'re away so friends can plan around it'),li('🔗','Link a Home post to an event')))))}
+ for(let i=1;i<=days;i++){const k=`${y}-${pad2(m+1)}-${pad2(i)}`,ev=byDay[k]||[],aw=awayOn(k);
+  const lab=[new Date(y,m,i).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}),k===tk?'today':'',ev.length?`${ev.length} event${ev.length>1?'s':''}`:'',aw.length?`${aw.length} away`:''].filter(Boolean).join(', ');
+  cells.push(h('button',{className:['day',k===tk?'today':k<tk?'past':'',calSel===k?'sel':'',aw.length?'away':''].join(' '),'data-day':k,ariaLabel:lab,'aria-pressed':String(calSel===k),on:{click:()=>{calSel=calSel===k?null:k;drawCal()}}},
+   h('span',{},String(i)),h('span',{className:'edots',ariaHidden:'true'},ev.slice(0,3).map(()=>h('i')))))}
+ const shift=d=>{const t=new Date(y,m+d,1);calM={y:t.getFullYear(),m:t.getMonth()};drawCal()};
+ const head=h('div',{className:'hhead'},h('h2',{},'Calendar'),h('div',{className:'calbar'},h('button',{className:'ghost',id:'awayBtn',on:{click:()=>tripSheet()}},'✈️ I\'m away'),h('button',{className:'pri',id:'newEvBtn',on:{click:()=>newEvent()}},'+ Event')));
+ const grid=[h('div',{className:'mnav'},h('button',{id:'calPrev',ariaLabel:'Previous month',on:{click:()=>shift(-1)}},'‹'),h('b',{id:'calMonth',ariaLive:'polite'},label),h('button',{id:'calNext',ariaLabel:'Next month',on:{click:()=>shift(1)}},'›')),
+  h('div',{className:'mgrid',id:'mgrid',role:'group',ariaLabel:label},cells)];
+ let body;
+ if(!db)body=!dbDone?[h('div',{className:'empty'},'Connecting…')]:[estate('⚠️','Can\'t reach the calendar','Storage is unavailable here. Open Anon on claude.ai while signed in, then try again.',[h('button',{className:'pri',on:{click:()=>location.reload()}},'Try again')],true)];
+ else if(calErr)body=[estate('⚠️','Plans didn\'t load','Check your connection and try again.',[h('button',{className:'pri',on:{click:()=>{calErr=false;watchCal();drawCal()}}},'Try again')],true)];
+ else{const up=events.filter(e=>dkey(e.start)>=tk).slice(0,12),away=trips.filter(t=>t.to>=tk);body=[];
+  if(calSel){const ev=byDay[calSel]||[],aw=awayOn(calSel);
+   body.push(h('div',{className:'csec',id:'daySec'},h('h3',{},fmtDay(calSel),calSel>=tk?h('button',{on:{click:()=>newEvent(calSel)}},'+ Add'):''),
+    ev.length?ev.map(evRow):h('div',{className:'cnone'},'No events this day.'),aw.map(tripRow)))}
+  body.push(h('div',{className:'csec',id:'upSec'},h('h3',{},'Upcoming'),up.length?up.map(evRow):estate('🎉','Nothing planned yet','Make an event for Friends or Community. People RSVP Going, Maybe or Can\'t.',[h('button',{className:'pri',on:{click:()=>newEvent()}},'Make an event')])));
+  body.push(h('div',{className:'csec',id:'awaySec'},h('h3',{},'Who\'s away'),away.length?away.map(tripRow):h('div',{className:'cnone'},'Nobody is away. Tap "I\'m away" when you travel so friends can plan around it.')))}
+ $('#cal').replaceChildren(h('div',{className:'hcol'},head,...grid,...body))}
+function evRow(e){const d=new Date(e.start),mine=myRsvp[e._id]?.k;
+ return h('button',{className:'ev','data-id':e._id,on:{click:()=>evSheet(e._id)}},
+  h('span',{className:'edate',ariaHidden:'true'},h('small',{},d.toLocaleDateString([],{month:'short'})),h('b',{},String(d.getDate()))),
+  h('span',{className:'einfo'},h('b',{},e.title),h('span',{},d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(e.place?' · '+e.place:'')+' · '+(CIRC[e.circle]||'Friends'))),
+  h('span',{className:'ego'},mine?'You: '+RS.find(r=>r[0]===mine)[1]:`${e.going||0} going`))}
+function tripRow(t){const own=myTrips.includes(t._id);
+ return h('div',{className:'trip','data-id':t._id},h('span',{ariaHidden:'true'},'✈️'),h('span',{},h('b',{},t.name),' is away',h('br'),h('small',{},fmtDay(t.from)+(t.to!==t.from?' – '+fmtDay(t.to):'')+(t.place?' · '+t.place:''))),
+  own?h('button',{className:'rdel',on:{click:e=>delTrip(t,e.currentTarget)}},'Delete'):'')}
+// sheet helper for the calendar forms
+function calSheet(label,box,cls=''){const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
+ const sh=h('div',{className:'sheet invite evsh '+cls,role:'dialog',ariaLabel:label,on:{click:close}},box);box.addEventListener('click',e=>e.stopPropagation());document.body.append(sh);document.addEventListener('keydown',esc);return close}
+function newEvent(day){const tk=dkey(Date.now());let circ=aud;
+ const title=h('input',{id:'evTitle',maxLength:60,placeholder:'Taco night, ski day, birthday…',ariaLabel:'Event title'});
+ const date=h('input',{id:'evDate',type:'date',min:tk,value:day||calSel&&calSel>=tk&&calSel||tk,ariaLabel:'Date'}),time=h('input',{id:'evTime',type:'time',value:'19:00',ariaLabel:'Time'});
+ const place=h('input',{id:'evPlace',maxLength:60,placeholder:'Where (optional)',ariaLabel:'Place'});
+ const chips=['friends','community'].map(c=>h('button',{className:'chip',type:'button','data-c':c,'aria-pressed':String(circ===c),on:{click:()=>{circ=c;chips.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===c)))}}},CIRC[c]));
+ const go=async mode=>{const t=title.value.trim();if(!t)return title.focus();
+  const start=new Date(date.value+'T'+(time.value||'19:00')).getTime();if(!date.value||isNaN(start))return date.focus();
+  if(start<Date.now()-6e4){toast('Pick a time that hasn\'t passed');return time.focus()}
+  if(!db)return toast('Still connecting…');if(mode==='named'&&!myName){toast('Add your name first');return profile()}
+  const now=Date.now();postLog=postLog.filter(x=>now-x<60000);if(postLog.length>=3)return toast(`Easy there. Try again in ${Math.ceil((postLog[0]+60000-now)/1000)}s.`);
+  const r=roll(),base={title:t,start,place:place.value.trim(),circle:circ,ts:now,mode,going:0,maybe:0,cant:0,names:{going:[],maybe:[],cant:[]}};
+  // hosted as Anon: one-off alias + face only; as me: name only. Never both.
+  const e=mode==='anon'?{...base,alias:r.alias,seed:r.seed}:{...base,name:myName};
+  try{const ref=await db.collection('events').add(e);postLog.push(now);if(ref?.id){myEvents=[...myEvents,ref.id].slice(-300);ls.set('anon.myevents',myEvents)}
+   const d=new Date(start);calM={y:d.getFullYear(),m:d.getMonth()};calSel=dkey(start);close();drawCal();toast(mode==='anon'?`Event posted as ${r.alias}`:'Event posted to '+CIRC[circ])}
+  catch(err){toast('Not saved: '+(err.message||err.code||'error'))}};
+ const box=h('div',{className:'box'},h('h3',{},'New event'),
+  h('label',{className:'flab',htmlFor:'evTitle'},'What'),title,
+  h('div',{className:'frow'},h('div',{},h('label',{className:'flab',htmlFor:'evDate'},'Date'),date),h('div',{},h('label',{className:'flab',htmlFor:'evTime'},'Time'),time)),
+  h('label',{className:'flab',htmlFor:'evPlace'},'Where'),place,
+  h('span',{className:'flab'},'Open to'),h('div',{className:'fchips',role:'group',ariaLabel:'Open to'},chips),
+  h('div',{className:'fbtns'},h('button',{className:'ghost',id:'evAnon',on:{click:()=>go('anon')}},'Host as Anon'),h('button',{className:'pri',id:'evMe',on:{click:()=>go('named')}},'Host as me')),
+  h('div',{className:'hint',style:'white-space:normal;text-align:center;margin-top:10px'},'Hosting as Anon shows a secret name, never yours.'));
+ const close=calSheet('New event',box);title.focus()}
+function tripSheet(){if(!myName){toast('Add your name first so friends know who\'s away');return profile()}const tk=dkey(Date.now());
+ const from=h('input',{id:'trFrom',type:'date',min:tk,value:calSel&&calSel>=tk?calSel:tk,ariaLabel:'Away from'}),to=h('input',{id:'trTo',type:'date',min:tk,value:from.value,ariaLabel:'Back on'});
+ from.addEventListener('change',()=>{to.min=from.value;if(to.value<from.value)to.value=from.value});
+ const place=h('input',{id:'trPlace',maxLength:40,placeholder:'Where to? (optional)',ariaLabel:'Where to'});
+ const save=async()=>{if(!from.value)return from.focus();if(!to.value||to.value<from.value){toast('Back date is before the start');return to.focus()}
+  if(!db)return toast('Still connecting…');
+  try{const ref=await db.collection('trips').add({name:myName,from:from.value,to:to.value,place:place.value.trim(),ts:Date.now()});if(ref?.id){myTrips=[...myTrips,ref.id].slice(-100);ls.set('anon.mytrips',myTrips)}
+   close();drawCal();toast('Friends will see you\'re away')}catch(err){toast('Not saved: '+(err.message||err.code||'error'))}};
+ const box=h('div',{className:'box'},h('h3',{},'I\'m away'),h('p',{},`Friends see "${myName} is away" on those days so they can plan around it.`),
+  h('div',{className:'frow'},h('div',{},h('label',{className:'flab',htmlFor:'trFrom'},'From'),from),h('div',{},h('label',{className:'flab',htmlFor:'trTo'},'Back'),to)),
+  h('label',{className:'flab',htmlFor:'trPlace'},'Where'),place,
+  h('div',{className:'fbtns'},h('button',{className:'ghost',on:{click:()=>close()}},'Cancel'),h('button',{className:'pri',id:'trSave',on:{click:save}},'Save')));
+ const close=calSheet('I\'m away',box);from.focus()}
+function evSheet(id){evOpen=id;const box=h('div',{className:'box',id:'evBox'});
+ const c=calSheet('Event',box,'evview');closeEv=()=>{evOpen=null;closeEv=null;c()};
+ box.closest('.sheet').addEventListener('click',()=>{evOpen=null;closeEv=null});drawEvSheet()}
+function drawEvSheet(){const box=$('#evBox');if(!box||!evOpen)return;const e=events.find(x=>x._id===evOpen),done=h('button',{className:'ghost',id:'evDone',style:'width:100%;margin-top:12px',on:{click:()=>closeEv?.()}},'Done');
+ if(!e)return box.replaceChildren(h('h3',{},'Event not found'),h('p',{},'It may have been deleted.'),done);
+ const anon=e.mode==='anon',mine=myRsvp[e._id],own=myEvents.includes(e._id),past=e.start<Date.now()-36e5;
+ const ck=h('input',{type:'checkbox',id:'rsvpName',checked:!!mine?.named,on:{change:()=>{if(mine)setRsvp(e,{k:mine.k,named:ck.checked})}}});
+ const nm=RS.filter(([k])=>e.names?.[k]?.length).map(([k,l])=>`${l}: ${e.names[k].join(', ')}`);
+ box.replaceChildren(h('h3',{},e.title),
+  h('div',{className:'edl'},h('span',{ariaHidden:'true'},'🕒'),h('span',{},fmtWhen(e.start))),
+  e.place?h('div',{className:'edl'},h('span',{ariaHidden:'true'},'📍'),h('span',{},e.place)):'',
+  h('div',{className:'edl'},h('span',{ariaHidden:'true'},'👥'),h('span',{},'Open to '+(CIRC[e.circle]||'Friends'))),
+  h('div',{className:'edl'},h('span',{ariaHidden:'true'},'🙋'),h('span',{},'Hosted by ',h('b',{},anon?e.alias:e.name),anon?' ':'',anon?h('span',{className:'badge'},'Anon'):'')),
+  h('div',{className:'rsvp',role:'group',ariaLabel:'RSVP'},RS.map(([k,l])=>h('button',{'data-k':k,'aria-pressed':String(mine?.k===k),disabled:past,ariaLabel:`${l}. ${e[k]||0}`,on:{click:()=>setRsvp(e,mine?.k===k?null:{k,named:ck.checked})}},l,h('small',{},String(e[k]||0))))),
+  h('label',{className:'ckrow'},ck,'Show my name on my RSVP'),
+  h('div',{className:'enames'},nm.length?nm.join(' · '):'Anon RSVPs only add to the count. Nobody sees who.'),
+  own?h('button',{className:'rdel',id:'evDel',style:'margin-top:10px',on:{click:ev=>delEvent(e,ev.currentTarget)}},'Delete event'):'',done)}
+async function setRsvp(e,next){const prev=myRsvp[e._id];
+ if(next?.named&&!myName){toast('Add your name first');return profile()}
+ if(next?.named)next={...next,name:myName};
+ // counts move; a name is only listed when you chose to show it
+ const apply=x=>{const o={going:x.going||0,maybe:x.maybe||0,cant:x.cant||0,names:{}};for(const[k]of RS)o.names[k]=[...(x.names?.[k]||[])];
+  if(prev){o[prev.k]=Math.max(0,o[prev.k]-1);if(prev.named){const i=o.names[prev.k].indexOf(prev.name);if(i>=0)o.names[prev.k].splice(i,1)}}
+  if(next){o[next.k]++;if(next.named)o.names[next.k].push(next.name)}return o};
+ Object.assign(e,apply(e));if(next)myRsvp[e._id]=next;else delete myRsvp[e._id];ls.set('anon.rsvp',myRsvp);drawEvSheet();if(tab==='cal')drawCal();
+ if(next)toast(next.k==='going'?'You\'re going 🎉':next.k==='maybe'?'Marked maybe':'Marked can\'t make it');
+ try{const ref=db.doc('events/'+e._id),s=await ref.get();if(s.exists)await ref.update(apply(s.data()))}catch{toast('Could not save that RSVP')}}
+async function delEvent(e,b){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to delete';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete event';b.classList.remove('danger')}},3000);return}
+ try{const ref=db.doc('events/'+e._id);if(typeof ref.delete==='function')await ref.delete();else await ref.update({deleted:true});
+  events=events.filter(x=>x._id!==e._id);myEvents=myEvents.filter(x=>x!==e._id);ls.set('anon.myevents',myEvents);closeEv?.();drawCal();toast('Event deleted')}catch(err){toast('Could not delete: '+(err.message||err.code||'error'))}}
+async function delTrip(t,b){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete';b.classList.remove('danger')}},3000);return}
+ try{const ref=db.doc('trips/'+t._id);if(typeof ref.delete==='function')await ref.delete();else await ref.update({deleted:true});
+  trips=trips.filter(x=>x._id!==t._id);myTrips=myTrips.filter(x=>x!==t._id);ls.set('anon.mytrips',myTrips);drawCal();toast('Trip removed')}catch(err){toast('Could not delete: '+(err.message||err.code||'error'))}}
 
 // ---- wiring ----
 $('#newBtn').addEventListener('click',()=>{const b=$('#newBox'),o=b.hidden;b.hidden=!o;$('#newBtn').setAttribute('aria-expanded',o);if(o)$('#newName').focus()});
@@ -621,7 +740,7 @@ setInterval(()=>{if(room){drawLive();liveFeed()}},2000);
  if(!db){drawPosts();$('#chats').replaceChildren(estate('⚠️','Can\'t reach your chats','Chat storage is unavailable here. Open Anon on claude.ai while signed in, then try again.',[h('button',{className:'pri',id:'retryFeed',on:{click:()=>location.reload()}},'Try again')],true));return}
  const ids=Object.keys(mine);
  for(const id of ids){try{const s=await db.doc('chats/'+id).get();if(s.exists)chats[id]={id,...s.data()};else if(!s.metadata?.fromCache){delete mine[id]}}catch{}}
- ls.set('anon.mine',mine);watchPosts();drawPosts();
+ ls.set('anon.mine',mine);watchPosts();watchCal();drawPosts();
  const m=hashCode();if(m?.invited&&!mine[m.code])invited=m.code;go(m?m.code:null)})();
 }
 </script>
