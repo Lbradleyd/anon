@@ -48,6 +48,15 @@ export function Calendar() {
     setSel(dkey(e.start));
     setOpen(e.id);
   }, [want]);
+  // A Plans card on Home sent us here: jump to that day.
+  const wantDay = state.openDay;
+  useEffect(() => {
+    if (!wantDay) return;
+    state.openDay = null;
+    const d = new Date(wantDay + 'T12:00');
+    setYm({ y: d.getFullYear(), m: d.getMonth() });
+    setSel(wantDay);
+  }, [wantDay]);
 
   const { y, m } = ym;
   const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
@@ -88,7 +97,7 @@ export function Calendar() {
       <Text>✈️</Text>
       <View style={{ flex: 1 }}>
         <Text style={st.et2}><Text style={{ fontFamily: F[700] }}>{t.name}</Text> is away</Text>
-        <Text style={st.es}>{fmtDay(t.from) + (t.to !== t.from ? ' – ' + fmtDay(t.to) : '') + (t.place ? ' · ' + t.place : '')}</Text>
+        <Text style={st.es}>{fmtDay(t.from) + (t.to !== t.from ? ' – ' + fmtDay(t.to) : '') + (t.place ? ' · ' + t.place : '') + ' · ' + CIRC[t.circle || 'friends']}</Text>
       </View>
       {t.mine ? <TwoTap label="Delete" onDo={() => { delTrip(t.id); flash('Trip removed'); }} /> : null}
     </View>
@@ -193,7 +202,7 @@ export function Calendar() {
       </ScrollView>
       {note ? <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{note}</Text></View> : null}
       <NewEvent day={newOpen} pre={newPre} onClose={() => { setNewOpen(null); setNewPre(undefined); }} onDone={(start, msg) => { setNewPre(undefined); const d = new Date(start); setYm({ y: d.getFullYear(), m: d.getMonth() }); setSel(dkey(start)); setNewOpen(null); flash(msg); }} flash={flash} />
-      <TripSheet open={tripOpen} start={sel && sel >= tk ? sel : tk} onClose={() => setTripOpen(false)} onDone={() => { setTripOpen(false); flash("Friends will see you're away"); }} />
+      <TripSheet open={tripOpen} start={sel && sel >= tk ? sel : tk} onClose={() => setTripOpen(false)} onDone={(c) => { setTripOpen(false); flash(`${CIRC[c]} will see you're away, on Calendar and Home`); }} />
       <EvSheet e={ev} onClose={() => setOpen(null)} flash={flash} />
       <FindSheet open={findOpen} start={sel && sel >= tk ? sel : tk} onClose={() => setFindOpen(false)} onShare={() => { setFindOpen(false); if (state.myName) setShareOpen(true); else flash('Add your name first'); }}
         onPick={(k, c) => { setFindOpen(false); setNewPre({ circle: c }); setNewOpen(k); }} />
@@ -465,12 +474,13 @@ export function NewEvent({ day, pre, onClose, onDone, flash }: { day: string | n
   );
 }
 
-function TripSheet({ open, start, onClose, onDone }: { open: boolean; start: string; onClose: () => void; onDone: () => void }) {
+function TripSheet({ open, start, onClose, onDone }: { open: boolean; start: string; onClose: () => void; onDone: (c: Circle) => void }) {
   const [from, setFrom] = useState(start);
   const [to, setTo] = useState(start);
   const [place, setPlace] = useState('');
+  const [circ, setCirc] = useState<Circle>(state.aud);
   const [was, setWas] = useState(open);
-  if (open !== was) { setWas(open); if (open) { setFrom(start); setTo(start); setPlace(''); } }
+  if (open !== was) { setWas(open); if (open) { setFrom(start); setTo(start); setPlace(''); setCirc(state.aud); } }
   const tk = dkey(Date.now());
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
@@ -484,9 +494,17 @@ function TripSheet({ open, start, onClose, onDone }: { open: boolean; start: str
           </View>
           <Text style={st.flab}>Where</Text>
           <TextInput style={st.in} value={place} onChangeText={setPlace} maxLength={40} placeholder="Where to? (optional)" placeholderTextColor={C.mut} />
+          <Text style={st.flab}>Show to</Text>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {(['friends', 'community'] as Circle[]).map((c) => (
+              <Pressable key={c} style={[st.chip, circ === c && { backgroundColor: C.o }]} onPress={() => setCirc(c)} accessibilityRole="radio" accessibilityState={{ checked: circ === c }}>
+                <Text style={[st.chipT, circ === c && { color: '#fff' }]}>{CIRC[c]}</Text>
+              </Pressable>
+            ))}
+          </View>
           <View style={st.fbtns}>
             <Pressable style={[st.ghost, { flex: 1 }]} onPress={onClose}><Text style={st.ghostT}>Cancel</Text></Pressable>
-            <Pressable style={[st.pri, { flex: 1 }]} onPress={() => { addTrip(from, to, place.trim()); onDone(); }}><Text style={st.priT}>Save</Text></Pressable>
+            <Pressable style={[st.pri, { flex: 1 }]} onPress={() => { addTrip(from, to, place.trim(), circ); onDone(circ); }}><Text style={st.priT}>Save</Text></Pressable>
           </View>
         </Pressable>
       </Pressable>

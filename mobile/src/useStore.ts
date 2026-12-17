@@ -18,7 +18,7 @@ export function useStore() {
 export type User = { phone: string; name: string; since: number };
 export type Tab = 'cal' | 'home' | 'msgs';
 // UI-only login (no SMS yet). Kept in memory; the name feeds "Send as me".
-export const state: { test: boolean; myName: string; user: User | null; tab: Tab; circle: Circle | 'all'; aud: Circle; openEv: string | null } = { test: false, myName: 'Bradley', user: null, tab: 'home', circle: 'all', aud: 'friends', openEv: null };
+export const state: { test: boolean; myName: string; user: User | null; tab: Tab; circle: Circle | 'all'; aud: Circle; openEv: string | null; openDay: string | null } = { test: false, myName: 'Bradley', user: null, tab: 'home', circle: 'all', aud: 'friends', openEv: null, openDay: null };
 
 // Three pages: Calendar (left) · Home (middle, landing) · Messages (right). Same as web's setTab().
 export function setTab(t: Tab) {
@@ -29,6 +29,12 @@ export function setTab(t: Tab) {
 export function openEvent(id: string) {
   state.tab = 'cal';
   state.openEv = id;
+  emit();
+}
+// Open the Calendar on a day (from a Plans card on Home, like web's openDay()). Calendar picks up state.openDay and clears it.
+export function openDay(k: string) {
+  state.tab = 'cal';
+  state.openDay = k;
   emit();
 }
 export function setCircle(c: Circle | 'all') {
@@ -82,8 +88,8 @@ export function delEvent(id: string) {
   store.events = store.events.filter((e) => e.id !== id);
   emit();
 }
-export function addTrip(from: string, to: string, place: string) {
-  const t: Trip = { id: rid(10), name: state.myName, from, to, place, ts: Date.now(), mine: true };
+export function addTrip(from: string, to: string, place: string, circle: Circle = 'friends') {
+  const t: Trip = { id: rid(10), name: state.myName, from, to, place, circle, ts: Date.now(), mine: true };
   store.trips = [...store.trips, t].sort((a, b) => (a.from < b.from ? -1 : 1));
   emit();
 }

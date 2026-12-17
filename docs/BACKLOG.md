@@ -8,7 +8,6 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[both]` Plans on Home (Roadmap 10, part 3): small cards between Home posts for new trips ("✈️ Maya is away Dec 20-27") and newly shared calendars ("🗓️ Sam shared their calendar with Friends"), filtered by the Home circle; tap opens Calendar on that day. Done when a trip posted on Calendar shows on Home for its circle.
 
 ## Later (not until Bradley says)
 - Scheduled send: queue a message to go out later so timing can't reveal the sender; delivered messages show a small clock icon (Bradley's idea 2026-12-16, "add to the doc for later").
@@ -19,6 +18,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-17 `[both]` Plans on Home (Roadmap 10, part 3): "Plans" cards between Home posts for trips posted / calendars shared in the last 7 days ("✈️ Maya is away Dec 20-27", "🗓️ Sam shared their calendar with Friends"), filtered by the Home circle; tap opens Calendar on that day. Trips now pick Friends / Community ("Show to").
 - [x] 2026-12-17 `[both]` Find a day (Roadmap 10, part 2): Calendar "🔎 Find a day" sheet (Friends / Community, start date, 1-4 weeks); each day shows "N of M free" with a free bar from shared calendars' busy days + trips, best days first; tap a day → New event prefilled with that date and circle.
 - [x] 2026-12-17 `[both]` Shared calendars (Roadmap 10, part 1): Calendar "Shared calendars" section with Share mine / Edit mine sheet (Friends or Community, tap busy days on a small month grid, Stop sharing); friends' busy-day count on each grid day, your busy days outlined, tapped day lists who is busy. Only "Busy" is shared, never what the plan is.
 - [x] 2026-12-17 `[both]` Events on Home + "Would you go?" (Roadmap 9, part 3): upcoming events open to your circle show as cover cards between Home posts (one after every second post, max 4) with Going / Maybe / Can't; composer "🙋 Would you go?" posts an interest check (Ask as Anon / Ask as me) with I'd go / Not for me counts only; whoever asked can "Make it an event" (prefilled) and the post then shows the event.

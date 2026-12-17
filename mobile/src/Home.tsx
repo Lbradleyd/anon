@@ -2,7 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R } from './theme';
-import { ago, dkey, store, type Circle, type Ev, type Post } from './data';
+import { ago, dkey, store, type Cal, type Circle, type Ev, type Post, type Trip } from './data';
 import { Avatar } from './Avatar';
 import { Empty } from './Empty';
 import { Initial, Profile } from './Profile';
@@ -86,7 +86,48 @@ function HomeEvent({ e, flash }: { e: Ev; flash: (m: string) => void }) {
     </View>
   );
 }
-type Item = { t: 'p'; p: Post } | { t: 'e'; e: Ev };
+// Plans on Home (web's homePlans()/homePlan()): trips posted and calendars shared in the last 7 days (trip not over yet),
+// for the circle you're viewing, newest first, max 4. Always named, never what anyone is doing. Tap → Calendar on that day.
+type Plan = { k: 'trip'; tr: Trip; ts: number; day: string } | { k: 'cal'; c: Cal; ts: number; day: string };
+const fmtDay = (k: string) => new Date(k + 'T12:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+const fmtRange = (a: string, b: string) => {
+  const x = new Date(a + 'T12:00'), y = new Date(b + 'T12:00'), mo = (d: Date) => d.toLocaleDateString([], { month: 'short' });
+  if (a === b) return `${mo(x)} ${x.getDate()}`;
+  return x.getMonth() === y.getMonth() && x.getFullYear() === y.getFullYear() ? `${mo(x)} ${x.getDate()}-${y.getDate()}` : `${mo(x)} ${x.getDate()} – ${mo(y)} ${y.getDate()}`;
+};
+function homePlans(): Plan[] {
+  const tk = dkey(Date.now()), since = Date.now() - 7 * 864e5, inC = (c?: Circle) => state.circle === 'all' || (c || 'friends') === state.circle;
+  const tr: Plan[] = store.trips.filter((t) => t.to >= tk && t.ts >= since && inC(t.circle)).map((t) => ({ k: 'trip', tr: t, ts: t.ts, day: t.from > tk ? t.from : tk }));
+  const ca: Plan[] = store.cals.filter((c) => c.ts >= since && inC(c.circle)).map((c) => ({ k: 'cal', c, ts: c.ts, day: c.busy.find((d) => d >= tk) || tk }));
+  return [...tr, ...ca].sort((a, b) => b.ts - a.ts).slice(0, 4);
+}
+function HomePlan({ x }: { x: Plan }) {
+  const tk = dkey(Date.now());
+  let ic: string, who: string, rest: string, sub: string, circ: Circle;
+  if (x.k === 'trip') {
+    const t = x.tr;
+    ic = '✈️'; circ = t.circle || 'friends'; who = t.mine ? 'You' : t.name;
+    rest = (t.mine ? ' are' : ' is') + ' away ' + fmtRange(t.from, t.to);
+    sub = (t.place ? t.place + ' · ' : '') + 'Tap to plan around it';
+  } else {
+    const c = x.c, n = c.busy.filter((d) => d >= tk).length;
+    ic = '🗓️'; circ = c.circle; who = c.mine ? 'You' : c.name;
+    rest = ' shared ' + (c.mine ? 'your' : 'their') + ' calendar with ' + CIRC[c.circle];
+    sub = (n ? n + ' busy day' + (n > 1 ? 's' : '') + ' ahead' : 'Free on every day shared') + ' · Busy only, never the plan';
+  }
+  return (
+    <Pressable style={st.hplan} onPress={() => S.openDay(x.day)} accessibilityRole="button" accessibilityLabel={`${who}${rest}. Open Calendar on ${fmtDay(x.day)}`}>
+      <Text style={{ fontSize: 22 }}>{ic}</Text>
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <Text style={st.hps} numberOfLines={1}>Plans · {CIRC[circ]} · {ago(x.ts)}</Text>
+        <Text style={st.hpm}><Text style={{ fontFamily: F[700] }}>{who}</Text>{rest}</Text>
+        <Text style={st.hps} numberOfLines={1}>{sub}</Text>
+      </View>
+      <Text style={st.hpa}>›</Text>
+    </Pressable>
+  );
+}
+type Item = { t: 'p'; p: Post } | { t: 'e'; e: Ev } | { t: 'l'; l: Plan };
 
 const CDESC: Record<Circle, string> = { friends: 'Your close people. The default for most posts.', community: 'Friends of friends and your wider groups.' };
 
@@ -171,13 +212,18 @@ export function Home() {
   // Upcoming events open to this circle sit between posts: one after every second post, the rest at the end (max 4).
   const soon = Date.now() - 36e5;
   const evs = store.events.filter((e) => e.start >= soon && (state.circle === 'all' || e.circle === state.circle)).slice(0, 4);
+  // New trips + shared calendars sit after every third post, the rest at the end.
+  const pls = homePlans();
   const items: Item[] = [];
   list.forEach((p, i) => {
     items.push({ t: 'p', p });
     const e = i % 2 === 1 ? evs.shift() : undefined;
     if (e) items.push({ t: 'e', e });
+    const l = i % 3 === 2 ? pls.shift() : undefined;
+    if (l) items.push({ t: 'l', l });
   });
   evs.forEach((e) => items.push({ t: 'e', e }));
+  pls.forEach((l) => items.push({ t: 'l', l }));
   const chips: [Circle | 'all', string][] = [['all', 'Everyone'], ['friends', 'Friends'], ['community', 'Community']];
 
   const header = (
@@ -262,13 +308,15 @@ export function Home() {
       <ReportSheet p={rep} onClose={() => setRep(null)} onDone={() => { setRep(null); flash('Reported. Thanks for keeping it kind.'); }} />
       {thread ? <Thread pid={thread} onBack={() => setThread(null)} onProfile={() => setProf(true)} /> : <FlatList
         data={items}
-        keyExtractor={(x) => (x.t === 'p' ? 'p' + x.p.id : 'e' + x.e.id)}
+        keyExtractor={(x) => (x.t === 'p' ? 'p' + x.p.id : x.t === 'e' ? 'e' + x.e.id : 'l' + (x.l.k === 'trip' ? x.l.tr.id : x.l.c.id))}
         ListHeaderComponent={header}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 24 }}
         renderItem={({ item }) =>
           item.t === 'e' ? (
             <HomeEvent e={item.e} flash={flash} />
+          ) : item.t === 'l' ? (
+            <HomePlan x={item.l} />
           ) : (
             <PostRow p={item.p} onOpen={() => setThread(item.p.id)} onReport={() => setRep(item.p)} onMake={() => { setFromIdea(item.p); setNewEv(dkey(Date.now())); }} flash={flash} />
           )
@@ -327,6 +375,10 @@ const st = StyleSheet.create({
   optD: { fontFamily: F[400], fontSize: 13, color: C.mut, marginTop: 2 },
   hev: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, borderTopWidth: 1, borderTopColor: C.line },
   hevk: { fontFamily: F[700], fontSize: 12, color: C.mut, marginBottom: 8 },
+  hplan: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginVertical: 10, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: C.line, borderRadius: 18, backgroundColor: C.pane },
+  hps: { fontFamily: F[400], fontSize: 12, color: C.mut },
+  hpm: { fontFamily: F[400], fontSize: 15, color: C.ink },
+  hpa: { fontFamily: F[400], fontSize: 22, color: C.mut },
   hevc: { borderRadius: 20, borderWidth: 1, borderColor: C.line, backgroundColor: C.them, overflow: 'hidden' },
   quote: { fontFamily: F[400], fontSize: 14, color: C.ink, backgroundColor: C.soft, borderRadius: 14, padding: 12, marginBottom: 14 },
 });
