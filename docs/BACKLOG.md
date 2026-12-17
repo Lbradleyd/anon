@@ -8,7 +8,7 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[both]` Unread counts on feed cards (track last-read timestamp per chat locally).
+- [ ] `[ios]` Unread counts, part 2: gradient count pill + bold title on feed cards, cleared on open, matching web.
 - [ ] `[web]` Live presence: "Live" dot on feed cards + anonymous "someone is typing" line (room capability).
 - [ ] `[both]` Game platform: plugin interface on the message `type` registry + a test "poll" plugin.
 - [ ] `[web]` Message storage: batch messages into page docs so a chat can't hit the 25,000-document cap.
@@ -23,6 +23,7 @@ Rules for tasks: each one is small enough for one run (roughly ≤150 changed li
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-16 `[web]` Unread counts, part 1: chat doc keeps a message `count`; this browser stores last-read count/ts per chat; feed cards show a gradient count pill + bold title, cleared on open.
 - [x] 2026-12-16 `[ios]` Anonymous reactions, part 2: long-press sheet gets the 6-emoji row; count pills under bubbles, tap to toggle, matching web.
 - [x] 2026-12-16 `[web]` Anonymous reactions, part 1: ⋯ / right-click / long-press sheet opens with 6 emoji; count pills under bubbles (counts only, never who), tap to toggle.
 - [x] 2026-12-16 `[ios]` Creator tools, part 3: delete for everyone + mute alias in the long-press sheet, matching web.

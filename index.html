@@ -42,6 +42,8 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .card .t{font-weight:600;display:flex;justify-content:space-between;gap:8px}
 .card .p{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .tm{color:var(--mut);font-size:12px;font-weight:400;flex:none}
+.card.unread .t>span:first-child{font-weight:800}.card.unread .p{color:var(--ink)}
+.card .un{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:linear-gradient(135deg,#ff5a1f,#ff2e7e);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .gi{width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;font:800 18px Figtree,sans-serif}
 .badge{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--soft);color:var(--o)}
 .empty{color:var(--mut);font-size:14px;padding:12px 10px;text-align:center}
@@ -144,6 +146,9 @@ let mine=ls.get('anon.mine',{});           // chatId -> {mid, alias, seed} (this
 let myName=ls.get('anon.name','');
 let user=ls.get('anon.user',null);         // {phone,name,since} — UI-only login, kept in this browser, never written to db
 let test=ls.get('anon.test',false);
+let reads=ls.get('anon.read',{});         // chatId -> {n,ts} last-read message count + timestamp (this browser only)
+function markRead(id){const c=chats[id];if(!c)return;reads[id]={n:c.count||0,ts:c.lastTs||0};ls.set('anon.read',reads)}
+function unread(id){const c=chats[id],r=reads[id];if(!c||!r||id===cur)return 0;const n=(c.count||0)-r.n;return n>0?n:(c.lastTs||0)>r.ts?1:0}
 const curChat=()=>chats[cur]||{};
 const anonOpen=()=>test||(curChat().members||0)>=MIN;
 
@@ -188,10 +193,10 @@ const renderBody=m=>(renderers[m.type]||(()=>h('div',{className:'game'},'Unsuppo
 function drawFeed(){const box=$('#chats');box.replaceChildren();
  const ids=Object.keys(mine).filter(id=>chats[id]).sort((a,b)=>(chats[b].lastTs||chats[b].createdAt||0)-(chats[a].lastTs||chats[a].createdAt||0));
  if(!ids.length){box.append(h('div',{className:'empty'},db?'No chats yet. Tap the pencil to start one, or join with a code.':'Connecting…'));return}
- for(const id of ids){const c=chats[id],n=c.members||0;
-  box.append(h('button',{className:'card'+(id===cur?' on':''),on:{click:()=>go(id)}},chatIcon(c),
+ for(const id of ids){const c=chats[id],n=c.members||0,u=unread(id);
+  box.append(h('button',{className:'card'+(id===cur?' on':'')+(u?' unread':''),ariaLabel:u?`${c.name}, ${u} unread`:null,on:{click:()=>go(id)}},chatIcon(c),
    h('div',{style:'flex:1'},h('div',{className:'t'},h('span',{},c.name),h('span',{className:'tm'},ago(c.lastTs||c.createdAt))),
-    h('div',{className:'p'},n<MIN?h('span',{className:'badge'},`${n}/${MIN} to unlock`):'',' ',c.lastText?(c.lastWho||'')+': '+c.lastText:'No messages yet'))))}}
+    h('div',{className:'p'},n<MIN?h('span',{className:'badge'},`${n}/${MIN} to unlock`):'',' ',c.lastText?(c.lastWho||'')+': '+c.lastText:'No messages yet')),u?h('span',{className:'un'},u>99?'99+':String(u)):''))}}
 
 // ---- chat pane ----
 function chatMenu(){const pop=h('div',{className:'cmenu',id:'chatMenu',role:'menu',hidden:true},
@@ -252,7 +257,7 @@ async function send(mode){const ta=$('#msgText');const text=ta.value.trim();if(!
  const m=mode==='anon'?{type:'text',mode,text,ts,aid:me.mid,alias:me.alias,seed:me.seed}:{type:'text',mode,text,ts,name:myName,local:dev()};
  ta.value='';ta.style.height='46px';
  try{await db.collection(`chats/${cur}/messages`).add(m);
-  await db.doc('chats/'+cur).update({lastText:text.slice(0,80),lastWho:mode==='anon'?me.alias:myName,lastTs:ts})}
+  await db.doc('chats/'+cur).update({lastText:text.slice(0,80),lastWho:mode==='anon'?me.alias:myName,lastTs:ts,count:(curChat().count||0)+1})}
  catch(e){ta.value=text;toast(e.code==='quota_exceeded'?'Chat storage is full':'Not sent: '+(e.message||e.code||'error'))}}
 function dev(){let d=ls.get('anon.dev','');if(!d){d=rid(10);ls.set('anon.dev',d)}return d}
 // QR encoder (byte mode, EC L, v1-4, mask 0); same as mobile/src/qr.ts
@@ -287,9 +292,9 @@ function report(m,isMe){const own=isOwner();const close=()=>{sh.remove();documen
   h('div',{className:'col'},own?h('button',{className:'pri',id:'delBtn',on:{click:()=>{close();delMsg(m)}}},'Delete for everyone'):'',own&&!isMe&&m.mode==='anon'&&m.aid?(mt=>h('button',{className:'out',id:'muteBtn',on:{click:()=>{close();muteAlias(m,!mt)}}},(mt?'Unmute ':'Mute ')+m.alias))((chats[cur]?.muted||[]).includes(m.aid)):'',isMe?'':h('button',{className:own?'out':'pri',id:'reportBtn',on:{click:send}},'Report'),h('button',{className:'ghost',on:{click:close}},'Cancel')));
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Message options',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 function go(id){cur=id;try{history.replaceState(null,'',id?'#c-'+id:location.pathname+location.search)}catch{}
- unsubMsgs?.();unsubChat?.();unsubMsgs=unsubChat=null;curMsgs=[];drawFeed();drawChat();if(!id||!db)return;
+ unsubMsgs?.();unsubChat?.();unsubMsgs=unsubChat=null;curMsgs=[];if(id)markRead(id);drawFeed();drawChat();if(!id||!db)return;
  unsubChat=db.doc('chats/'+id).onSnapshot(s=>{if(!s.exists){if(!s.metadata?.fromCache){toast('No chat with that code');go(null)}return}
-  const before=chats[id]?.members;chats[id]={id,...s.data()};drawFeed();
+  const before=chats[id]?.members;chats[id]={id,...s.data()};if(id===cur)markRead(id);drawFeed();
   if(before!==chats[id].members||!$('#msgs'))drawChat();else{drawMsgs();const h2=$('.chead h2');if(h2)h2.textContent=chats[id].name}});
  unsubMsgs=db.collection(`chats/${id}/messages`).orderBy('ts','desc').limit(200).onSnapshot(s=>{curMsgs=s.docs.map(d=>({...d.data(),_id:d.id})).reverse();drawMsgs()},e=>toast('Messages failed to load'))}
 
