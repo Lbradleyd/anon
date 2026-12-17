@@ -1,6 +1,6 @@
 # Backlog
 
-The work queue for Anon. Hourly runs take the **first unchecked task** ("Bradley's requests" first, then "Up next"), build it, and check it off with the date. Check-in runs (6am and 3pm) rewrite "Up next" from the Roadmap in the Claude Doc.
+The work queue for Anon. Hourly runs take the **first unchecked task** ("Bradley's requests" first, then "Up next"), build it, and check it off with the date. Check-in runs (8am and 8pm) rewrite "Up next" from the Roadmap in the Claude Doc.
 
 Rules for tasks: each one is a whole feature or flow slice a user would notice (a new screen, a full flow, a plugin, a data-model change), roughly 200-600 changed lines, usually `[both]` so web and iOS move together. Each says what "done" looks like and which Roadmap milestone it serves. No lone cosmetic tweaks: fold them into the feature task for that screen. Front end only until Bradley asks for the backend.
 

@@ -3,7 +3,7 @@
 This repo is the source of truth for the Anon app's code. The Claude Doc (https://claude.ai/artifact/1UDiiqUqQXTzHJGLj5d5SN) is the source of truth for what the app should look like and do; only Bradley's words (email replies, doc edits, doc comments) change it. Two scheduled tasks work on it:
 
 - **Hourly build run:** one feature-sized task from `docs/BACKLOG.md` (a whole feature or flow slice, usually on both apps), then commit and push. No screenshots, no email.
-- **Check-in run (6:24am and 3:24pm Mountain):** brings the doc in line with Bradley's latest input, checks the build against the doc with screenshots, updates the Roadmap, rewrites the backlog as feature-sized tasks in the most efficient order, and emails Bradley.
+- **Check-in run (8:24am and 8:24pm Mountain):** brings the doc in line with Bradley's latest input, checks the build against the doc with screenshots, updates the Roadmap, rewrites the backlog as feature-sized tasks in the most efficient order, and emails Bradley.
 
 ## Files
 - `index.html` is the entire web app. Edit this file; never rebuild it from scratch or drop working features.
