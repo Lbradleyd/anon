@@ -3,9 +3,9 @@ import { Modal, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInpu
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R } from './theme';
-import { COVERS, cov, dkey, evLink, pad2, type Circle, type Cover, type Ev, type Rsvp, type Trip } from './data';
+import { COVERS, cov, dkey, evLink, pad2, type Circle, type Cover, type Ev, type Cal, type Rsvp, type Trip } from './data';
 import { Initial } from './Profile';
-import { addEvent, addTrip, delEvent, delTrip, myRsvp, postWait, setRsvp, state, useStore } from './useStore';
+import { addEvent, addTrip, delEvent, delTrip, myRsvp, postWait, saveCal, setRsvp, state, stopCal, useStore } from './useStore';
 
 // Calendar page (left tab), like Partiful, matching web's drawCal(): month grid with event dots and "away" days,
 // tap a day to see its plans, Upcoming events, Who's away, + Event and I'm away sheets, RSVP Going / Maybe / Can't.
@@ -25,6 +25,7 @@ export function Calendar() {
   const [sel, setSel] = useState<string | null>(null);
   const [newOpen, setNewOpen] = useState<string | null>(null);
   const [tripOpen, setTripOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const noteT = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -52,6 +53,11 @@ export function Calendar() {
   const byDay: Record<string, Ev[]> = {};
   for (const e of store.events) (byDay[dkey(e.start)] ||= []).push(e);
   const awayOn = (k: string) => store.trips.filter((t) => t.from <= k && k <= t.to);
+  // Shared calendars (same as web's busyOn/myBusy): friends' busy days as a count, yours as an outline.
+  const busyOn = (k: string) => store.cals.filter((c) => !c.mine && c.busy.includes(k));
+  const meCal = store.cals.find((c) => c.mine);
+  const myBusy = (k: string) => !!meCal?.busy.includes(k);
+  const aheadN = (c: Cal) => c.busy.filter((k) => k >= tk).length;
   const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
   while (cells.length % 7) cells.push(null);
   const shift = (d: number) => { const t = new Date(y, m + d, 1); setYm({ y: t.getFullYear(), m: t.getMonth() }); };
@@ -107,16 +113,17 @@ export function Calendar() {
           ))}
           {cells.map((n, i) => {
             if (!n) return <View key={i} style={st.cellW} />;
-            const k = `${y}-${pad2(m + 1)}-${pad2(n)}`, evs = byDay[k] || [], aw = awayOn(k).length, today = k === tk;
+            const k = `${y}-${pad2(m + 1)}-${pad2(n)}`, evs = byDay[k] || [], aw = awayOn(k).length, bz = busyOn(k).length, mb = myBusy(k), today = k === tk;
             return (
               <View key={i} style={st.cellW}>
                 <Pressable
                   onPress={() => setSel(sel === k ? null : k)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: sel === k }}
-                  accessibilityLabel={[fmtDay(k), today ? 'today' : '', evs.length ? `${evs.length} event${evs.length > 1 ? 's' : ''}` : '', aw ? `${aw} away` : ''].filter(Boolean).join(', ')}
-                  style={[st.cell, aw > 0 && !today && st.away, today && { backgroundColor: C.o }, sel === k && { borderColor: C.o2 }]}
+                  accessibilityLabel={[fmtDay(k), today ? 'today' : '', evs.length ? `${evs.length} event${evs.length > 1 ? 's' : ''}` : '', aw ? `${aw} away` : '', bz ? `${bz} busy` : '', mb ? "you're busy" : ''].filter(Boolean).join(', ')}
+                  style={[st.cell, aw > 0 && !today && st.away, mb && !today && st.mybusy, today && { backgroundColor: C.o }, sel === k && { borderColor: C.o2 }]}
                 >
+                  {bz ? <Text style={[st.bz, today && { color: '#fff' }]}>{bz}</Text> : null}
                   <Text style={[st.num, k < tk && { color: C.mut }, today && { color: '#fff', fontFamily: F[800] }]}>{n}</Text>
                   <View style={st.dots}>{evs.slice(0, 3).map((e) => <View key={e.id} style={[st.dot, today && { backgroundColor: '#fff' }]} />)}</View>
                 </Pressable>
@@ -132,6 +139,13 @@ export function Calendar() {
             </View>
             {(byDay[sel] || []).length ? byDay[sel].map((e) => <EvRow key={e.id} e={e} />) : <Text style={st.none}>No events this day.</Text>}
             {awayOn(sel).map((t) => <TripRow key={t.id} t={t} />)}
+            {busyOn(sel).length ? (
+              <View style={st.trip}>
+                <Text>🗓️</Text>
+                <Text style={[st.et2, { flex: 1 }]}><Text style={{ fontFamily: F[700] }}>{busyOn(sel).map((c) => c.name).join(', ')}</Text>{busyOn(sel).length > 1 ? ' are busy' : ' is busy'}</Text>
+              </View>
+            ) : null}
+            {myBusy(sel) ? <Text style={st.none}>You marked this day busy.</Text> : null}
           </View>
         ) : null}
         <View style={st.sec}>
@@ -149,12 +163,112 @@ export function Calendar() {
           <Text style={[st.sh, { marginBottom: 8 }]}>Who's away</Text>
           {away.length ? away.map((t) => <TripRow key={t.id} t={t} />) : <Text style={st.none}>Nobody is away. Tap "I'm away" when you travel so friends can plan around it.</Text>}
         </View>
+        <View style={st.sec}>
+          <View style={st.secH}>
+            <Text style={st.sh}>Shared calendars</Text>
+            <Pressable style={st.add} onPress={() => (state.myName ? setShareOpen(true) : flash('Add your name first'))}><Text style={st.addT}>{meCal ? 'Edit mine' : 'Share mine'}</Text></Pressable>
+          </View>
+          {meCal ? (
+            <View style={[st.trip, { borderStyle: 'solid', borderColor: C.o }]}>
+              <Text>🗓️</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={st.et2}><Text style={{ fontFamily: F[700] }}>You</Text> share with {CIRC[meCal.circle]}</Text>
+                <Text style={st.es}>{aheadN(meCal)} busy day{aheadN(meCal) === 1 ? '' : 's'} ahead · friends see "Busy" only</Text>
+              </View>
+            </View>
+          ) : null}
+          {store.cals.filter((c) => !c.mine).length ? store.cals.filter((c) => !c.mine).map((c) => (
+            <View key={c.id} style={st.trip}>
+              <Text>🗓️</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={st.et2}><Text style={{ fontFamily: F[700] }}>{c.name}</Text> · {CIRC[c.circle]}</Text>
+                <Text style={st.es}>{aheadN(c) ? `${aheadN(c)} busy day${aheadN(c) > 1 ? 's' : ''} ahead` : 'Free on every day shared'}</Text>
+              </View>
+            </View>
+          )) : <Text style={st.none}>No one is sharing yet. Share yours so friends can plan around each other.</Text>}
+        </View>
       </ScrollView>
       {note ? <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{note}</Text></View> : null}
       <NewEvent day={newOpen} onClose={() => setNewOpen(null)} onDone={(start, msg) => { const d = new Date(start); setYm({ y: d.getFullYear(), m: d.getMonth() }); setSel(dkey(start)); setNewOpen(null); flash(msg); }} flash={flash} />
       <TripSheet open={tripOpen} start={sel && sel >= tk ? sel : tk} onClose={() => setTripOpen(false)} onDone={() => { setTripOpen(false); flash("Friends will see you're away"); }} />
       <EvSheet e={ev} onClose={() => setOpen(null)} flash={flash} />
+      <ShareSheet open={shareOpen} me={meCal || null} onClose={() => setShareOpen(false)} onDone={(m) => { setShareOpen(false); flash(m); }} />
     </View>
+  );
+}
+
+// Share my calendar (same as web's shareSheet): pick a circle, tap busy days on a small month grid.
+function ShareSheet({ open, me, onClose, onDone }: { open: boolean; me: Cal | null; onClose: () => void; onDone: (m: string) => void }) {
+  const tk = dkey(Date.now());
+  const n0 = new Date();
+  const [circ, setCirc] = useState<Circle>(me?.circle || state.aud);
+  const [busy, setBusy] = useState<string[]>([]);
+  const [mm, setMm] = useState({ y: n0.getFullYear(), m: n0.getMonth() });
+  const [sure, setSure] = useState(false);
+  const [was, setWas] = useState(open);
+  if (open !== was) {
+    setWas(open);
+    if (open) { setCirc(me?.circle || state.aud); setBusy((me?.busy || []).filter((k) => k >= tk)); setMm({ y: n0.getFullYear(), m: n0.getMonth() }); setSure(false); }
+  }
+  const { y, m } = mm;
+  const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+  while (cells.length % 7) cells.push(null);
+  const nav = (d: number) => {
+    const t = new Date(y, m + d, 1);
+    if (d < 0 && (t.getFullYear() < n0.getFullYear() || (t.getFullYear() === n0.getFullYear() && t.getMonth() < n0.getMonth()))) return;
+    setMm({ y: t.getFullYear(), m: t.getMonth() });
+  };
+  const toggle = (k: string) => setBusy((b) => (b.includes(k) ? b.filter((x) => x !== k) : [...b, k]));
+  return (
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={st.sheet} onPress={onClose}>
+        <Pressable style={st.box} onPress={() => {}}>
+          <Text style={st.bh}>Share my calendar</Text>
+          <Text style={st.bp}>Friends see "Busy" on the days you mark, never what you're doing. Trips you post show as away.</Text>
+          <Text style={st.flab}>Share with</Text>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {(['friends', 'community'] as Circle[]).map((c) => (
+              <Pressable key={c} style={[st.chip, circ === c && { backgroundColor: C.o }]} onPress={() => setCirc(c)} accessibilityRole="radio" accessibilityState={{ checked: circ === c }}>
+                <Text style={[st.chipT, circ === c && { color: '#fff' }]}>{CIRC[c]}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={st.flab}>Busy days</Text>
+          <View style={st.mnavS}>
+            <Pressable style={st.navS} onPress={() => nav(-1)} accessibilityLabel="Previous month"><Text style={st.navT}>‹</Text></Pressable>
+            <Text style={[st.month, { fontSize: 14 }]}>{new Date(y, m, 1).toLocaleDateString([], { month: 'long', year: 'numeric' })}</Text>
+            <Pressable style={st.navS} onPress={() => nav(1)} accessibilityLabel="Next month"><Text style={st.navT}>›</Text></Pressable>
+          </View>
+          <View style={st.mini}>
+            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x, i) => <View key={'d' + i} style={st.miniW}><Text style={[st.dow, { fontSize: 11 }]}>{x}</Text></View>)}
+            {cells.map((n, i) => {
+              if (!n) return <View key={i} style={st.miniW} />;
+              const k = `${y}-${pad2(m + 1)}-${pad2(n)}`, on = busy.includes(k), past = k < tk;
+              return (
+                <View key={i} style={st.miniW}>
+                  <Pressable disabled={past} onPress={() => toggle(k)} accessibilityRole="button" accessibilityState={{ selected: on, disabled: past }} accessibilityLabel={fmtDay(k) + (on ? ', busy' : '')}
+                    style={[st.miniC, on && { backgroundColor: C.o }, past && { opacity: 0.35 }]}>
+                    <Text style={[st.chipT, { fontSize: 13 }, on && { color: '#fff' }]}>{n}</Text>
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+          <Text style={st.hint}>{busy.length ? `${busy.length} busy day${busy.length > 1 ? 's' : ''} marked` : "Tap the days you're busy."}</Text>
+          <View style={st.fbtns}>
+            {me ? (
+              <Pressable style={[st.ghost, { flex: 1 }]} onPress={() => { if (!sure) return setSure(true); stopCal(); onDone('Stopped sharing your calendar'); }}>
+                <Text style={[st.ghostT, sure && { color: C.o2 }]}>{sure ? 'Tap again' : 'Stop sharing'}</Text>
+              </Pressable>
+            ) : (
+              <Pressable style={[st.ghost, { flex: 1 }]} onPress={onClose}><Text style={st.ghostT}>Cancel</Text></Pressable>
+            )}
+            <Pressable style={[st.pri, { flex: 1 }]} onPress={() => { saveCal(circ, busy); onDone('Calendar shared with ' + CIRC[circ]); }}><Text style={st.priT}>{me ? 'Save' : 'Share'}</Text></Pressable>
+          </View>
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 }
 
@@ -376,6 +490,13 @@ const st = StyleSheet.create({
   dow: { textAlign: 'center', color: C.mut, fontFamily: F[600], fontSize: 12, paddingBottom: 4 },
   cell: { aspectRatio: 1, borderRadius: 12, backgroundColor: C.pane, alignItems: 'center', justifyContent: 'center', gap: 3, borderWidth: 2, borderColor: 'transparent' },
   away: { backgroundColor: C.soft },
+  mybusy: { borderColor: C.line },
+  bz: { position: 'absolute', top: 3, right: 5, fontFamily: F[800], fontSize: 10, color: C.mut },
+  mnavS: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
+  navS: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  mini: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 4 },
+  miniW: { width: `${100 / 7}%`, padding: 1.5 },
+  miniC: { height: 34, borderRadius: 10, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
   num: { fontFamily: F[600], fontSize: 15, color: C.ink },
   dots: { flexDirection: 'row', gap: 3, height: 5 },
   dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: C.o2 },

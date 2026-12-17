@@ -57,15 +57,21 @@ export const cov = (e?: { cover?: Cover } | null) => COVERS[e?.cover || 'party']
 export type Ev = { id: string; title: string; start: number; place: string; circle: Circle; cover?: Cover; ts: number; mode: 'anon' | 'named'; alias?: string; seed?: number; name?: string; going: number; maybe: number; cant: number; names: Record<Rsvp, string[]>; mine?: boolean };
 // "I'm away" trips: always named so friends can plan around each other. from/to are YYYY-MM-DD.
 export type Trip = { id: string; name: string; from: string; to: string; place: string; ts: number; mine?: boolean };
+// Shared calendars: always named (like trips) and only "Busy" days, never what the plan is. busy holds YYYY-MM-DD keys.
+export type Cal = { id: string; name: string; circle: Circle; busy: string[]; ts: number; mine?: boolean };
 export const pad2 = (n: number) => String(n).padStart(2, '0');
 export const dkey = (t: number) => { const d = new Date(t); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
 
 const now = Date.now();
 const at = (days: number, h: number) => { const d = new Date(now); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d.getTime(); };
-export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; posts: Post[]; replies: Record<string, Reply[]>; events: Ev[]; trips: Trip[] } = {
+export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; posts: Post[]; replies: Record<string, Reply[]>; events: Ev[]; trips: Trip[]; cals: Cal[] } = {
   events: [
     { id: 'e1', title: 'Taco Tuesday', start: at(2, 19), place: 'Los Tacos', circle: 'friends', cover: 'food', ts: now - 864e5, mode: 'named', name: 'Maya', going: 4, maybe: 2, cant: 1, names: { going: ['Maya', 'Jake'], maybe: [], cant: [] } },
     { id: 'e2', title: 'Ski day', start: at(9, 7), place: 'Big Sky', circle: 'community', cover: 'outdoors', ts: now - 2 * 864e5, mode: 'anon', alias: 'Lunar Gecko', seed: 6731, going: 6, maybe: 3, cant: 0, names: { going: [], maybe: [], cant: [] } },
+  ],
+  cals: [
+    { id: 'c1', name: 'Maya', circle: 'friends', busy: [dkey(at(2, 12)), dkey(at(3, 12)), dkey(at(10, 12))], ts: now - 864e5 },
+    { id: 'c2', name: 'Sam', circle: 'community', busy: [dkey(at(3, 12)), dkey(at(5, 12)), dkey(at(9, 12))], ts: now - 2 * 864e5 },
   ],
   trips: [{ id: 't1', name: 'Jake', from: dkey(at(4, 12)), to: dkey(at(8, 12)), place: 'Denver', ts: now - 864e5 }],
   replies: {

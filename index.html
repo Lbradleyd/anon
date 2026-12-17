@@ -136,7 +136,8 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .reply{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}.reply .av,.reply .nav{width:34px;height:34px;font-size:14px}.reply .ptxt{font-size:15px;margin:2px 0 0}.rdel{background:none;color:var(--mut);font-size:13px;font-weight:600;min-height:30px;padding:0;margin-top:2px}.rdel.danger{color:var(--o2)}.rnone{color:var(--mut);text-align:center;padding:24px;font-size:14px}
 .pbot{border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}.pbot>.rcomp{max-width:608px}.rcomp{margin:0;background:var(--pane);border:1px solid var(--line);border-radius:var(--r);padding:10px}.rcomp textarea{border:0;resize:none;min-height:40px;background:transparent;padding:4px}.rcomp textarea:focus-visible{outline:0}.rcomp:focus-within{border-color:var(--o)}.rrow{display:flex;align-items:center;gap:8px}.rrow .hint{flex:1;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rrow button{min-height:38px;padding:0 16px}
 .copt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;color:var(--ink);font:inherit;cursor:pointer}.copt[aria-checked=true]{border-color:var(--o)}.copt b{display:block;font-size:16px}.copt small{color:var(--mut);font-size:13px}.copt i{font-style:normal;color:var(--mut)}.copt[aria-checked=true] i{color:var(--o2)}
-.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 16px 8px}.mgrid>*{aspect-ratio:1;min-height:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;font-size:15px;font-weight:600;background:var(--pane);color:var(--ink);border:2px solid transparent}.mgrid .dow{aspect-ratio:auto;background:none;color:var(--mut);font-size:12px;padding-bottom:4px}.mgrid .blank{background:none}.mgrid .past{color:var(--mut)}.mgrid .today{background:var(--o);color:#fff;font-weight:800}.mgrid .away:not(.today){background:repeating-linear-gradient(135deg,var(--pane) 0 6px,var(--soft) 6px 12px)}.mgrid .sel{border-color:var(--o2)}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 16px 8px}.mgrid>*{aspect-ratio:1;min-height:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;font-size:15px;font-weight:600;background:var(--pane);color:var(--ink);border:2px solid transparent}.mgrid .dow{aspect-ratio:auto;background:none;color:var(--mut);font-size:12px;padding-bottom:4px}.mgrid .blank{background:none}.mgrid .past{color:var(--mut)}.mgrid .today{background:var(--o);color:#fff;font-weight:800}.mgrid .away:not(.today){background:repeating-linear-gradient(135deg,var(--pane) 0 6px,var(--soft) 6px 12px)}.mgrid .sel{border-color:var(--o2)}.mgrid .day{position:relative}.mgrid .mybusy:not(.today){box-shadow:inset 0 0 0 2px var(--line)}.bz{position:absolute;top:3px;right:5px;font-style:normal;font-size:10px;font-weight:800;color:var(--mut);line-height:1}.today .bz{color:#fff}
+.minig{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px}.minig .dow{text-align:center;color:var(--mut);font-size:11px;font-weight:600}.minig button{min-height:34px;height:34px;padding:0;border-radius:10px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:600}.minig button[aria-pressed=true]{background:var(--o);color:#fff}.minig button:disabled{opacity:.35;cursor:default}.minav{display:flex;align-items:center;justify-content:space-between;margin-top:6px}.minav button{background:var(--soft);color:var(--ink);width:34px;height:34px;min-height:34px;padding:0;font-size:18px}.minav b{font-size:14px}.trip.mine{border-style:solid;border-color:var(--o)}.trip .rdel{flex:none}
 .edots{display:flex;gap:3px;height:5px}.edots i{width:5px;height:5px;border-radius:50%;background:var(--o2)}.today .edots i{background:#fff}
 @media(min-width:820px){.mgrid>*:not(.dow){aspect-ratio:1.5}}@media(max-width:819px){.shell:not([data-tab=msgs].inchat)~.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 .calbar{display:flex;gap:6px}.calbar button{min-height:38px;padding:0 14px;font-size:14px}.mnav{display:flex;align-items:center;justify-content:space-between;padding:0 16px 6px}.mnav b{font-size:17px}.mnav button{background:var(--soft);color:var(--ink);width:40px;height:40px;min-height:40px;padding:0;font-size:20px}
@@ -757,18 +758,23 @@ const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad2(d.getMonth()+
 const fmtDay=k=>new Date(k+'T12:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
 const fmtWhen=t=>new Date(t).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const awayOn=k=>trips.filter(t=>t.from<=k&&k<=t.to);
+// Shared calendars: cals {name,circle,busy:[YYYY-MM-DD],ts}. Always named (like trips) and only "Busy": never what the plan is.
+let cals=[],unsubCa=null,myCal=ls.get('anon.mycal',null);
+const busyOn=k=>cals.filter(c=>c._id!==myCal&&c.busy?.includes(k)),myBusy=k=>!!cals.find(c=>c._id===myCal)?.busy?.includes(k);
+const aheadN=c=>(c.busy||[]).filter(k=>k>=dkey(Date.now())).length;
 function watchCal(){if(!db)return;
  if(!unsubEv)unsubEv=db.collection('events').orderBy('start','asc').limit(300).onSnapshot(s=>{calErr=false;events=s.docs.map(d=>({...d.data(),_id:d.id})).filter(e=>!e.deleted);evLoaded=true;if(tab==='cal')drawCal();if(tab==='home')drawHome();if(cur&&curMsgs.some(m=>m.type==='event'))drawMsgs();drawAtt();drawEvSheet();tryEv()},()=>{calErr=true;unsubEv=null;if(tab==='cal')drawCal()});
+ if(!unsubCa)unsubCa=db.collection('cals').orderBy('ts','desc').limit(200).onSnapshot(s=>{cals=s.docs.map(d=>({...d.data(),_id:d.id})).filter(c=>!c.off&&!c.deleted);if(tab==='cal')drawCal()},()=>{unsubCa=null});
  if(!unsubTr)unsubTr=db.collection('trips').orderBy('from','asc').limit(200).onSnapshot(s=>{trips=s.docs.map(d=>({...d.data(),_id:d.id})).filter(t=>!t.deleted);if(tab==='cal')drawCal()},()=>{unsubTr=null})}
 function drawCal(){const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now.getMonth()};const {y,m}=calM,tk=dkey(Date.now());
  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),label=new Date(y,m,1).toLocaleDateString([],{month:'long',year:'numeric'});
  const byDay={};for(const e of events){const k=dkey(e.start);(byDay[k]=byDay[k]||[]).push(e)}
  const cells=['S','M','T','W','T','F','S'].map(x=>h('div',{className:'dow',ariaHidden:'true'},x));
  for(let i=0;i<first;i++)cells.push(h('div',{className:'blank'}));
- for(let i=1;i<=days;i++){const k=`${y}-${pad2(m+1)}-${pad2(i)}`,ev=byDay[k]||[],aw=awayOn(k);
-  const lab=[new Date(y,m,i).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}),k===tk?'today':'',ev.length?`${ev.length} event${ev.length>1?'s':''}`:'',aw.length?`${aw.length} away`:''].filter(Boolean).join(', ');
-  cells.push(h('button',{className:['day',k===tk?'today':k<tk?'past':'',calSel===k?'sel':'',aw.length?'away':''].join(' '),'data-day':k,ariaLabel:lab,'aria-pressed':String(calSel===k),on:{click:()=>{calSel=calSel===k?null:k;drawCal()}}},
-   h('span',{},String(i)),h('span',{className:'edots',ariaHidden:'true'},ev.slice(0,3).map(()=>h('i')))))}
+ for(let i=1;i<=days;i++){const k=`${y}-${pad2(m+1)}-${pad2(i)}`,ev=byDay[k]||[],aw=awayOn(k),bz=busyOn(k).length,mb=myBusy(k);
+  const lab=[new Date(y,m,i).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}),k===tk?'today':'',ev.length?`${ev.length} event${ev.length>1?'s':''}`:'',aw.length?`${aw.length} away`:'',bz?`${bz} busy`:'',mb?'you\'re busy':''].filter(Boolean).join(', ');
+  cells.push(h('button',{className:['day',k===tk?'today':k<tk?'past':'',calSel===k?'sel':'',aw.length?'away':'',mb?'mybusy':''].join(' '),'data-day':k,ariaLabel:lab,'aria-pressed':String(calSel===k),on:{click:()=>{calSel=calSel===k?null:k;drawCal()}}},
+   bz?h('i',{className:'bz',ariaHidden:'true'},String(bz)):'',h('span',{},String(i)),h('span',{className:'edots',ariaHidden:'true'},ev.slice(0,3).map(()=>h('i')))))}
  const shift=d=>{const t=new Date(y,m+d,1);calM={y:t.getFullYear(),m:t.getMonth()};drawCal()};
  const head=h('div',{className:'hhead'},h('h2',{},'Calendar'),h('div',{className:'calbar'},h('button',{className:'ghost',id:'awayBtn',on:{click:()=>tripSheet()}},'✈️ I\'m away'),h('button',{className:'pri',id:'newEvBtn',on:{click:()=>newEvent()}},'+ Event')));
  const grid=[h('div',{className:'mnav'},h('button',{id:'calPrev',ariaLabel:'Previous month',on:{click:()=>shift(-1)}},'‹'),h('b',{id:'calMonth',ariaLive:'polite'},label),h('button',{id:'calNext',ariaLabel:'Next month',on:{click:()=>shift(1)}},'›')),
@@ -779,9 +785,15 @@ function drawCal(){const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now
  else{const up=events.filter(e=>dkey(e.start)>=tk).slice(0,12),away=trips.filter(t=>t.to>=tk);body=[];
   if(calSel){const ev=byDay[calSel]||[],aw=awayOn(calSel);
    body.push(h('div',{className:'csec',id:'daySec'},h('h3',{},fmtDay(calSel),calSel>=tk?h('button',{on:{click:()=>newEvent(calSel)}},'+ Add'):''),
-    ev.length?ev.map(evRow):h('div',{className:'cnone'},'No events this day.'),aw.map(tripRow)))}
+    ev.length?ev.map(evRow):h('div',{className:'cnone'},'No events this day.'),aw.map(tripRow),
+    (()=>{const b=busyOn(calSel);return b.length?h('div',{className:'trip',id:'dayBusy'},h('span',{ariaHidden:'true'},'🗓️'),h('span',{},h('b',{},b.map(c=>c.name).join(', ')),b.length>1?' are busy':' is busy')):''})(),
+    myBusy(calSel)?h('div',{className:'cnone'},'You marked this day busy.'):''))}
   body.push(h('div',{className:'csec',id:'upSec'},h('h3',{},'Upcoming'),up.length?up.map(evRow):estate('🎉','Nothing planned yet','Make an event for Friends or Community. People RSVP Going, Maybe or Can\'t.',[h('button',{className:'pri',on:{click:()=>newEvent()}},'Make an event')])));
-  body.push(h('div',{className:'csec',id:'awaySec'},h('h3',{},'Who\'s away'),away.length?away.map(tripRow):h('div',{className:'cnone'},'Nobody is away. Tap "I\'m away" when you travel so friends can plan around it.')))}
+  body.push(h('div',{className:'csec',id:'awaySec'},h('h3',{},'Who\'s away'),away.length?away.map(tripRow):h('div',{className:'cnone'},'Nobody is away. Tap "I\'m away" when you travel so friends can plan around it.')));
+  const me=cals.find(c=>c._id===myCal),others=cals.filter(c=>c._id!==myCal);
+  body.push(h('div',{className:'csec',id:'shareSec'},h('h3',{},'Shared calendars',h('button',{id:'shareBtn',on:{click:()=>shareSheet()}},me?'Edit mine':'Share mine')),
+   me?h('div',{className:'trip mine',id:'myCalRow'},h('span',{ariaHidden:'true'},'🗓️'),h('span',{},h('b',{},'You'),' share with '+(CIRC[me.circle]||'Friends'),h('br'),h('small',{},aheadN(me)+' busy day'+(aheadN(me)===1?'':'s')+' ahead · friends see "Busy" only'))):'',
+   others.length?others.map(calRow):h('div',{className:'cnone'},'No one is sharing yet. Share yours so friends can plan around each other.')))}
  const y0=$('#cal .pscroll')?.scrollTop||0,sc=h('div',{className:'pscroll'},h('div',{className:'hcol'},...grid,...body));
  $('#cal').replaceChildren(h('div',{className:'ptop'},head),sc);sc.scrollTop=y0}
 function evRow(e){const d=new Date(e.start),mine=myRsvp[e._id]?.k;
@@ -789,6 +801,7 @@ function evRow(e){const d=new Date(e.start),mine=myRsvp[e._id]?.k;
   h('span',{className:'edate',ariaHidden:'true'},h('small',{},d.toLocaleDateString([],{month:'short'})),h('b',{},String(d.getDate()))),
   h('span',{className:'einfo'},h('b',{},cov(e)[0]+' '+e.title),h('span',{},d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(e.place?' · '+e.place:'')+' · '+(CIRC[e.circle]||'Friends'))),
   h('span',{className:'ego'},mine?'You: '+RS.find(r=>r[0]===mine)[1]:`${e.going||0} going`))}
+function calRow(c){const n=aheadN(c);return h('div',{className:'trip','data-id':c._id},h('span',{ariaHidden:'true'},'🗓️'),h('span',{},h('b',{},c.name),' · '+(CIRC[c.circle]||'Friends'),h('br'),h('small',{},n?n+' busy day'+(n>1?'s':'')+' ahead':'Free on every day shared')))}
 function tripRow(t){const own=myTrips.includes(t._id);
  return h('div',{className:'trip','data-id':t._id},h('span',{ariaHidden:'true'},'✈️'),h('span',{},h('b',{},t.name),' is away',h('br'),h('small',{},fmtDay(t.from)+(t.to!==t.from?' – '+fmtDay(t.to):'')+(t.place?' · '+t.place:''))),
   own?h('button',{className:'rdel',on:{click:e=>delTrip(t,e.currentTarget)}},'Delete'):'')}
@@ -835,6 +848,26 @@ function tripSheet(){if(!myName){toast('Add your name first so friends know who\
   h('label',{className:'flab',htmlFor:'trPlace'},'Where'),place,
   h('div',{className:'fbtns'},h('button',{className:'ghost',on:{click:()=>close()}},'Cancel'),h('button',{className:'pri',id:'trSave',on:{click:save}},'Save')));
  const close=calSheet('I\'m away',box);from.focus()}
+function shareSheet(){if(!myName){toast('Add your name first so friends know whose calendar it is');return profile()}
+ const me=cals.find(c=>c._id===myCal),tk=dkey(Date.now()),busy=new Set((me?.busy||[]).filter(k=>k>=tk));let circ=me?.circle||aud;const n0=new Date();let mm={y:n0.getFullYear(),m:n0.getMonth()};
+ const chips=['friends','community'].map(c=>h('button',{className:'chip',type:'button','data-c':c,'aria-pressed':String(circ===c),on:{click:()=>{circ=c;chips.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===c)))}}},CIRC[c]));
+ const mlab=h('b',{ariaLive:'polite'}),mini=h('div',{className:'minig',id:'shareGrid',role:'group',ariaLabel:'Busy days'}),cnt=h('div',{className:'hint',id:'shareCnt',style:'white-space:normal;text-align:center;margin-top:8px'});
+ const draw=()=>{const {y,m}=mm,first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();mlab.textContent=new Date(y,m,1).toLocaleDateString([],{month:'long',year:'numeric'});
+  const c=['S','M','T','W','T','F','S'].map(x=>h('span',{className:'dow',ariaHidden:'true'},x));for(let i=0;i<first;i++)c.push(h('span'));
+  for(let i=1;i<=days;i++){const k=`${y}-${pad2(m+1)}-${pad2(i)}`;c.push(h('button',{type:'button','data-day':k,disabled:k<tk,'aria-pressed':String(busy.has(k)),ariaLabel:fmtDay(k)+(busy.has(k)?', busy':''),on:{click:()=>{busy.has(k)?busy.delete(k):busy.add(k);draw()}}},String(i)))}
+  mini.replaceChildren(...c);cnt.textContent=busy.size?`${busy.size} busy day${busy.size>1?'s':''} marked`:'Tap the days you\'re busy.'};
+ const nav=d=>{const t=new Date(mm.y,mm.m+d,1);if(d<0&&(t.getFullYear()<n0.getFullYear()||t.getFullYear()===n0.getFullYear()&&t.getMonth()<n0.getMonth()))return;mm={y:t.getFullYear(),m:t.getMonth()};draw()};
+ const save=async()=>{if(!db)return toast('Still connecting…');const doc={name:myName,circle:circ,busy:[...busy].sort(),ts:Date.now()};
+  try{if(me)await db.doc('cals/'+me._id).update(doc);else{const ref=await db.collection('cals').add(doc);if(ref?.id){myCal=ref.id;ls.set('anon.mycal',myCal)}}
+   close();drawCal();toast('Calendar shared with '+CIRC[circ])}catch(err){toast('Not saved: '+(err.message||err.code||'error'))}};
+ const stop=async b=>{if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again';b.classList.add('danger');return}
+  try{const ref=db.doc('cals/'+me._id);if(typeof ref.delete==='function')await ref.delete();else await ref.update({off:true,busy:[]});
+   cals=cals.filter(c=>c._id!==me._id);myCal=null;ls.set('anon.mycal',null);close();drawCal();toast('Stopped sharing your calendar')}catch(err){toast('Could not stop: '+(err.message||err.code||'error'))}};
+ const box=h('div',{className:'box'},h('h3',{},'Share my calendar'),h('p',{},'Friends see "Busy" on the days you mark, never what you\'re doing. Trips you post show as away.'),
+  h('span',{className:'flab'},'Share with'),h('div',{className:'fchips',role:'group',ariaLabel:'Share with'},chips),
+  h('span',{className:'flab'},'Busy days'),h('div',{className:'minav'},h('button',{type:'button',id:'shPrev',ariaLabel:'Previous month',on:{click:()=>nav(-1)}},'‹'),mlab,h('button',{type:'button',id:'shNext',ariaLabel:'Next month',on:{click:()=>nav(1)}},'›')),mini,cnt,
+  h('div',{className:'fbtns'},me?h('button',{className:'ghost',id:'shStop',on:{click:e=>stop(e.currentTarget)}},'Stop sharing'):h('button',{className:'ghost',on:{click:()=>close()}},'Cancel'),h('button',{className:'pri',id:'shSave',on:{click:save}},me?'Save':'Share')));
+ draw();const close=calSheet('Share my calendar',box)}
 function evSheet(id){evOpen=id;const box=h('div',{className:'box',id:'evBox'});
  const c=calSheet('Event',box,'evview');closeEv=()=>{evOpen=null;closeEv=null;c()};
  box.closest('.sheet').addEventListener('click',()=>{evOpen=null;closeEv=null});drawEvSheet()}

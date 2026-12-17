@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from 'react';
-import { store, codeIn, rid, roll, type Chat, type Circle, type Cover, type Ev, type Msg, type Post, type Reply, type Rsvp, type Trip } from './data';
+import { store, codeIn, rid, roll, type Chat, type Circle, type Cover, type Ev, type Msg, type Post, type Reply, type Rsvp, type Trip, type Cal } from './data';
 import { preview } from './messages';
 
 // Minimal pub/sub so every screen re-renders when the in-memory store changes.
@@ -85,6 +85,17 @@ export function delEvent(id: string) {
 export function addTrip(from: string, to: string, place: string) {
   const t: Trip = { id: rid(10), name: state.myName, from, to, place, ts: Date.now(), mine: true };
   store.trips = [...store.trips, t].sort((a, b) => (a.from < b.from ? -1 : 1));
+  emit();
+}
+// Share my calendar (same as web's shareSheet): one named doc per person, busy days only.
+export function saveCal(circle: Circle, busy: string[]) {
+  const me = store.cals.find((c) => c.mine);
+  const c: Cal = { id: me?.id || rid(10), name: state.myName, circle, busy: [...busy].sort(), ts: Date.now(), mine: true };
+  store.cals = [c, ...store.cals.filter((x) => !x.mine)];
+  emit();
+}
+export function stopCal() {
+  store.cals = store.cals.filter((c) => !c.mine);
   emit();
 }
 export function delTrip(id: string) {
