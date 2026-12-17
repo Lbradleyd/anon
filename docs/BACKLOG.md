@@ -6,7 +6,6 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 
 ## Bradley's requests
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
-- [ ] `[both]` Three pages, part 4 — link a post to an event: composer gets "Attach event" (pick one of your events or make one), the post card shows an event chip with date + RSVP, tapping it opens the event on Calendar. (Bradley 2026-12-16 10:24pm: "posts have the option to link to an event".)
 - [ ] `[both]` Phone login page (Bradley 2026-12-16 10:27pm: "a login page that you can login with your phone number"). The +1 number → 6-digit code → first name login has existed on both apps since 2026-12-15 (UI only, no real SMS until the backend). Bring it in line with the three-page app: it is the first screen, lands on Home after sign-in, adds a short "what Anon is" intro with the three pages, and handles resend-code / wrong-code states. Done when: logged-out users see only the login on both apps and land on Home after.
 
 ## Up next
@@ -20,6 +19,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-17 `[both]` Three pages, part 4 — link a post to an event: composer "📅 Event" (pick an upcoming event or make one), event chip on posts + thread with date, place and a Going toggle, tap opens the event on Calendar. Also fixed Bradley's 9:16am report ("top bar staying in the middle of the screen when I scroll"): web Home/Calendar/thread headers now sit outside the scroll area (no sticky header).
 - [x] 2026-12-17 `[both]` Three pages, part 3 — Calendar page: month grid with prev/next, event dots and striped "away" days, tap a day for its plans, Upcoming list, + Event sheet (title, date/time, place, Friends/Community, Host as Anon / Host as me), event sheet with RSVP Going / Maybe / Can't (counts; name only if "Show my name"), "I'm away" trips + Who's away list, delete your own.
 - [x] 2026-12-17 `[both]` Three pages, part 2 — Home feed social: tap a post → reply thread with Anon / Me composer (anon replies get one alias per post, named replies only the name), reply counts on cards, Report post sheet (count only), "Posting to" circle picker sheet that remembers your choice.
 - [x] 2026-12-17 `[both]` Three pages, part 1 — app shell + Home feed (Bradley 2026-12-16 10:24pm): bottom tab bar Calendar · Home · Messages (Home in the middle and the landing tab; side rail on wide web), Twitter-like text posts on Home with Post as Anon / Post as me, Friends / Community circles (filter + audience per post), likes as counts only, delete your own post; Calendar tab shows the month and what's coming next.

@@ -18,11 +18,17 @@ export function useStore() {
 export type User = { phone: string; name: string; since: number };
 export type Tab = 'cal' | 'home' | 'msgs';
 // UI-only login (no SMS yet). Kept in memory; the name feeds "Send as me".
-export const state: { test: boolean; myName: string; user: User | null; tab: Tab; circle: Circle | 'all'; aud: Circle } = { test: false, myName: 'Bradley', user: null, tab: 'home', circle: 'all', aud: 'friends' };
+export const state: { test: boolean; myName: string; user: User | null; tab: Tab; circle: Circle | 'all'; aud: Circle; openEv: string | null } = { test: false, myName: 'Bradley', user: null, tab: 'home', circle: 'all', aud: 'friends', openEv: null };
 
 // Three pages: Calendar (left) · Home (middle, landing) · Messages (right). Same as web's setTab().
 export function setTab(t: Tab) {
   state.tab = t;
+  emit();
+}
+// Open an event on the Calendar page (from a post's event chip). Calendar picks up state.openEv and clears it.
+export function openEvent(id: string) {
+  state.tab = 'cal';
+  state.openEv = id;
   emit();
 }
 export function setCircle(c: Circle | 'all') {
@@ -44,9 +50,12 @@ export function addEvent(mode: 'anon' | 'named', title: string, start: number, p
   // hosted as Anon: alias + face only; as me: name only. Never both.
   const e: Ev = mode === 'anon' ? { ...base, alias: r.alias, seed: r.seed } : { ...base, name: state.myName };
   store.events = [...store.events, e].sort((a, b) => a.start - b.start);
+  lastEv = e.id;
   emit();
   return mode === 'anon' ? r.alias : '';
 }
+// id of the event this device made last, so the post composer can attach it right away.
+export let lastEv = '';
 export const myRsvp: Record<string, { k: Rsvp; named: boolean; name?: string }> = {};
 export function setRsvp(id: string, next: { k: Rsvp; named: boolean } | null) {
   const prev = myRsvp[id];
@@ -90,7 +99,7 @@ export function postWait() {
   while (postLog.length && now - postLog[0] >= 60000) postLog.shift();
   return postLog.length >= 3 ? Math.ceil((postLog[0] + 60000 - now) / 1000) : 0;
 }
-export function addPost(mode: 'anon' | 'named', text: string) {
+export function addPost(mode: 'anon' | 'named', text: string, event?: string) {
   if (postWait()) return null;
   const r = roll();
   const ts = Date.now();
@@ -99,6 +108,7 @@ export function addPost(mode: 'anon' | 'named', text: string) {
   const p: Post = mode === 'anon'
     ? { id: rid(10), text, ts, mode, circle: state.aud, likes: 0, alias: r.alias, seed: r.seed, mine: true }
     : { id: rid(10), text, ts, mode, circle: state.aud, likes: 0, name: state.myName, mine: true };
+  if (event) p.event = event;
   store.posts = [p, ...store.posts];
   if (state.circle !== 'all' && state.circle !== state.aud) state.circle = 'all';
   emit();

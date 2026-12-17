@@ -2,18 +2,21 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R } from './theme';
-import { ago, store, type Circle, type Post } from './data';
+import { ago, dkey, store, type Circle, type Post } from './data';
 import { Avatar } from './Avatar';
 import { Empty } from './Empty';
 import { Initial, Profile } from './Profile';
 import { addPost, delPost, likePost, liked, postWait, reportPost, reportedPosts, setAud, setCircle, state, useStore } from './useStore';
 import { Thread } from './Thread';
+import { AttachSheet, EventChip } from './EventChip';
+import { NewEvent } from './Calendar';
+import * as S from './useStore';
 
 // Home page (middle tab): a Twitter-like text feed for your circles, matching web's drawHome().
 const CIRC: Record<Circle, string> = { friends: 'Friends', community: 'Community' };
 const MAX = 500;
 
-function PostRow({ p, onOpen, onReport }: { p: Post; onOpen: () => void; onReport: () => void }) {
+function PostRow({ p, onOpen, onReport, flash }: { p: Post; onOpen: () => void; onReport: () => void; flash: (m: string) => void }) {
   const [sure, setSure] = useState(false);
   const anon = p.mode === 'anon';
   const lk = !!liked[p.id];
@@ -36,6 +39,7 @@ function PostRow({ p, onOpen, onReport }: { p: Post; onOpen: () => void; onRepor
           <Text style={st.tm}>· {ago(p.ts)}</Text>
         </View>
         <Text style={st.txt}>{p.text}</Text>
+        {p.event ? <EventChip id={p.event} flash={flash} /> : null}
         <View style={st.acts}>
           <Pressable style={st.act} onPress={() => likePost(p.id)} accessibilityRole="button" accessibilityState={{ selected: lk }} accessibilityLabel={`Like. ${p.likes} like${p.likes === 1 ? '' : 's'}`}>
             <Text style={[st.heart, lk && { color: C.o2 }]}>{lk ? '♥' : '♡'}</Text>
@@ -123,6 +127,9 @@ export function Home() {
   const [thread, setThread] = useState<string | null>(null);
   const [audOpen, setAudOpen] = useState(false);
   const [rep, setRep] = useState<Post | null>(null);
+  const [ev, setEv] = useState<string | null>(null);
+  const [attach, setAttach] = useState(false);
+  const [newEv, setNewEv] = useState<string | null>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const noteT = useRef<ReturnType<typeof setTimeout>>(undefined);
   const flash = (m: string) => {
@@ -136,9 +143,10 @@ export function Home() {
     if (mode === 'named' && !state.myName) return setProf(true);
     const wait = postWait();
     if (wait) return flash(`Easy there. You can post again in ${wait}s.`);
-    const alias = addPost(mode, t);
+    const alias = addPost(mode, t, ev || undefined);
     if (alias === null) return;
     setText('');
+    setEv(null);
     flash(mode === 'anon' ? `Posted as ${alias}` : `Posted to ${CIRC[state.aud]}`);
   };
   const list = store.posts.filter((p) => state.circle === 'all' || p.circle === state.circle);
@@ -174,9 +182,13 @@ export function Home() {
           multiline
           accessibilityLabel="New post"
         />
+        {ev ? <EventChip id={ev} onRemove={() => setEv(null)} /> : null}
         <View style={st.crow}>
           <Pressable style={st.aud} onPress={() => setAudOpen(true)} accessibilityRole="button" accessibilityLabel={`Posting to ${CIRC[state.aud]}. Tap to choose circle`}>
             <Text style={st.audT}>To: {CIRC[state.aud]} ▾</Text>
+          </Pressable>
+          <Pressable style={st.aud} onPress={() => setAttach(true)} accessibilityRole="button" accessibilityLabel={ev ? 'Change attached event' : 'Attach event'}>
+            <Text style={st.audT}>📅 {ev ? 'Change' : 'Event'}</Text>
           </Pressable>
           {text.length > 400 ? <Text style={[st.cnt, text.length > 480 && { color: C.o2 }]}>{MAX - text.length} left</Text> : null}
           <View style={st.btns}>
@@ -197,6 +209,8 @@ export function Home() {
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: ins.top }}>
       <Profile open={prof} onClose={() => setProf(false)} />
       <AudSheet open={audOpen} onClose={() => setAudOpen(false)} />
+      <AttachSheet open={attach} onClose={() => setAttach(false)} onPick={(id) => { setEv(id); setAttach(false); }} onNew={() => { setAttach(false); setNewEv(dkey(Date.now())); }} />
+      <NewEvent day={newEv} onClose={() => setNewEv(null)} onDone={(_start, msg) => { setNewEv(null); setEv(S.lastEv); flash(msg + ' · attached'); }} flash={flash} />
       <ReportSheet p={rep} onClose={() => setRep(null)} onDone={() => { setRep(null); flash('Reported. Thanks for keeping it kind.'); }} />
       {thread ? <Thread pid={thread} onBack={() => setThread(null)} onProfile={() => setProf(true)} /> : <FlatList
         data={list}
@@ -204,7 +218,7 @@ export function Home() {
         ListHeaderComponent={header}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 24 }}
-        renderItem={({ item }) => <PostRow p={item} onOpen={() => setThread(item.id)} onReport={() => setRep(item)} />}
+        renderItem={({ item }) => <PostRow p={item} onOpen={() => setThread(item.id)} onReport={() => setRep(item)} flash={flash} />}
         ListEmptyComponent={
           <Empty
             icon="📝"

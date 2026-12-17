@@ -4,6 +4,7 @@ import { C, F, R } from './theme';
 import { ago, store, type Reply } from './data';
 import { Avatar } from './Avatar';
 import { Empty } from './Empty';
+import { EventChip } from './EventChip';
 import { addReply, delReply, replyAlias, state, useStore } from './useStore';
 
 // Reply thread on a Home post (matches web's drawThread()). Anon replies get their own alias for this
@@ -92,6 +93,7 @@ export function Thread({ pid, onBack, onProfile }: { pid: string; onBack: () => 
           </View>
         </View>
         <Text style={st.optxt}>{p.text}</Text>
+        {p.event ? <EventChip id={p.event} /> : null}
         <Text style={st.counts}>{p.likes} like{p.likes === 1 ? '' : 's'} · {n} repl{n === 1 ? 'y' : 'ies'}</Text>
       </View>
     </View>

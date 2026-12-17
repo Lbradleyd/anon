@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R } from './theme';
@@ -31,6 +31,18 @@ export function Calendar() {
     clearTimeout(noteT.current);
     noteT.current = setTimeout(() => setNote(''), 2200);
   };
+  // A post's event chip sent us here: jump to that event's month + day and open it.
+  const want = state.openEv;
+  useEffect(() => {
+    if (!want) return;
+    state.openEv = null;
+    const e = store.events.find((x) => x.id === want);
+    if (!e) return flash('That event was deleted');
+    const d = new Date(e.start);
+    setYm({ y: d.getFullYear(), m: d.getMonth() });
+    setSel(dkey(e.start));
+    setOpen(e.id);
+  }, [want]);
 
   const { y, m } = ym;
   const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
@@ -166,7 +178,7 @@ function Stepper({ label, value, onPrev, onNext }: { label: string; value: strin
   );
 }
 
-function NewEvent({ day, onClose, onDone, flash }: { day: string | null; onClose: () => void; onDone: (start: number, msg: string) => void; flash: (m: string) => void }) {
+export function NewEvent({ day, onClose, onDone, flash }: { day: string | null; onClose: () => void; onDone: (start: number, msg: string) => void; flash: (m: string) => void }) {
   const [title, setTitle] = useState('');
   const [place, setPlace] = useState('');
   const [date, setDate] = useState(day || dkey(Date.now()));
