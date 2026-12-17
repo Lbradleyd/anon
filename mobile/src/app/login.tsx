@@ -1,43 +1,92 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, R, F } from '@/theme';
 import { login, state } from '@/useStore';
 
-// Phone login, same three steps as the web gate: number → 6-digit code → first name. UI only.
+// Phone login, same steps as the web gate: intro (what Anon is + the three pages) → number → 6-digit code → first name → Home.
+// Preview build: no SMS yet, so the code shows on screen; wrong codes (5 tries), the 30 s resend timer and Resend code behave like the real thing will.
 const digits = (v: string) => v.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 const fmtPh = (d: string) =>
   d.length < 4 ? d : d.length < 7 ? `(${d.slice(0, 3)}) ${d.slice(3)}` : `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6, 10)}`;
 
+const TRIES = 5;
+const RESEND_S = 30;
+const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
+const PAGES: [string, string, string][] = [
+  ['📅', 'Calendar', "Plans, events and who's away"],
+  ['🏠', 'Home', 'Posts from friends, as Anon or as you'],
+  ['💬', 'Messages', 'Group chats where everyone gets an alias'],
+];
+
 export default function Login() {
   const ins = useSafeAreaInsets();
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  // next: where to go after sign-in (e.g. an invite deep link opened while logged out)
+  const { next: after } = useLocalSearchParams<{ next?: string }>();
+  const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
+  const [sent, setSent] = useState('');
+  const [tries, setTries] = useState(0);
+  const [until, setUntil] = useState(0);
+  const [now, setNow] = useState(Date.now());
+  const [ok, setOk] = useState('');
+  const left = Math.max(0, Math.ceil((until - now) / 1000));
+  const locked = tries >= TRIES;
+  useEffect(() => {
+    if (step !== 2) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [step]);
+  const sendCode = () => {
+    setSent(newCode());
+    setTries(0);
+    setCode('');
+    setUntil(Date.now() + RESEND_S * 1000);
+    setNow(Date.now());
+  };
+  const verify = (c: string) => {
+    setOk('');
+    if (locked) return;
+    if (c.length !== 6) return setErr('Enter all 6 digits');
+    if (c === sent) {
+      setErr('');
+      return setStep(3);
+    }
+    const t = tries + 1;
+    setTries(t);
+    setCode('');
+    if (t >= TRIES) {
+      setUntil(0);
+      setErr('Too many tries. Send a new code.');
+    } else setErr(`That code isn't right. ${TRIES - t} ${TRIES - t === 1 ? 'try' : 'tries'} left.`);
+  };
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [name, setName] = useState(state.myName);
   const [err, setErr] = useState('');
 
   const next = () => {
+    if (step === 0) return setStep(1);
+    if (step === 2) return verify(code);
     setErr('');
     if (step === 1) {
       if (phone.length !== 10) return setErr('Enter a 10-digit number');
+      sendCode();
+      setOk('');
       setStep(2);
-    } else if (step === 2) {
-      if (code.length !== 6) return setErr('Enter all 6 digits');
-      setStep(3);
     } else {
       const n = name.trim();
       if (!n) return setErr('Add a name');
       login(phone, n);
-      router.replace('/');
+      router.replace((after as any) || '/');
     }
   };
 
   const copy = {
-    1: ['Log in with your phone', 'We text you a code. Your number is never shown in chats.', 'Send code'],
-    2: ['Enter your code', `Sent to ${fmtPh(phone)}`, 'Verify'],
-    3: ['What do friends call you?', 'Shown only when you tap Send as me. Anon messages never use it.', 'Start chatting'],
+    0: ['Say what you really think', 'Anon is a group chat for your friends where anyone can post without a name.', 'Continue with phone'],
+    1: ['Log in with your phone', 'We text you a 6-digit code. Your number is never shown in chats.', 'Send code'],
+    2: ['Enter your code', `Sent to +1 ${fmtPh(phone)}`, 'Verify'],
+    3: ['What do friends call you?', 'Shown only when you tap Send as me. Anon messages never use it.', 'Start using Anon'],
   }[step];
 
   return (
@@ -46,6 +95,24 @@ export default function Login() {
         <Text style={st.brand}>anon</Text>
         <Text style={st.h}>{copy[0]}</Text>
         <Text style={st.p}>{copy[1]}</Text>
+        {step === 0 && (
+          <View style={{ gap: 8 }}>
+            {!!after && (
+              <Text style={st.inv}>
+                You're invited to a chat. <Text style={{ color: C.mut }}>Log in and it opens next.</Text>
+              </Text>
+            )}
+            {PAGES.map(([ic, t, d]) => (
+              <View key={t} style={st.row}>
+                <Text style={st.ic}>{ic}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={st.rowT}>{t}</Text>
+                  <Text style={st.rowD}>{d}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
         {step === 1 && (
           <View style={st.ph}>
             <Text style={st.cc}>+1</Text>
@@ -67,7 +134,13 @@ export default function Login() {
           <TextInput
             style={[st.in, st.code]}
             value={code}
-            onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))}
+            editable={!locked}
+            onChangeText={(v) => {
+              const c = v.replace(/\D/g, '').slice(0, 6);
+              setCode(c);
+              setErr('');
+              if (c.length === 6) verify(c);
+            }}
             placeholder="••••••"
             placeholderTextColor={C.mut}
             keyboardType="number-pad"
@@ -90,16 +163,45 @@ export default function Login() {
             accessibilityLabel="Your name"
           />
         )}
-        {!!err && <Text style={st.err}>{err}</Text>}
-        <Pressable style={st.pri} onPress={next}>
+        {!!err && (
+          <Text style={st.err} accessibilityRole="alert">
+            {err}
+          </Text>
+        )}
+        {!!ok && <Text style={st.ok}>{ok}</Text>}
+        <Pressable style={[st.pri, step === 2 && locked && { opacity: 0.4 }]} disabled={step === 2 && locked} onPress={next}>
           <Text style={st.priT}>{copy[2]}</Text>
         </Pressable>
+        {step === 2 &&
+          (left > 0 ? (
+            <Text style={st.wait}>Resend code in 0:{String(left).padStart(2, '0')}</Text>
+          ) : (
+            <Pressable
+              onPress={() => {
+                sendCode();
+                setErr('');
+                setOk(`New code sent to ${fmtPh(phone)}`);
+              }}>
+              <Text style={st.link}>Resend code</Text>
+            </Pressable>
+          ))}
         {step === 2 && (
-          <Pressable onPress={() => { setCode(''); setStep(1); }}>
+          <Pressable onPress={() => { setCode(''); setErr(''); setOk(''); setStep(1); }}>
             <Text style={st.link}>Change number</Text>
           </Pressable>
         )}
-        {step === 1 && <Text style={st.demo}>Preview build: no text is sent yet. Any 6-digit code works.</Text>}
+        {step === 1 && (
+          <Pressable onPress={() => { setErr(''); setStep(0); }}>
+            <Text style={st.link}>Back</Text>
+          </Pressable>
+        )}
+        {step === 0 && <Text style={st.demo}>Anon messages never carry your name. Your number stays private.</Text>}
+        {step === 1 && <Text style={st.demo}>Preview build: no text is sent yet. Your code shows on the next screen.</Text>}
+        {step === 2 && (
+          <Text style={st.demo}>
+            Preview build: no text is sent. Your code is <Text style={{ fontFamily: F[800], color: C.ink }}>{sent}</Text>.
+          </Text>
+        )}
       </View>
     </KeyboardAvoidingView>
   );
@@ -116,7 +218,14 @@ const st = StyleSheet.create({
   phIn: { flex: 1, fontFamily: F[400], fontSize: 17, paddingVertical: 14, color: C.ink },
   in: { borderWidth: 1, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 14, fontFamily: F[400], fontSize: 17, color: C.ink, backgroundColor: C.bg },
   code: { textAlign: 'center', letterSpacing: 10, fontSize: 22, fontFamily: F[700] },
-  err: { color: C.pk, fontFamily: F[400], fontSize: 13, textAlign: 'center' },
+  ok: { color: C.mut, fontFamily: F[400], fontSize: 13, textAlign: 'center' },
+  wait: { color: C.mut, fontFamily: F[400], fontSize: 13, textAlign: 'center', paddingVertical: 4 },
+  inv: { fontFamily: F[600], fontSize: 14, color: C.ink, backgroundColor: C.soft, borderRadius: 14, padding: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.soft, borderRadius: 14, padding: 10 },
+  ic: { fontSize: 22, width: 36, height: 36, lineHeight: 36, textAlign: 'center', borderRadius: 12, overflow: 'hidden', backgroundColor: C.pane },
+  rowT: { fontFamily: F[700], fontSize: 15, color: C.ink },
+  rowD: { fontFamily: F[400], fontSize: 13, color: C.mut },
+  err: { color: C.o2, fontFamily: F[400], fontSize: 13, textAlign: 'center' },
   pri: { backgroundColor: C.o, borderRadius: 999, paddingVertical: 14, alignItems: 'center', justifyContent: 'center' },
   priT: { color: '#fff', fontFamily: F[800], fontSize: 16 },
   link: { color: C.o, fontFamily: F[700], textAlign: 'center', paddingVertical: 4, alignSelf: 'center' },

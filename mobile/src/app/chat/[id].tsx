@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
@@ -13,7 +13,15 @@ import { Empty, InviteIcon } from '@/Empty';
 
 // Chat screen: header (back, icon, name, member count, Invite), message list, composer
 // with "You are <alias> here" and the two send buttons.
-export default function ChatScreen() {
+// Logged-out users see only the login (matches web's gate); the chat opens after sign-in.
+export default function ChatRoute() {
+  useStore();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  if (!state.user) return <Redirect href={{ pathname: '/login', params: { next: `/chat/${id}` } }} />;
+  return <ChatScreen />;
+}
+
+function ChatScreen() {
   const { id, invited } = useLocalSearchParams<{ id: string; invited?: string }>();
   const s = useStore();
   const ins = useSafeAreaInsets();

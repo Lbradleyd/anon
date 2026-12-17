@@ -100,6 +100,9 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .ph{display:flex;gap:8px}.ph span{display:grid;place-items:center;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:var(--pane);font-weight:600}
 .code{letter-spacing:.45em;text-align:center;font-size:22px;font-weight:600}
 .demo{font-size:12px;color:var(--mut);margin-top:12px}
+.gerr{color:var(--o2);font-size:13px;font-weight:600}.gok{color:var(--mut);font-size:13px}.gresend{font-size:13px;color:var(--mut);min-height:32px;display:grid;place-items:center}
+.code.bad{border-color:var(--o2);animation:gshake .35s}@keyframes gshake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.gintro{display:grid;gap:12px}.grows{display:grid;gap:8px;text-align:left}.grow{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:10px 12px}.grow b{display:block;font-size:15px}.grow small{color:var(--mut);font-size:13px}.gic{font-size:22px;width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--pane)}.gintro .invban{margin:0}
 .sheet{position:fixed;inset:0;z-index:8;background:rgba(20,13,10,.45);display:flex;align-items:flex-start;justify-content:flex-end;padding:72px 16px 16px}
 @media(min-width:820px){.sheet{justify-content:flex-start;padding-left:30px}}
 .sheet .box{background:var(--pane);border-radius:var(--r);padding:22px;width:min(320px,100%);text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
@@ -230,22 +233,48 @@ const digits=v=>v.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');
 const fmtPh=d=>d.length<4?d:d.length<7?`(${d.slice(0,3)}) ${d.slice(3)}`:`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6,10)}`;
 const maskPh=p=>'+1 ••• ••• '+(p||'').slice(-4);
 function drawUser(){for(const b of [$('#userBtn'),$('#userBtn2')])if(b)b.textContent=user?.name?user.name.trim()[0].toUpperCase():'?'}
-function gate(){$('.gate')?.remove();let phone='';
- const box=h('div',{className:'box'});const g=h('div',{className:'gate',role:'dialog',ariaLabel:'Log in to Anon'},box);
- const step=(title,sub,form,extra)=>{box.replaceChildren(h('div',{className:'brand'},'anon'),h('h2',{},title),h('p',{},sub),form,extra||'');form.querySelector('input')?.focus()};
- const s1=()=>{const i=h('input',{id:'phoneIn',type:'tel',inputMode:'numeric',autocomplete:'tel-national',placeholder:'(801) 555-0123',maxLength:14,ariaLabel:'Phone number',
-   on:{input:()=>{i.value=fmtPh(digits(i.value).slice(0,10))}}});
-  step('Log in with your phone','We text you a code. Your number is never shown in chats.',
-   h('form',{on:{submit:e=>{e.preventDefault();const d=digits(i.value);if(d.length!==10)return toast('Enter a 10-digit number');phone=d;s2()}}},h('div',{className:'ph'},h('span',{},'+1'),i),h('button',{className:'pri'},'Send code')),
-   h('div',{className:'demo'},'Preview build: no text is sent yet. Any 6-digit code works.'))};
- const s2=()=>{const i=h('input',{id:'codeIn',className:'code',inputMode:'numeric',autocomplete:'one-time-code',maxLength:6,placeholder:'••••••',ariaLabel:'6-digit code',on:{input:()=>{i.value=i.value.replace(/\D/g,'')}}});
-  step('Enter your code',`Sent to ${fmtPh(phone)}`,
-   h('form',{on:{submit:e=>{e.preventDefault();if(i.value.length!==6)return toast('Enter all 6 digits');s3()}}},i,h('button',{className:'pri'},'Verify'),h('button',{type:'button',className:'linkb',on:{click:s1}},'Change number')))};
- const s3=()=>{const i=h('input',{id:'nameSet',maxLength:24,value:myName,placeholder:'First name',ariaLabel:'Your name'});
+// Logged-out users see only this: intro (what Anon is + the three pages) → +1 number → 6-digit code → first name → Home.
+// Preview build: no SMS yet, so the code is shown on screen; wrong codes, tries and resend behave like the real thing will.
+const CODE_TRIES=5,RESEND_S=30;
+function gate(){$('.gate')?.remove();let phone='',code='',tries=0,until=0,tick=null;
+ const box=h('div',{className:'box'});const g=h('div',{className:'gate',role:'dialog',ariaModal:'true',ariaLabel:'Log in to Anon'},box);
+ $('#shell').inert=true;
+ const stop=()=>{clearInterval(tick);tick=null};
+ const step=(title,sub,form,extra)=>{stop();box.replaceChildren(h('div',{className:'brand'},'anon'),h('h2',{},title),h('p',{},sub),form,extra||'');form.querySelector('input')?.focus()};
+ const err=t=>h('div',{className:'gerr',role:'alert'},t);
+ const s0=()=>{const row=(ic,t,d)=>h('div',{className:'grow'},h('span',{className:'gic'},ic),h('div',{},h('b',{},t),h('small',{},d)));
+  step('Say what you really think','Anon is a group chat for your friends where anyone can post without a name.',
+   h('div',{className:'gintro'},
+    invited?h('div',{className:'invban',id:'gateInv'},'You\'re invited to a chat. ',h('span',{},'Log in and it opens next.')):'',
+    h('div',{className:'grows'},row('📅','Calendar','Plans, events and who\'s away'),row('🏠','Home','Posts from friends, as Anon or as you'),row('💬','Messages','Group chats where everyone gets an alias')),
+    h('button',{className:'pri',id:'gateStart',on:{click:s1}},'Continue with phone')),
+   h('div',{className:'demo'},'Anon messages never carry your name. Your number stays private.'))};
+ const newCode=()=>{code=String(Math.floor(100000+Math.random()*900000));tries=0;until=Date.now()+RESEND_S*1e3};
+ const s1=()=>{const i=h('input',{id:'phoneIn',type:'tel',inputMode:'numeric',autocomplete:'tel-national',placeholder:'(801) 555-0123',maxLength:14,ariaLabel:'Phone number',value:phone?fmtPh(phone):'',
+   on:{input:()=>{i.value=fmtPh(digits(i.value).slice(0,10));e.replaceChildren()}}});const e=h('div',{});
+  step('Log in with your phone','We text you a 6-digit code. Your number is never shown in chats.',
+   h('form',{on:{submit:ev=>{ev.preventDefault();const d=digits(i.value);if(d.length!==10)return e.replaceChildren(err('Enter a 10-digit number'));phone=d;newCode();s2()}}},h('div',{className:'ph'},h('span',{},'+1'),i),e,h('button',{className:'pri'},'Send code'),h('button',{type:'button',className:'linkb',id:'gateBack',on:{click:s0}},'Back')),
+   h('div',{className:'demo'},'Preview build: no text is sent yet. Your code shows on the next screen.'))};
+ const s2=()=>{const i=h('input',{id:'codeIn',className:'code',inputMode:'numeric',autocomplete:'one-time-code',maxLength:6,placeholder:'••••••',ariaLabel:'6-digit code',
+   on:{input:()=>{i.value=i.value.replace(/\D/g,'');i.classList.remove('bad');if(i.value.length===6)check()}}});
+  const e=h('div',{id:'codeErr'}),demo=h('div',{className:'demo',id:'codeDemo'}),rs=h('div',{className:'gresend'}),btn=h('button',{className:'pri',id:'verifyBtn'},'Verify');
+  const showDemo=()=>demo.replaceChildren('Preview build: no text is sent. Your code is ',h('b',{id:'demoCode'},code),'.');
+  const draw=()=>{const left=Math.ceil((until-Date.now())/1e3);
+   rs.replaceChildren(left>0?h('span',{id:'resendWait'},`Resend code in 0:${String(left).padStart(2,'0')}`):h('button',{type:'button',className:'linkb',id:'resendBtn',on:{click:()=>{newCode();i.disabled=false;btn.disabled=false;i.value='';i.classList.remove('bad');showDemo();e.replaceChildren(h('div',{className:'gok',role:'status'},`New code sent to ${fmtPh(phone)}`));draw();i.focus()}}},'Resend code'));
+   if(left<=0)stop()};
+  const check=()=>{if(i.disabled)return;if(i.value.length!==6)return e.replaceChildren(err('Enter all 6 digits'));
+   if(i.value===code){stop();return s3()}
+   tries++;i.classList.remove('bad');void i.offsetWidth;i.classList.add('bad');i.select();
+   if(tries>=CODE_TRIES){i.disabled=true;btn.disabled=true;until=0;draw();e.replaceChildren(err('Too many tries. Send a new code.'))}
+   else{const n=CODE_TRIES-tries;e.replaceChildren(err(`That code isn't right. ${n} ${n===1?'try':'tries'} left.`))}};
+  step('Enter your code',`Sent to +1 ${fmtPh(phone)}`,
+   h('form',{on:{submit:ev=>{ev.preventDefault();check()}}},i,e,btn,rs,h('button',{type:'button',className:'linkb',on:{click:s1}},'Change number')),demo);
+  showDemo();draw();tick=setInterval(draw,1000)};
+ const s3=()=>{const i=h('input',{id:'nameSet',maxLength:24,value:myName,placeholder:'First name',ariaLabel:'Your name'});const e=h('div',{});
   step('What do friends call you?','Shown only when you tap Send as me. Anon messages never use it.',
-   h('form',{on:{submit:e=>{e.preventDefault();const n=i.value.trim();if(!n)return toast('Add a name');
-    user={phone:'+1'+phone,name:n,since:Date.now()};ls.set('anon.user',user);myName=n;ls.set('anon.name',n);g.remove();drawUser();drawChat();setTab('home')}}},i,h('button',{className:'pri'},'Start chatting')))};
- document.body.append(g);s1()}
+   h('form',{on:{submit:ev=>{ev.preventDefault();const n=i.value.trim();if(!n)return e.replaceChildren(err('Add a name'));
+    user={phone:'+1'+phone,name:n,since:Date.now()};ls.set('anon.user',user);myName=n;ls.set('anon.name',n);stop();g.remove();$('#shell').inert=false;drawUser();drawChat();setTab(invited?'msgs':'home');toast(`Welcome, ${n}`)}}},i,e,h('button',{className:'pri',id:'nameGo'},'Start using Anon')))};
+ document.body.append(g);s0()}
 function profile(){if(!user)return gate();
  const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
  const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('div',{className:'uicon big'},user.name[0].toUpperCase()),h('h3',{},user.name),h('p',{},maskPh(user.phone)+' · stays private'),
