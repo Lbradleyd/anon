@@ -9,6 +9,7 @@ import { ago, linkOf, roll, type Msg } from '@/data';
 import { RX, closePoll, delMsg, dismissReport, joinChat, leaveChat, markRead, muteAlias, myRx, myVote, rateWait, react, renameChat, report, reportedMsgs, send, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
 import { isCard, preview, renderBody } from '@/messages';
 import { qr } from '@/qr';
+import { Empty, InviteIcon } from '@/Empty';
 
 // Chat screen: header (back, icon, name, member count, Invite), message list, composer
 // with "You are <alias> here" and the two send buttons.
@@ -48,7 +49,12 @@ export default function ChatScreen() {
   const flash = (t: string) => (setToast(t), setTimeout(() => setToast(''), 2200));
   const c = s.chats[id];
   const me = s.mine[id];
-  if (!c) return null;
+  if (!c)
+    return (
+      <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: ins.top, justifyContent: 'center' }}>
+        <Empty icon="⚠️" err title="Chat not found" text="You may have left this chat, or the code or link is wrong." btn="Back to chats" onPress={() => router.replace('/')} />
+      </View>
+    );
   const n = c.members;
   const own = !!c.owner;
   const muted = c.muted || [];
@@ -102,13 +108,13 @@ export default function ChatScreen() {
         </View>
         <Pressable style={{ flex: 1, minWidth: 0 }} onPress={openInfo} accessibilityRole="button" accessibilityLabel={'Chat info: ' + c.name}>
           <Text style={st.h2} numberOfLines={1}>{c.name}</Text>
-          <Text style={st.sub}>
+          <Text style={st.sub} numberOfLines={1}>
             {n} member{n === 1 ? '' : 's'} · {n < MIN ? `${MIN - n} more to unlock anon` : 'anon unlocked'}
             {c.here ? <Text style={{ color: C.o2 }}>{`  ● ${c.here} here now`}</Text> : null}
           </Text>
         </Pressable>
-        <Pressable style={st.ghost} onPress={() => (setCopied(''), setInv(true))} accessibilityLabel="Invite friends">
-          <Text style={st.ghostT}>Invite</Text>
+        <Pressable style={[st.ghost, { width: 40, paddingHorizontal: 0, alignItems: 'center' }]} onPress={() => (setCopied(''), setInv(true))} accessibilityLabel="Invite friends">
+          <InviteIcon />
         </Pressable>
         <Pressable style={[st.ghost, { width: 40, paddingHorizontal: 0 }]} onPress={() => setMenu(!menu)} accessibilityLabel="Chat options" accessibilityState={{ expanded: menu }}>
           <Text style={st.ghostT}>⋯</Text>
@@ -408,7 +414,16 @@ export default function ChatScreen() {
         keyExtractor={(m) => m.id}
         contentContainerStyle={{ padding: 16, gap: 10 }}
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
-        ListEmptyComponent={<Text style={st.sys}>No messages yet. Say hi.</Text>}
+        ListEmptyComponent={
+          <Empty
+            icon={<Avatar seed={me.seed} size={52} />}
+            title="No messages yet"
+            text={open ? `Say hi. As ${me.alias} nobody knows it's you.` : `Say hi as yourself, or invite ${Math.max(0, MIN - n)} more to unlock anonymous sending.`}
+            btn={open ? undefined : 'Invite friends'}
+            outline
+            onPress={() => (setCopied(''), setInv(true))}
+          />
+        }
         renderItem={({ item: m }) => {
           if (m.deleted) return <Text style={[st.sys, { fontStyle: 'italic' }]}>Message removed by the chat creator</Text>;
           const mu = m.mode === 'anon' && !!m.aid && muted.includes(m.aid);
@@ -473,7 +488,7 @@ export default function ChatScreen() {
       <View style={[st.comp, { paddingBottom: ins.bottom + 10 }]}>
         <View style={st.meRow}>
           <Avatar seed={me.seed} size={26} />
-          <Text style={st.meT}>
+          <Text style={st.meT} numberOfLines={1}>
             You are <Text style={st.meB}>{me.alias}</Text> here · named as <Text style={st.meB}>{state.myName}</Text>
           </Text>
         </View>
@@ -488,21 +503,27 @@ export default function ChatScreen() {
         <Pressable style={st.plus} onPress={() => setPlus(!plus)} accessibilityLabel="More: poll" accessibilityState={{ expanded: plus }}>
           <Text style={st.plusT}>+</Text>
         </Pressable>
-        <TextInput style={[st.input, { flex: 1 }]} value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={C.mut} multiline maxLength={1000} />
+        <TextInput style={[st.input, { flex: 1, minWidth: 0 }]} value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={C.mut} multiline maxLength={1000} />
+        {/* Both send buttons stay on the composer row; short labels, full names for VoiceOver. */}
+        <Pressable style={[st.pri, st.sendSm, !open && { opacity: 0.45 }]} disabled={!open} onPress={() => go('anon')} accessibilityLabel="Send as Anon" accessibilityState={{ disabled: !open }}>
+          <Text style={st.priT}>Anon</Text>
+        </Pressable>
+        <Pressable style={[st.out, st.sendSm]} onPress={() => go('named')} accessibilityLabel="Send as me">
+          <Text style={st.outT}>Me</Text>
+        </Pressable>
         </View>
-        <View style={st.btns}>
-          <Pressable style={[st.pri, !open && { opacity: 0.45 }]} disabled={!open} onPress={() => go('anon')}>
-            <Text style={st.priT}>Send as Anon</Text>
-          </Pressable>
-          <Pressable style={st.out} onPress={() => go('named')}>
-            <Text style={st.outT}>Send as me</Text>
-          </Pressable>
+        <View style={st.hintRow}>
+          <Text style={[st.hint, { flexShrink: 1 }]} numberOfLines={1}>
+            {open
+              ? (state.test && n < MIN ? 'Test mode is on: anon unlocked early.' : 'Anon shows only your secret name.')
+              : `Anon unlocks at ${MIN} (${n} now).`}
+          </Text>
+          {!open ? (
+            <Pressable onPress={() => setTest(true)} accessibilityRole="button" hitSlop={8}>
+              <Text style={[st.linkT, { fontSize: 12 }]}>Try it now (test mode)</Text>
+            </Pressable>
+          ) : null}
         </View>
-        <Text style={st.hint}>
-          {open
-            ? (state.test && n < MIN ? 'Test mode is on: anon unlocked early.' : 'Anon messages show only your secret name.')
-            : `Anonymous sending unlocks at ${MIN} members (${n} now). You can still send as yourself.`}
-        </Text>
       </View>
       </>
       )}
@@ -547,6 +568,8 @@ const st = StyleSheet.create({
   out: { flex: 1, borderWidth: 2, borderColor: C.o, borderRadius: 999, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
   outT: { color: C.o, fontFamily: F[700], fontSize: 16 },
   hint: { fontFamily: F[400], fontSize: 12, color: C.mut },
+  hintRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  sendSm: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 14 },
   invBan: { fontFamily: F[400], fontSize: 14, color: C.mut, textAlign: 'center', backgroundColor: C.soft, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, alignSelf: 'stretch', overflow: 'hidden', marginBottom: 10 },
   iLink: { fontFamily: F[400], fontSize: 13, color: C.mut, backgroundColor: C.soft, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, alignSelf: 'stretch', textAlign: 'center', overflow: 'hidden' },
   iCodeSm: { fontFamily: F[700], fontSize: 15, letterSpacing: 1, color: C.ink, backgroundColor: C.soft, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 12, overflow: 'hidden', marginBottom: 4 },

@@ -6,6 +6,7 @@ import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { C, HUES, MIN, R, F } from '@/theme';
 import { ago } from '@/data';
 import { Initial, Profile } from '@/Profile';
+import { Empty } from '@/Empty';
 import { createChat, markRead, openCode, setTest, startLive, state, typing, unread, useStore } from '@/useStore';
 
 // Unread count pill: orange→pink gradient, matching web's .un.
@@ -110,7 +111,7 @@ export default function Feed() {
         data={ids}
         keyExtractor={(id) => id}
         contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: ins.bottom + 16 }}
-        ListEmptyComponent={<Text style={st.empty}>No chats yet. Tap the pencil to start one, or join with a code.</Text>}
+        ListEmptyComponent={<Empty icon="💬" title="No chats yet" text="Start one for your friends, or paste an invite link above." btn="Start a chat" onPress={() => setCompose(true)} />}
         renderItem={({ item: id }) => {
           const c = s.chats[id];
           let n = 0;

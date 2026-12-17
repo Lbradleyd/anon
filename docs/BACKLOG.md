@@ -8,7 +8,6 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[both]` **Polish sweep: chat screen on phones** (Roadmap 7): header title on one line with truncation, composer on one row with both send buttons, empty and error states on feed and chat. Done when: 390px-wide screenshots show no wrapping in the header or composer on either app.
 
 ## Later (not until Bradley says)
 - Scheduled send: queue a message to go out later so timing can't reveal the sender; delivered messages show a small clock icon (Bradley's idea 2026-12-16, "add to the doc for later").
@@ -19,6 +18,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-17 `[both]` Polish sweep: chat screen on phones: header title + subtitle on one line each (ellipsis), round person-plus Invite button; composer on one row (+, message, Anon, Me); empty states for feed and chat, error states for unreachable storage / failed message load / chat not found, each with a next-step button.
 - [x] 2026-12-17 `[both]` Join by link: invite links (`<artifact>#join-<code>`, `?join=` also works) open straight on the join card with a "You're invited to <chat>" banner + Reroll; invite sheet shows the link, QR of the link, Copy link / Copy code; iOS Share link opens the share sheet and `anon://join/<code>` deep-links to the join card; join boxes accept pasted links.
 - [x] 2026-12-17 `[both]` Safety complete: send rate limit (5 per 10 s, calm inline countdown above the composer); creator's Reports list in Chat info (quote + report count + alias/name, Delete / Mute alias / Dismiss), never who reported.
 - [x] 2026-12-17 `[both]` Chat info screen: tap the chat title (or ⋯ → Chat info) for member count + gate progress bar, your alias + avatar, Invite, Rename (creator only), Leave chat (asks first, removes the chat from your feed); iOS gets the ⋯ menu (Test mode, Invite, Chat info).
