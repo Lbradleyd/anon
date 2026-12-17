@@ -14,7 +14,7 @@ export const rid = (n: number) => Array.from({ length: n }, () => 'abcdefghijkmn
 
 export type Chat = { id: string; name: string; members: number; lastText?: string; lastWho?: string; lastTs?: number; createdAt: number; owner?: boolean; muted?: string[] };
 export type Me = { mid: string; alias: string; seed: number };
-export type Msg = { id: string; type: 'text'; mode: 'anon' | 'named'; text: string; ts: number; aid?: string; alias?: string; seed?: number; name?: string; mine?: boolean; deleted?: boolean };
+export type Msg = { id: string; type: 'text'; mode: 'anon' | 'named'; text: string; ts: number; aid?: string; alias?: string; seed?: number; name?: string; mine?: boolean; deleted?: boolean; rx?: Record<string, number> };
 
 const now = Date.now();
 export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]> } = {

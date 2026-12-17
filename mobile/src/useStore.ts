@@ -89,6 +89,23 @@ export function muteAlias(chat: string, aid: string, on: boolean) {
   emit();
 }
 
+// Reactions: counts only (rx on the message), never who; this device's pick is kept locally in myRx.
+export const RX = ['❤️', '😂', '😮', '😢', '🔥', '👍'];
+export const myRx: Record<string, string> = {};
+export function react(chat: string, mid: string, e: string) {
+  const k = chat + '/' + mid, prev = myRx[k];
+  store.msgs[chat] = (store.msgs[chat] || []).map((m) => {
+    if (m.id !== mid) return m;
+    const rx = { ...(m.rx || {}) };
+    if (prev) rx[prev] = Math.max(0, (rx[prev] || 0) - 1);
+    if (prev !== e) rx[e] = (rx[e] || 0) + 1;
+    return { ...m, rx };
+  });
+  if (prev !== e) myRx[k] = e;
+  else delete myRx[k];
+  emit();
+}
+
 export function send(id: string, mode: 'anon' | 'named', text: string) {
   const me = store.mine[id];
   const ts = Date.now();

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
 import { ago, roll, type Msg } from '@/data';
-import { delMsg, joinChat, muteAlias, report, send, state, useStore } from '@/useStore';
+import { RX, delMsg, joinChat, muteAlias, myRx, react, report, send, state, useStore } from '@/useStore';
 import { qr } from '@/qr';
 
 // Chat screen: header (back, icon, name, member count, Invite), message list, composer
@@ -93,9 +93,16 @@ export default function ChatScreen() {
 
       <Modal visible={!!rep} transparent animationType="fade" onRequestClose={() => setRep(null)}>
         <Pressable style={st.iSheet} onPress={() => setRep(null)}>
-          <Pressable style={st.iBox} onPress={() => {}} accessibilityLabel={own ? 'Message options' : 'Report message'}>
-            <Text style={st.jH}>{own ? 'Message options' : 'Report message?'}</Text>
-            <Text style={st.jP}>{own ? 'You created this chat, so you can remove any message for everyone.' : "The chat creator will review it. The sender won't know it was you."}</Text>
+          <Pressable style={st.iBox} onPress={() => {}} accessibilityLabel="Message options">
+            <View style={st.rxPick}>
+              {RX.map((e) => (
+                <Pressable key={e} style={st.rxP} accessibilityLabel={'React ' + e} onPress={() => (rep && react(id, rep.id, e), setRep(null))}>
+                  <Text style={{ fontSize: 26 }}>{e}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={st.jH}>{own ? 'Message options' : repMine ? 'React' : 'Report message?'}</Text>
+            <Text style={st.jP}>{own ? 'You created this chat, so you can remove any message for everyone.' : repMine ? 'Reactions show counts only, never who.' : "The chat creator will review it. The sender won't know it was you."}</Text>
             <Text style={st.rQuote} numberOfLines={4}>{(rep?.text || '').slice(0, 200) || '(no text)'}</Text>
             {own ? (
               <Pressable
@@ -187,11 +194,23 @@ export default function ChatScreen() {
                 </Text>
                 <Pressable
                   style={[st.b, mine && st.bMe]}
-                  onLongPress={mine && !own ? undefined : () => setRep(m)}
+                  onLongPress={() => setRep(m)}
                   delayLongPress={350}
-                  accessibilityHint={own ? 'Long-press for message options' : mine ? undefined : 'Long-press to report'}>
+                  accessibilityHint="Long-press to react or for message options">
                   <Text style={[st.bT, mine && { color: '#fff' }]}>{m.text}</Text>
                 </Pressable>
+                {RX.some((e) => (m.rx?.[e] || 0) > 0) ? (
+                  <View style={[st.rxs, mine && { justifyContent: 'flex-end' }]}>
+                    {RX.filter((e) => (m.rx?.[e] || 0) > 0).map((e) => {
+                      const on = myRx[id + '/' + m.id] === e;
+                      return (
+                        <Pressable key={e} style={[st.rx, on && st.rxOn]} onPress={() => react(id, m.id, e)} accessibilityLabel={`${e} ${m.rx![e]}`}>
+                          <Text style={[st.rxT, on && { color: C.o }]}>{e + ' ' + m.rx![e]}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                ) : null}
               </View>
             </View>
           );
@@ -267,6 +286,12 @@ const st = StyleSheet.create({
   jH: { fontSize: 24, fontFamily: F[800], color: C.ink, textAlign: 'center' },
   jP: { fontFamily: F[400], fontSize: 14, color: C.mut, textAlign: 'center', lineHeight: 20 },
   iSheet: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 16 },
+  rxPick: { flexDirection: 'row', gap: 4, backgroundColor: C.bg, borderRadius: 999, padding: 6, borderWidth: 1, borderColor: C.line },
+  rxP: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  rxs: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  rx: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: C.pane, borderWidth: 1, borderColor: C.line },
+  rxOn: { borderColor: C.o },
+  rxT: { fontSize: 13, color: C.ink, fontFamily: F[600] },
   iBox: { backgroundColor: C.pane, borderRadius: 24, padding: 24, alignItems: 'center', gap: 10, borderWidth: 1, borderColor: C.line },
   qr: { backgroundColor: '#fff', padding: 12, borderRadius: 14, marginBottom: 4 },
   iCode: { fontSize: 34, fontFamily: F[800], letterSpacing: 2, color: C.ink, backgroundColor: C.soft, borderRadius: 14, paddingVertical: 16, paddingHorizontal: 10, alignSelf: 'stretch', textAlign: 'center', overflow: 'hidden', marginBottom: 4 },
