@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
 import { ago, roll, type Msg } from '@/data';
-import { joinChat, report, send, state, useStore } from '@/useStore';
+import { delMsg, joinChat, muteAlias, report, send, state, useStore } from '@/useStore';
 import { qr } from '@/qr';
 
 // Chat screen: header (back, icon, name, member count, Invite), message list, composer
@@ -27,6 +27,10 @@ export default function ChatScreen() {
   const me = s.mine[id];
   if (!c) return null;
   const n = c.members;
+  const own = !!c.owner;
+  const muted = c.muted || [];
+  const repMine = !!rep && !!me && (rep.mode === 'anon' ? rep.aid === me.mid : !!rep.mine);
+  const repMuted = !!rep?.aid && muted.includes(rep.aid);
   const open = state.test || n >= MIN;
   let h = 0;
   for (const ch of id) h += ch.charCodeAt(0);
@@ -89,19 +93,43 @@ export default function ChatScreen() {
 
       <Modal visible={!!rep} transparent animationType="fade" onRequestClose={() => setRep(null)}>
         <Pressable style={st.iSheet} onPress={() => setRep(null)}>
-          <Pressable style={st.iBox} onPress={() => {}} accessibilityLabel="Report message">
-            <Text style={st.jH}>Report message?</Text>
-            <Text style={st.jP}>The chat creator will review it. The sender won't know it was you.</Text>
+          <Pressable style={st.iBox} onPress={() => {}} accessibilityLabel={own ? 'Message options' : 'Report message'}>
+            <Text style={st.jH}>{own ? 'Message options' : 'Report message?'}</Text>
+            <Text style={st.jP}>{own ? 'You created this chat, so you can remove any message for everyone.' : "The chat creator will review it. The sender won't know it was you."}</Text>
             <Text style={st.rQuote} numberOfLines={4}>{(rep?.text || '').slice(0, 200) || '(no text)'}</Text>
-            <Pressable
-              style={[st.pri, { alignSelf: 'stretch', flex: 0 }]}
-              onPress={() => {
-                if (rep) report(id, rep.ts);
-                setRep(null);
-                flash('Reported. Thanks for keeping it kind.');
-              }}>
-              <Text style={st.priT}>Report</Text>
-            </Pressable>
+            {own ? (
+              <Pressable
+                style={[st.pri, { alignSelf: 'stretch', flex: 0 }]}
+                onPress={() => {
+                  if (rep) delMsg(id, rep.id);
+                  setRep(null);
+                  flash('Message removed');
+                }}>
+                <Text style={st.priT}>Delete for everyone</Text>
+              </Pressable>
+            ) : null}
+            {own && !repMine && rep?.mode === 'anon' && rep.aid ? (
+              <Pressable
+                style={[st.out, { alignSelf: 'stretch', flex: 0 }]}
+                onPress={() => {
+                  if (rep?.aid) muteAlias(id, rep.aid, !repMuted);
+                  setRep(null);
+                  flash(`${rep?.alias} ${repMuted ? 'unmuted' : 'muted'}`);
+                }}>
+                <Text style={st.outT}>{(repMuted ? 'Unmute ' : 'Mute ') + rep.alias}</Text>
+              </Pressable>
+            ) : null}
+            {repMine ? null : (
+              <Pressable
+                style={[own ? st.out : st.pri, { alignSelf: 'stretch', flex: 0 }]}
+                onPress={() => {
+                  if (rep) report(id, rep.ts);
+                  setRep(null);
+                  flash('Reported. Thanks for keeping it kind.');
+                }}>
+                <Text style={own ? st.outT : st.priT}>Report</Text>
+              </Pressable>
+            )}
             <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setRep(null)}>
               <Text style={st.ghostT}>Cancel</Text>
             </Pressable>
@@ -136,10 +164,13 @@ export default function ChatScreen() {
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
         ListEmptyComponent={<Text style={st.sys}>No messages yet. Say hi.</Text>}
         renderItem={({ item: m }) => {
+          if (m.deleted) return <Text style={[st.sys, { fontStyle: 'italic' }]}>Message removed by the chat creator</Text>;
+          const mu = m.mode === 'anon' && !!m.aid && muted.includes(m.aid);
+          if (mu && !own) return null;
           const mine = m.mode === 'anon' ? m.aid === me.mid : !!m.mine;
           const who = m.mode === 'anon' ? m.alias : m.name;
           return (
-            <View style={[st.m, mine && st.mMe]}>
+            <View style={[st.m, mine && st.mMe, mu && { opacity: 0.45 }]}>
               {m.mode === 'anon' ? (
                 <Avatar seed={m.seed || 0} />
               ) : (
@@ -151,13 +182,14 @@ export default function ChatScreen() {
                 <Text style={[st.who, mine && { textAlign: 'right' }]}>
                   {mine ? 'You' + (m.mode === 'anon' ? ` (${who})` : '') : who}
                   {m.mode === 'named' ? '  ' : ''}
-                  {m.mode === 'named' ? <Text style={st.namedTag}> named </Text> : null} · {ago(m.ts)}
+                  {m.mode === 'named' ? <Text style={st.namedTag}> named </Text> : null}
+                  {mu ? <Text style={st.namedTag}> muted </Text> : null} · {ago(m.ts)}
                 </Text>
                 <Pressable
                   style={[st.b, mine && st.bMe]}
-                  onLongPress={mine ? undefined : () => setRep(m)}
+                  onLongPress={mine && !own ? undefined : () => setRep(m)}
                   delayLongPress={350}
-                  accessibilityHint={mine ? undefined : 'Long-press to report'}>
+                  accessibilityHint={own ? 'Long-press for message options' : mine ? undefined : 'Long-press to report'}>
                   <Text style={[st.bT, mine && { color: '#fff' }]}>{m.text}</Text>
                 </Pressable>
               </View>

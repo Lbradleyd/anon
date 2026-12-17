@@ -43,7 +43,7 @@ export function setTest(v: boolean) {
 export function createChat(name: string) {
   const id = rid(8);
   const r = roll();
-  const c: Chat = { id, name, members: 1, createdAt: Date.now() };
+  const c: Chat = { id, name, members: 1, createdAt: Date.now(), owner: true };
   store.chats[id] = c;
   store.mine[id] = { mid: rid(12), ...r };
   store.msgs[id] = [];
@@ -75,6 +75,18 @@ export function joinChat(id: string, r: { alias: string; seed: number }) {
 export const reports: { chat: string; ts: number; at: number }[] = [];
 export function report(chat: string, ts: number) {
   if (!reports.some((x) => x.chat === chat && x.ts === ts)) reports.push({ chat, ts, at: Date.now() });
+}
+
+// Creator tools (front end only): owner removes a message for everyone, or mutes an alias by its per-chat id.
+export function delMsg(chat: string, mid: string) {
+  store.msgs[chat] = (store.msgs[chat] || []).map((m) => (m.id === mid ? { ...m, deleted: true, text: '' } : m));
+  emit();
+}
+export function muteAlias(chat: string, aid: string, on: boolean) {
+  const c = store.chats[chat];
+  const cur = c.muted || [];
+  c.muted = on ? [...new Set([...cur, aid])] : cur.filter((x) => x !== aid);
+  emit();
 }
 
 export function send(id: string, mode: 'anon' | 'named', text: string) {
