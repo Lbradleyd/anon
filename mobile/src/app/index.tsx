@@ -7,6 +7,9 @@ import { C, HUES, MIN, R, F } from '@/theme';
 import { ago } from '@/data';
 import { Initial, Profile } from '@/Profile';
 import { Empty } from '@/Empty';
+import { Home } from '@/Home';
+import { Calendar } from '@/Calendar';
+import { TabBar } from '@/TabBar';
 import { createChat, markRead, openCode, setTest, startLive, state, typing, unread, useStore } from '@/useStore';
 
 // Unread count pill: orange→pink gradient, matching web's .un.
@@ -27,8 +30,20 @@ function Pill({ n }: { n: number }) {
   );
 }
 
-// Home feed: brand header with a compact compose (pencil) button that opens a new-chat row, join-by-code row, chat list.
-export default function Feed() {
+// Three pages with a bottom tab bar: Calendar (left) · Home (middle, landing) · Messages (right). Matches web's #tabs.
+export default function Index() {
+  useStore();
+  if (!state.user) return <Redirect href="/login" />;
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <View style={{ flex: 1 }}>{state.tab === 'home' ? <Home /> : state.tab === 'cal' ? <Calendar /> : <Feed />}</View>
+      <TabBar />
+    </View>
+  );
+}
+
+// Messages page: brand header with a compact compose (pencil) button that opens a new-chat row, join-by-code row, chat list.
+function Feed() {
   const s = useStore();
   const ins = useSafeAreaInsets();
   const [name, setName] = useState('');
@@ -110,7 +125,7 @@ export default function Feed() {
       <FlatList
         data={ids}
         keyExtractor={(id) => id}
-        contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: ins.bottom + 16 }}
+        contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 16 }}
         ListEmptyComponent={<Empty icon="💬" title="No chats yet" text="Start one for your friends, or paste an invite link above." btn="Start a chat" onPress={() => setCompose(true)} />}
         renderItem={({ item: id }) => {
           const c = s.chats[id];

@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from 'react';
-import { store, codeIn, rid, roll, type Chat, type Msg } from './data';
+import { store, codeIn, rid, roll, type Chat, type Circle, type Msg, type Post } from './data';
 import { preview } from './messages';
 
 // Minimal pub/sub so every screen re-renders when the in-memory store changes.
@@ -16,12 +16,62 @@ export function useStore() {
 }
 
 export type User = { phone: string; name: string; since: number };
+export type Tab = 'cal' | 'home' | 'msgs';
 // UI-only login (no SMS yet). Kept in memory; the name feeds "Send as me".
-export const state: { test: boolean; myName: string; user: User | null } = { test: false, myName: 'Bradley', user: null };
+export const state: { test: boolean; myName: string; user: User | null; tab: Tab; circle: Circle | 'all'; aud: Circle } = { test: false, myName: 'Bradley', user: null, tab: 'home', circle: 'all', aud: 'friends' };
+
+// Three pages: Calendar (left) · Home (middle, landing) · Messages (right). Same as web's setTab().
+export function setTab(t: Tab) {
+  state.tab = t;
+  emit();
+}
+export function setCircle(c: Circle | 'all') {
+  state.circle = c;
+  emit();
+}
+export function setAud(c: Circle) {
+  state.aud = c;
+  emit();
+}
+
+// Home posts. Max 3 per minute on this device. Returns the alias used for anon posts, '' for named, or null if rate-limited.
+const postLog: number[] = [];
+export function postWait() {
+  const now = Date.now();
+  while (postLog.length && now - postLog[0] >= 60000) postLog.shift();
+  return postLog.length >= 3 ? Math.ceil((postLog[0] + 60000 - now) / 1000) : 0;
+}
+export function addPost(mode: 'anon' | 'named', text: string) {
+  if (postWait()) return null;
+  const r = roll();
+  const ts = Date.now();
+  postLog.push(ts);
+  // anon: one-off alias + face only; named: name only. Never both.
+  const p: Post = mode === 'anon'
+    ? { id: rid(10), text, ts, mode, circle: state.aud, likes: 0, alias: r.alias, seed: r.seed, mine: true }
+    : { id: rid(10), text, ts, mode, circle: state.aud, likes: 0, name: state.myName, mine: true };
+  store.posts = [p, ...store.posts];
+  if (state.circle !== 'all' && state.circle !== state.aud) state.circle = 'all';
+  emit();
+  return mode === 'anon' ? r.alias : '';
+}
+export const liked: Record<string, boolean> = {};
+export function likePost(id: string) {
+  const on = !liked[id];
+  if (on) liked[id] = true;
+  else delete liked[id];
+  store.posts = store.posts.map((p) => (p.id === id ? { ...p, likes: Math.max(0, p.likes + (on ? 1 : -1)) } : p));
+  emit();
+}
+export function delPost(id: string) {
+  store.posts = store.posts.filter((p) => p.id !== id);
+  emit();
+}
 
 export function login(phone: string, name: string) {
   state.user = { phone: '+1' + phone, name, since: Date.now() };
   state.myName = name;
+  state.tab = 'home';
   emit();
 }
 
@@ -33,6 +83,7 @@ export function setName(name: string) {
 
 export function logout() {
   state.user = null;
+  state.tab = 'home';
   emit();
 }
 

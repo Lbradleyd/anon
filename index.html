@@ -110,9 +110,32 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .invban{background:var(--soft);border-radius:14px;padding:10px 12px;margin:-6px 0 16px;font-size:14px}.invban span{color:var(--mut)}.ilink{width:100%;font-size:13px;text-align:center;margin:0 0 8px;color:var(--mut)}.icode.sm{font-size:15px;padding:6px 10px;margin:0 auto 12px;display:inline-block;letter-spacing:1px}.iqr{line-height:0;margin:0 auto 14px;border-radius:14px;overflow:hidden;width:150px}.sheet.invite{align-items:center;justify-content:center;padding:16px}.ctitle{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;background:none;border:0;padding:4px 6px;margin:-4px -6px;border-radius:12px;text-align:left;color:inherit;font:inherit;cursor:pointer}.ctitle:hover{background:var(--soft)}.ctitle h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.info .gi{margin:0 auto 10px;width:56px;height:56px;font-size:24px;border-radius:18px}.gbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 4px}.gbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--pk),var(--o),var(--o2));border-radius:99px}.gtxt{font-size:13px;color:var(--mut);margin-bottom:14px}
 .rate{margin:0 16px 6px;padding:8px 12px;border-radius:12px;background:var(--soft);color:var(--mut);font-size:13px;text-align:center}.rate[hidden]{display:none}
 .replist{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto;margin:0 0 12px;text-align:left}.repitem{background:var(--soft);border-radius:14px;padding:10px 12px}.repitem .rquote{background:none;padding:0;margin:0 0 8px}.repmeta{font-size:12px;color:var(--mut);margin-bottom:8px}.repbtns{display:flex;gap:6px;flex-wrap:wrap}.repbtns button{padding:6px 12px;font-size:13px;min-height:0}.ime{display:flex;align-items:center;gap:10px;text-align:left;background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:14px}.ime .av{width:38px;height:38px;flex:none}.ime small{display:block;color:var(--mut);font-size:12px}.renrow{display:flex;gap:8px}.renrow input{flex:1;min-width:0}.danger{color:var(--o2)!important}.lwarn{font-size:13px;color:var(--mut);margin:0 0 4px}.icode{font:800 34px/1.1 Figtree,sans-serif;letter-spacing:.06em;color:var(--ink);background:var(--soft);border-radius:14px;padding:16px 10px;margin:0 0 14px;word-break:break-all;user-select:all}
+.shell{display:flex;flex-direction:column;height:100%}.shell>.app,.shell>.pane{flex:1;min-height:0;height:auto}
+.tabs{order:2;flex:none;display:flex;justify-content:space-around;gap:4px;background:var(--pane);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabs button{flex:1;max-width:150px;flex-direction:column;gap:2px;background:none;color:var(--mut);font-size:12px;font-weight:600;min-height:54px;border-radius:14px;position:relative;padding:4px}.tabs button svg{width:24px;height:24px}.tabs button:hover{color:var(--ink)}
+.tabs button[aria-current=page]{color:var(--o2)}.tabs button[aria-current=page] svg{stroke-width:2.6}
+.tdot{position:absolute;top:6px;left:calc(50% + 7px);width:9px;height:9px;border-radius:50%;background:var(--o2);border:2px solid var(--pane)}
+.shell:not([data-tab=msgs])>.app,.shell:not([data-tab=home])>#home,.shell:not([data-tab=cal])>#cal{display:none}
+@media(max-width:819px){.shell[data-tab=msgs].inchat>.tabs{display:none}}
+@media(min-width:820px){.shell{flex-direction:row}.tabs{order:0;flex-direction:column;justify-content:flex-start;width:88px;border-top:0;border-right:1px solid var(--line);padding:18px 8px}.tabs button{flex:none;width:100%}}
+.pane{overflow-y:auto;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}.hcol{max-width:640px;margin:0 auto;padding-bottom:28px}
+.hhead{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 10px}.hhead h2{font-size:28px}.hhead .tm{color:var(--mut);font-size:14px;font-weight:600}
+.circ{display:flex;gap:6px;padding:0 16px 12px;overflow-x:auto}.chip{min-height:36px;padding:0 14px;background:var(--soft);color:var(--ink);font-size:14px;flex:none}.chip[aria-pressed=true]{background:var(--o);color:#fff}
+.pcomp{margin:0 16px 14px;background:var(--pane);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 10px}.pcomp textarea{border:0;padding:4px 4px;resize:none;min-height:70px;background:transparent}.pcomp textarea:focus-visible{outline:0}.pcomp:focus-within{border-color:var(--o)}
+.pcrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}.aud{min-height:34px;padding:0 12px;font-size:13px;background:var(--soft);color:var(--o2)}.cnt{font-size:12px;color:var(--mut)}.cnt.over{color:var(--o2);font-weight:700}.pbtns{display:flex;gap:8px;margin-left:auto}.pbtns button{min-height:40px;padding:0 16px}
+.posts{display:flex;flex-direction:column}.post{display:flex;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}.post .av,.nav{width:42px;height:42px;flex:none}.nav{border-radius:50%;background:linear-gradient(135deg,var(--o),var(--pk));color:#fff;display:grid;place-items:center;font:800 17px Figtree,sans-serif}
+.pbody{flex:1;min-width:0}.pmeta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px}.pmeta b{font-weight:700}.pmeta .tm{color:var(--mut);font-size:13px}.ctag{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;border:1px solid var(--line);color:var(--mut)}
+.ptxt{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 4px;font-size:16px}.pacts{display:flex;gap:2px;margin-left:-10px}.pacts button{min-height:36px;padding:0 10px;background:none;color:var(--mut);font-size:14px;font-weight:600;gap:6px}.pacts button:hover{color:var(--ink)}.pacts button.on{color:var(--o2)}.pacts .lk{font-size:18px;line-height:1}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 16px 18px}.mgrid div{aspect-ratio:1;display:grid;place-items:center;border-radius:12px;font-size:15px;font-weight:600;background:var(--pane)}.mgrid .dow{aspect-ratio:auto;background:none;color:var(--mut);font-size:12px;padding-bottom:4px}.mgrid .blank{background:none}.mgrid .past{color:var(--mut)}.mgrid .today{background:var(--o);color:#fff;font-weight:800}
+@media(min-width:820px){.mgrid div{aspect-ratio:1.5}}@media(max-width:819px){.shell:not([data-tab=msgs].inchat)~.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+.soon{margin:0 16px;background:var(--pane);border:1px solid var(--line);border-radius:var(--r);padding:18px}.soon h3{font-size:18px}.soon p{color:var(--mut);font-size:14px;margin:4px 0 10px}.soon ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}.soon li{display:flex;gap:10px;align-items:flex-start;font-size:15px}.soon li span:first-child{width:34px;height:34px;flex:none;border-radius:11px;background:var(--soft);display:grid;place-items:center}
 @media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
 </style>
 
+<div class="shell" id="shell" data-tab="home">
+<nav class="tabs" id="tabs" aria-label="Pages"><button data-tab="cal" id="tabCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button data-tab="home" id="tabHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button data-tab="msgs" id="tabMsgs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>Messages</span><i class="tdot" id="msgDot" hidden></i></button></nav>
+<section class="pane" id="cal" aria-label="Calendar"></section>
+<section class="pane" id="home" aria-label="Home"></section>
 <div class="app" id="app">
   <aside class="feed">
     <div class="fhead"><div class="brand">anon</div><div class="acts"><button class="ghost" id="testBtn" title="Lets you try anonymous sending before 5 people join">Test mode: off</button><button class="cbtn" id="newBtn" aria-label="New chat" title="New chat" aria-expanded="false" aria-controls="newBox"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M17.5 2.5a2.1 2.1 0 0 1 3 3L12 14l-4 1 1-4z"/></svg></button><button class="uicon" id="userBtn" aria-label="Your profile">?</button></div></div>
@@ -124,6 +147,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
     <div class="list"><div class="lt">Your chats</div><div id="chats"></div></div>
   </aside>
   <main class="chat" id="chat"></main>
+</div>
 </div>
 
 <script>
@@ -188,7 +212,7 @@ const anonOpen=()=>test||(curChat().members||0)>=MIN;
 const digits=v=>v.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');
 const fmtPh=d=>d.length<4?d:d.length<7?`(${d.slice(0,3)}) ${d.slice(3)}`:`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6,10)}`;
 const maskPh=p=>'+1 ••• ••• '+(p||'').slice(-4);
-function drawUser(){const b=$('#userBtn');b.textContent=user?.name?user.name.trim()[0].toUpperCase():'?'}
+function drawUser(){for(const b of [$('#userBtn'),$('#userBtn2')])if(b)b.textContent=user?.name?user.name.trim()[0].toUpperCase():'?'}
 function gate(){$('.gate')?.remove();let phone='';
  const box=h('div',{className:'box'});const g=h('div',{className:'gate',role:'dialog',ariaLabel:'Log in to Anon'},box);
  const step=(title,sub,form,extra)=>{box.replaceChildren(h('div',{className:'brand'},'anon'),h('h2',{},title),h('p',{},sub),form,extra||'');form.querySelector('input')?.focus()};
@@ -203,7 +227,7 @@ function gate(){$('.gate')?.remove();let phone='';
  const s3=()=>{const i=h('input',{id:'nameSet',maxLength:24,value:myName,placeholder:'First name',ariaLabel:'Your name'});
   step('What do friends call you?','Shown only when you tap Send as me. Anon messages never use it.',
    h('form',{on:{submit:e=>{e.preventDefault();const n=i.value.trim();if(!n)return toast('Add a name');
-    user={phone:'+1'+phone,name:n,since:Date.now()};ls.set('anon.user',user);myName=n;ls.set('anon.name',n);g.remove();drawUser();drawChat()}}},i,h('button',{className:'pri'},'Start chatting')))};
+    user={phone:'+1'+phone,name:n,since:Date.now()};ls.set('anon.user',user);myName=n;ls.set('anon.name',n);g.remove();drawUser();drawChat();setTab('home')}}},i,h('button',{className:'pri'},'Start chatting')))};
  document.body.append(g);s1()}
 function profile(){if(!user)return gate();
  const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
@@ -239,7 +263,7 @@ async function closePoll(m){if(!m._id)return;try{await db.doc(`chats/${cur}/mess
 const preview=m=>m.type==='poll'?'📊 '+(m.q||''):String(m.text||'');
 
 // ---- feed ----
-function drawFeed(){const box=$('#chats');box.replaceChildren();
+function drawFeed(){const box=$('#chats');box.replaceChildren();drawTabDot();
  const ids=Object.keys(mine).filter(id=>chats[id]).sort((a,b)=>(chats[b].lastTs||chats[b].createdAt||0)-(chats[a].lastTs||chats[a].createdAt||0));
  if(!ids.length){box.append(db?estate('💬','No chats yet','Start one for your friends, or paste an invite link above.',[h('button',{className:'pri',id:'emptyNew',on:{click:()=>{if($('#newBox').hidden)$('#newBtn').click();$('#newName').focus()}}},'Start a chat')]):h('div',{className:'empty'},'Connecting…'));return}
  for(const id of ids){const c=chats[id],n=c.members||0,u=unread(id),lv=liveIn(id),ty=lv&&typingIn(id);
@@ -254,7 +278,7 @@ function chatMenu(){const pop=h('div',{className:'cmenu',id:'chatMenu',role:'men
   h('button',{role:'menuitem',id:'menuInfo',on:{click:()=>{pop.hidden=true;chatInfo()}}},'Chat info'));
  const b=h('button',{className:'ghost mbtn',id:'chatMenuBtn',ariaLabel:'Chat options',ariaHasPopup:'menu',on:{click:e=>{e.stopPropagation();pop.hidden=!pop.hidden}}},'⋯');
  return h('div',{className:'mwrap'},b,pop)}
-function drawChat(){const el=$('#chat');$('#app').classList.toggle('inchat',!!cur);
+function drawChat(){const el=$('#chat');$('#app').classList.toggle('inchat',!!cur);$('#shell').classList.toggle('inchat',!!cur);
  if(!cur){el.replaceChildren(h('div',{className:'welcome'},h('div',{},welcomeArt(),h('h2',{},'Say what you really think'),h('p',{},'Pick a chat on the left, or start one and share the code with at least 4 friends.'))));return}
  const c=curChat(),me=mine[cur],n=c.members||0;
  const head=h('div',{className:'chead'},h('button',{className:'back',ariaLabel:'Back to chats',on:{click:()=>go(null)}},'←'),chatIcon({id:cur,name:c.name||'…'}),
@@ -418,7 +442,7 @@ function report(m,isMe){const own=isOwner();const close=()=>{sh.remove();documen
   h('div',{className:'rquote'},preview(m).slice(0,200)||'(no text)'),
   h('div',{className:'col'},own?h('button',{className:'pri',id:'delBtn',on:{click:()=>{close();delMsg(m)}}},'Delete for everyone'):'',own&&!isMe&&m.mode==='anon'&&m.aid?(mt=>h('button',{className:'out',id:'muteBtn',on:{click:()=>{close();muteAlias(m,!mt)}}},(mt?'Unmute ':'Mute ')+m.alias))((chats[cur]?.muted||[]).includes(m.aid)):'',isMe?'':h('button',{className:own?'out':'pri',id:'reportBtn',on:{click:send}},'Report'),h('button',{className:'ghost',on:{click:close}},'Cancel')));
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Message options',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
-function go(id){cur=id;try{const q=location.search.replace(/([?&])join=[^&]*&?/,'$1').replace(/[?&]$/,'');history.replaceState(null,'',location.pathname+q+(id?'#c-'+id:''))}catch{}
+function go(id){cur=id;if(id&&tab!=='msgs')setTab('msgs');try{const q=location.search.replace(/([?&])join=[^&]*&?/,'$1').replace(/[?&]$/,'');history.replaceState(null,'',location.pathname+q+(id?'#c-'+id:''))}catch{}
  unsubMsgs?.();unsubChat?.();unsubMsgs=unsubChat=null;curMsgs=[];msgErr=false;if(id)markRead(id);clearTimeout(typingOff);typingAt=0;setPresence({chat:id?tagOf(id):null,typing:false});drawFeed();drawChat();if(!id||!db)return;
  unsubChat=db.doc('chats/'+id).onSnapshot(s=>{if(!s.exists){if(!s.metadata?.fromCache){toast('No chat with that code');go(null)}return}
   const before=chats[id]?.members;chats[id]={id,...s.data()};if(id===cur)markRead(id);drawFeed();
@@ -434,6 +458,80 @@ function welcomeArt(){const s=document.createElementNS(NS,'svg');s.setAttribute(
  <path d="M196 124q8-8 16 0M236 124q8-8 16 0" stroke="#1b1210" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="224" cy="148" rx="8" ry="6" fill="#1b1210"/>
  <circle cx="262" cy="40" r="6" fill="#ffb020"/><circle cx="286" cy="64" r="4" fill="#e11d2e"/><circle cx="22" cy="150" r="5" fill="#ffb020"/>`;return s}
 
+// ---- three pages: Calendar (left) · Home (middle, the landing page) · Messages (right) ----
+// Home is a text feed for your circles. Posts: {text, ts, mode, circle:'friends'|'community', likes}
+//   + {alias, seed} when anon (a one-off alias, never a name) or {name} when named (never an alias).
+let dbDone=false,tab=ls.get('anon.tab','home'),posts=[],postErr=false,unsubPosts=null,postLog=[];
+let circle=ls.get('anon.circle','all'),aud=ls.get('anon.aud','friends');
+let myPosts=ls.get('anon.myposts',[]),liked=ls.get('anon.liked',{});   // this browser only; never who liked
+const CIRC={friends:'Friends',community:'Community'};
+function setTab(t){if(!['cal','home','msgs'].includes(t))t='home';tab=t;ls.set('anon.tab',t);$('#shell').dataset.tab=t;
+ for(const b of document.querySelectorAll('#tabs button'))b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+ if(t==='home')drawHome();if(t==='cal')drawCal();drawTabDot()}
+function drawTabDot(){const d=$('#msgDot');if(d)d.hidden=!Object.keys(mine).some(id=>chats[id]&&unread(id))}
+const nameAv=n=>h('div',{className:'nav',ariaHidden:'true'},(n||'?').trim()[0].toUpperCase());
+function drawHome(){if(!$('#posts'))buildHome();drawPosts()}
+function buildHome(){
+ const cnt=h('span',{className:'cnt',id:'postCnt',ariaLive:'polite'});
+ const ta=h('textarea',{id:'postText',maxLength:500,placeholder:"What's going on? Only your circles see it.",ariaLabel:'New post',
+  on:{input:()=>{const n=ta.value.length;cnt.textContent=n>400?String(500-n)+' left':'';cnt.classList.toggle('over',n>480);ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+4,260)+'px'},
+      keydown:e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sharePost('named')}}}});
+ const audB=h('button',{className:'aud',id:'audBtn',type:'button',on:{click:()=>{aud=aud==='friends'?'community':'friends';ls.set('anon.aud',aud);drawAud()}}});
+ const drawAud=()=>{audB.textContent='To: '+CIRC[aud]+' ⇄';audB.setAttribute('aria-label',`Posting to ${CIRC[aud]}. Tap to switch circle`)};drawAud();
+ $('#home').replaceChildren(h('div',{className:'hcol'},
+  h('div',{className:'hhead'},h('div',{className:'brand'},'anon'),h('button',{className:'uicon',id:'userBtn2',ariaLabel:'Your profile',on:{click:profile}},'?')),
+  h('div',{className:'circ',role:'group',ariaLabel:'Show posts from'},[['all','Everyone'],['friends','Friends'],['community','Community']].map(([k,l])=>
+   h('button',{className:'chip','data-c':k,'aria-pressed':String(circle===k),on:{click:()=>setCircle(k)}},l))),
+  h('div',{className:'pcomp'},ta,h('div',{className:'pcrow'},audB,cnt,h('div',{className:'pbtns'},
+   h('button',{className:'ghost',id:'postAnon',on:{click:()=>sharePost('anon')}},'Post as Anon'),h('button',{className:'pri',id:'postMe',on:{click:()=>sharePost('named')}},'Post as me'))),
+   h('div',{className:'hint'},'Anon posts get a fresh secret name and never show yours.')),
+  h('div',{className:'posts',id:'posts'})));drawUser()}
+function setCircle(k){circle=k;ls.set('anon.circle',k);for(const b of document.querySelectorAll('.circ .chip'))b.setAttribute('aria-pressed',String(b.dataset.c===k));drawPosts()}
+function watchPosts(){if(unsubPosts||!db)return;
+ unsubPosts=db.collection('posts').orderBy('ts','desc').limit(100).onSnapshot(s=>{postErr=false;posts=s.docs.map(d=>({...d.data(),_id:d.id}));drawPosts()},()=>{postErr=true;unsubPosts=null;drawPosts()})}
+function drawPosts(){const box=$('#posts');if(!box)return;box.replaceChildren();
+ if(!db){box.append(!dbDone?h('div',{className:'empty'},'Connecting…'):estate('⚠️','Can\'t reach the feed','Storage is unavailable here. Open Anon on claude.ai while signed in, then try again.',[h('button',{className:'pri',on:{click:()=>location.reload()}},'Try again')],true));return}
+ if(postErr){box.append(estate('⚠️','Posts didn\'t load','Check your connection and try again.',[h('button',{className:'pri',id:'retryPosts',on:{click:()=>{postErr=false;watchPosts();drawPosts()}}},'Try again')],true));return}
+ const list=posts.filter(p=>!p.deleted&&(circle==='all'||(p.circle||'friends')===circle));
+ if(!list.length){box.append(estate('📝',circle==='all'?'Nothing posted yet':`Nothing in ${CIRC[circle]} yet`,'Say something to your people. Post as yourself or as Anon.',[h('button',{className:'pri',on:{click:()=>$('#postText').focus()}},'Write a post')]));return}
+ for(const p of list){const anon=p.mode==='anon',own=myPosts.includes(p._id),lk=!!liked[p._id],n=p.likes||0;
+  box.append(h('article',{className:'post'},anon?avatar(p.seed||0):nameAv(p.name),
+   h('div',{className:'pbody'},
+    h('div',{className:'pmeta'},h('b',{},anon?p.alias:p.name),anon?h('span',{className:'badge'},'Anon'):'',h('span',{className:'ctag'},CIRC[p.circle]||'Friends'),h('span',{className:'tm'},'· '+ago(p.ts))),
+    h('div',{className:'ptxt'},p.text),
+    h('div',{className:'pacts'},
+     h('button',{className:'like'+(lk?' on':''),'aria-pressed':String(lk),ariaLabel:`Like. ${n} like${n===1?'':'s'}`,on:{click:()=>likePost(p)}},h('span',{className:'lk',ariaHidden:'true'},lk?'♥':'♡'),String(n)),
+     own?h('button',{className:'pdel',on:{click:e=>delPost(p,e.currentTarget)}},'Delete'):''))))}}
+async function sharePost(mode){const ta=$('#postText'),text=ta.value.trim();if(!text)return ta.focus();
+ if(!db)return toast('Still connecting…');
+ if(mode==='named'&&!myName){toast('Add your name first');return profile()}
+ const now=Date.now();postLog=postLog.filter(t=>now-t<60000);
+ if(postLog.length>=3)return toast(`Easy there. You can post again in ${Math.ceil((postLog[0]+60000-now)/1000)}s.`);
+ const r=roll();
+ // anon posts carry only a one-off alias + face; named posts only the name. Never both.
+ const p=mode==='anon'?{text,ts:now,mode,circle:aud,alias:r.alias,seed:r.seed,likes:0}:{text,ts:now,mode,circle:aud,name:myName,likes:0};
+ const bs=[$('#postAnon'),$('#postMe')];bs.forEach(b=>b.disabled=true);ta.value='';ta.style.height='';$('#postCnt').textContent='';
+ try{const ref=await db.collection('posts').add(p);postLog.push(now);if(ref?.id){myPosts=[...myPosts,ref.id].slice(-300);ls.set('anon.myposts',myPosts)}
+  if(circle!=='all'&&circle!==aud)setCircle('all');else drawPosts();toast(mode==='anon'?`Posted as ${r.alias}`:'Posted to '+CIRC[aud])}
+ catch(e){ta.value=text;toast(e.code==='quota_exceeded'?'Storage is full':'Not posted: '+(e.message||e.code||'error'))}
+ finally{bs.forEach(b=>b.disabled=false)}}
+async function likePost(p){const on=!liked[p._id];if(on)liked[p._id]=1;else delete liked[p._id];ls.set('anon.liked',liked);
+ p.likes=Math.max(0,(p.likes||0)+(on?1:-1));drawPosts();
+ try{const ref=db.doc('posts/'+p._id),s=await ref.get();const n=Math.max(0,(s.exists?s.data().likes||0:0)+(on?1:-1));await ref.update({likes:n})}catch{toast('Could not save that like')}}
+async function delPost(p,b){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to delete';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete';b.classList.remove('danger')}},3000);return}
+ try{const ref=db.doc('posts/'+p._id);if(typeof ref.delete==='function')await ref.delete();else await ref.update({deleted:true,text:''});
+  posts=posts.filter(x=>x._id!==p._id);myPosts=myPosts.filter(x=>x!==p._id);ls.set('anon.myposts',myPosts);drawPosts();toast('Post deleted')}catch(e){toast('Could not delete: '+(e.message||e.code||'error'))}}
+function drawCal(){const d=new Date(),y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),t=d.getDate();
+ const cells=['S','M','T','W','T','F','S'].map(x=>h('div',{className:'dow',ariaHidden:'true'},x));
+ for(let i=0;i<first;i++)cells.push(h('div',{className:'blank'}));
+ for(let i=1;i<=days;i++)cells.push(h('div',{className:i===t?'today':i<t?'past':''},String(i)));
+ const li=(i,txt)=>h('li',{},h('span',{ariaHidden:'true'},i),h('span',{},txt));
+ $('#cal').replaceChildren(h('div',{className:'hcol'},
+  h('div',{className:'hhead'},h('h2',{},'Calendar'),h('span',{className:'tm'},d.toLocaleDateString([],{month:'long',year:'numeric'}))),
+  h('div',{className:'mgrid',id:'mgrid',role:'img',ariaLabel:`${d.toLocaleDateString([],{month:'long',year:'numeric'})}, today is the ${t}th. No plans yet.`},cells),
+  h('div',{className:'soon'},h('h3',{},'Plans with your people'),h('p',{},'Coming next to this page:'),
+   h('ul',{},li('🎉','Post events open to Friends or Community'),li('✅','RSVP Going, Maybe or Can\'t'),li('✈️','Mark when you\'re away so friends can plan around it'),li('🔗','Link a Home post to an event')))))}
+
 // ---- wiring ----
 $('#newBtn').addEventListener('click',()=>{const b=$('#newBox'),o=b.hidden;b.hidden=!o;$('#newBtn').setAttribute('aria-expanded',o);if(o)$('#newName').focus()});
 $('#newName').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#newBox').hidden=true;$('#newBtn').setAttribute('aria-expanded','false');$('#newBtn').focus()}});
@@ -444,7 +542,8 @@ tb.addEventListener('click',()=>{test=!test;ls.set('anon.test',test);drawTest();
 $('#userBtn').addEventListener('click',profile);
 document.addEventListener('click',e=>{for(const m of [$('#chatMenu'),$('#plusMenu')])if(m&&!m.contains(e.target))m.hidden=true});
 window.addEventListener('hashchange',()=>{const m=hashCode();if(m&&m.code!==cur){if(m.invited&&!mine[m.code])invited=m.code;go(m.code)}});
-drawUser();drawFeed();drawChat();if(!user)gate();
+for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('click',()=>setTab(b.dataset.tab));
+drawUser();drawFeed();drawChat();setTab(hashCode()?'msgs':tab);if(!user)gate();
 setInterval(()=>{drawFeed()},60000);
 let liveSig='';const liveFeed=()=>{const g=Object.keys(mine).map(id=>liveIn(id)+(typingIn(id)?'t':'')).join();if(g!==liveSig){liveSig=g;drawFeed()}};
 setInterval(()=>{if(room){drawLive();liveFeed()}},2000);
@@ -452,11 +551,11 @@ setInterval(()=>{if(room){drawLive();liveFeed()}},2000);
  room.onPeers(ch=>{peers=ch.peers;liveFeed();drawLive()},()=>{room=null;peers=[];drawFeed();drawLive()});
  setPresence({chat:cur?tagOf(cur):null,typing:false})})();
 
-(async()=>{db=await window.claude?.use?.('db');
- if(!db){$('#chats').replaceChildren(estate('⚠️','Can\'t reach your chats','Chat storage is unavailable here. Open Anon on claude.ai while signed in, then try again.',[h('button',{className:'pri',id:'retryFeed',on:{click:()=>location.reload()}},'Try again')],true));return}
+(async()=>{db=await window.claude?.use?.('db');dbDone=true;
+ if(!db){drawPosts();$('#chats').replaceChildren(estate('⚠️','Can\'t reach your chats','Chat storage is unavailable here. Open Anon on claude.ai while signed in, then try again.',[h('button',{className:'pri',id:'retryFeed',on:{click:()=>location.reload()}},'Try again')],true));return}
  const ids=Object.keys(mine);
  for(const id of ids){try{const s=await db.doc('chats/'+id).get();if(s.exists)chats[id]={id,...s.data()};else if(!s.metadata?.fromCache){delete mine[id]}}catch{}}
- ls.set('anon.mine',mine);
+ ls.set('anon.mine',mine);watchPosts();drawPosts();
  const m=hashCode();if(m?.invited&&!mine[m.code])invited=m.code;go(m?m.code:null)})();
 }
 </script>

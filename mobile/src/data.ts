@@ -28,8 +28,18 @@ export type Me = { mid: string; alias: string; seed: number };
 export type MsgType = 'text' | 'poll' | (string & {});
 export type Msg = { id: string; type: MsgType; q?: string; opts?: string[]; mode: 'anon' | 'named'; text: string; ts: number; aid?: string; alias?: string; seed?: number; name?: string; mine?: boolean; deleted?: boolean; rx?: Record<string, number>; v?: number[]; closed?: boolean; reports?: number; reviewed?: boolean };
 
+// Home feed posts (Twitter-like, text only). Anon posts carry a one-off alias + seed and never a name;
+// named posts carry only the name. likes is a count only, never who.
+export type Circle = 'friends' | 'community';
+export type Post = { id: string; text: string; ts: number; mode: 'anon' | 'named'; circle: Circle; likes: number; alias?: string; seed?: number; name?: string; mine?: boolean };
+
 const now = Date.now();
-export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]> } = {
+export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; posts: Post[] } = {
+  posts: [
+    { id: 'p1', mode: 'anon', circle: 'friends', text: 'whoever left the last slice of pizza in the fridge: thank you, you are a hero', ts: now - 18 * 6e4, likes: 4, alias: 'Sunny Quokka', seed: 2210 },
+    { id: 'p2', mode: 'named', circle: 'community', text: 'Anyone at the office want to do a lunch run to the taco place Friday?', ts: now - 2 * 36e5, likes: 2, name: 'Maya' },
+    { id: 'p3', mode: 'anon', circle: 'friends', text: 'hot take: we should do a cabin trip in February instead of another bar night', ts: now - 5 * 36e5, likes: 7, alias: 'Lunar Gecko', seed: 6731 },
+  ],
   chats: {
     ski: { id: 'ski', name: 'Ski trip crew', members: 7, createdAt: now - 864e5, owner: true, count: 3, here: 2, lastText: 'who is actually driving saturday', lastWho: 'Cosmic Walrus', lastTs: now - 4 * 6e4 },
     rm: { id: 'rm', name: 'Roommates', members: 3, createdAt: now - 3 * 864e5, count: 1, lastText: 'dishes. again.', lastWho: 'Jake', lastTs: now - 2 * 36e5 },
