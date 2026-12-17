@@ -1,18 +1,20 @@
 # Backlog
 
-The work queue for Anon. Hourly runs take the **first unchecked task in "Up next"**, build it, and check it off with the date and commit. Review runs (6am and 3pm) reorder the list, research and add tasks, and move Bradley's email requests to the top.
+The work queue for Anon. Hourly runs take the **first unchecked task** ("Bradley's requests" first, then "Up next"), build it, and check it off with the date. Check-in runs (6am and 3pm) rewrite "Up next" from the Roadmap in the Claude Doc.
 
-Rules for tasks: each one is small enough for one run (roughly ≤150 changed lines), says which app it touches (`[web]`, `[ios]`, `[both]`), and has a clear "done when". Front end only until Bradley asks for the backend.
+Rules for tasks: each one is a whole feature or flow slice a user would notice (a new screen, a full flow, a plugin, a data-model change), roughly 200-600 changed lines, usually `[both]` so web and iOS move together. Each says what "done" looks like and which Roadmap milestone it serves. No lone cosmetic tweaks: fold them into the feature task for that screen. Front end only until Bradley asks for the backend.
 
 ## Bradley's requests
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[ios]` Unread counts, part 2: gradient count pill + bold title on feed cards, cleared on open, matching web.
-- [ ] `[web]` Live presence: "Live" dot on feed cards + anonymous "someone is typing" line (room capability).
-- [ ] `[both]` Game platform: plugin interface on the message `type` registry + a test "poll" plugin.
-- [ ] `[web]` Message storage: batch messages into page docs so a chat can't hit the 25,000-document cap.
-- [ ] `[both]` Polish pass: empty states, spacing, dark mode check, share-card thumbnail.
+- [ ] `[both]` **Live feed** (Roadmap 2): iOS unread counts (gradient pill + bold title, cleared on open, matching web); a Live dot on feed cards when someone is in the chat; an anonymous "someone is typing…" line in the chat (web via the room capability, iOS simulated from the sample store); feed sorted by latest activity. Done when: with two browser tabs in one chat, typing in one shows "someone is typing…" in the other with no name, the feed card shows Live, and unread pills behave the same on web and iOS.
+- [ ] `[both]` **Game platform + polls, part 1** (Roadmap 3): a message-type registry (`text`, `poll`, placeholder for unknown types) with the same shape on web and iOS; a + button in the composer with "Poll" that posts a question with 2-4 options; a poll card bubble. Done when: a poll can be posted anonymously or named and renders as a card on both apps.
+- [ ] `[both]` **Polls, part 2** (Roadmap 3): one vote per alias, change your vote, counts and bars only (never who voted), creator can close a poll. Done when: votes from two tabs add up correctly and nothing in the stored vote links to a member id.
+- [ ] `[both]` **Chat info screen** (Roadmap 4): tap the chat title → member count and gate progress, your alias + avatar, Invite, Rename (creator only), Leave chat; iOS gets the ⋯ menu (Test mode + Invite) matching web. Done when: every item works on both apps and leaving removes the chat from your feed.
+- [ ] `[both]` **Safety complete** (Roadmap 5): send rate limit (about 5 messages per 10 seconds, calm inline notice); a Reports list in chat info for the creator (quote + report count, delete or mute from there). Done when: rapid sending is held back on both apps and the creator can act on a report without learning who sent it.
+- [ ] `[both]` **Join by link** (Roadmap 6): web invite link (`?join=<code>`) that opens straight into the join card with Reroll; iOS share sheet sends that link. Done when: opening the link in a fresh browser lands on the join card for that chat.
+- [ ] `[both]` **Polish sweep: chat screen on phones** (Roadmap 7): header title on one line with truncation, composer on one row with both send buttons, empty and error states on feed and chat. Done when: 390px-wide screenshots show no wrapping in the header or composer on either app.
 
 ## Later (not until Bradley says)
 - Scheduled send: queue a message to go out later so timing can't reveal the sender; delivered messages show a small clock icon (Bradley's idea 2026-12-16, "add to the doc for later").

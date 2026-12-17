@@ -1,9 +1,9 @@
 # Working on Anon
 
-This repo is the source of truth for the Anon app's code. Claude owns the build, with Bradley steering by email. Two scheduled tasks work on it:
+This repo is the source of truth for the Anon app's code. The Claude Doc (https://claude.ai/artifact/1UDiiqUqQXTzHJGLj5d5SN) is the source of truth for what the app should look like and do; only Bradley's words (email replies, doc edits, doc comments) change it. Two scheduled tasks work on it:
 
-- **Hourly build run:** one small task from `docs/BACKLOG.md`, then commit and push. No screenshots, no email.
-- **Review run (6:24am and 3:24pm Mountain):** checks everything built since the last review, screenshots both apps, researches what would make Anon more useful, refills and reorders the backlog, updates the Claude Doc, and emails Bradley.
+- **Hourly build run:** one feature-sized task from `docs/BACKLOG.md` (a whole feature or flow slice, usually on both apps), then commit and push. No screenshots, no email.
+- **Check-in run (6:24am and 3:24pm Mountain):** brings the doc in line with Bradley's latest input, checks the build against the doc with screenshots, updates the Roadmap, rewrites the backlog as feature-sized tasks in the most efficient order, and emails Bradley.
 
 ## Files
 - `index.html` is the entire web app. Edit this file; never rebuild it from scratch or drop working features.
@@ -15,22 +15,22 @@ This repo is the source of truth for the Anon app's code. Claude owns the build,
 
 ## Hourly build run
 1. `git clone --depth 1` the repo (or `git pull` if present). Work on `main`.
-2. Take the first unchecked task under "Bradley's requests", else under "Up next". If it's too big, split it in the backlog and do part one.
-3. Build it with targeted edits. Web: quick Playwright load of `index.html` with the db mock, check for console errors. iOS: `npm install` (only if `node_modules` is missing) and `npx tsc --noEmit`; run the web export only if the task changes layout.
+2. Take the first unchecked task under "Bradley's requests", else under "Up next". Tasks are feature-sized (roughly 200-600 changed lines). If one is bigger, split it at a natural seam so each part leaves the app working and shows something new, and do part one. Never spend a run on a lone cosmetic tweak: fold it into the feature task for that screen.
+3. Build it with targeted edits. `[both]` tasks change web and iOS in the same run. Web: Playwright load of `index.html` with the db mock, exercise the new flow, check for console errors. iOS: `npm install` (only if `node_modules` is missing) and `npx tsc --noEmit`; run the web export if the task changes layout or adds a package.
 4. Check it off in `docs/BACKLOG.md` (move to "Done" with date), add a `docs/CHANGELOG.md` line, commit as `Claude <noreply@anthropic.com>` with message `<date> <time>: <task>`, push (`git -c push.negotiate=true push origin main`; on rejection `git pull --rebase` once and retry; never force-push).
 5. If `index.html` changed, publish it to https://claude.ai/artifact/9S6vo5sqSKc4ayAFgsWoSQ.
 6. If the build breaks and can't be fixed in this run, revert your change, add a "Needs fix" note at the top of "Up next", and stop.
 
-## Review run
-1. Pull. Read Bradley's email replies since the last review email; put requests under "Bradley's requests", mark ideas approved/rejected/later.
-2. Screenshot both apps: web desktop 1280x800 + phone 390x780 (db mock via `addInitScript`); iOS via `EXPO_OFFLINE=1 CI=1 npx expo export --platform web --output-dir /tmp/anon-web`, served and shot at 390x844 (is_mobile, has_touch). Fix anything broken first.
-3. Research (at most 3 web searches): what makes group chat and anonymous apps useful and safe, what similar apps do well or got wrong. Turn findings into 1-3 small, concrete backlog tasks with a source link.
-4. Reorder "Up next" so the most valuable small tasks come first. Keep 8-15 tasks queued.
-5. Update the Claude Doc: one Build log line summarizing the commits since the last review, new ideas under "Ideas" as Proposed. Refresh `docs/MVP.md`. Commit and push.
+## Check-in run
+1. Pull. Read the Claude Doc and its comments, and Bradley's email replies since the last check-in. Apply his input to the doc so it says exactly what he wants; answer comments addressed to Claude.
+2. Screenshot both apps and compare each MVP feature and the current Roadmap milestone with the doc: built, partly built, missing, or different. Fix anything broken first.
+3. Research (at most 2 web searches) how strong apps handle the next milestone.
+4. Update the Roadmap in the doc and rewrite "Up next" as 6-10 feature-sized tasks for the next 1-2 milestones, dependencies first.
+5. Add a Build log line, refresh `docs/MVP.md`, commit and push.
 6. Email Bradley (see the scheduled task for the format).
 
 ## Rules
-- Keep the look: orange `#ff5a1f`, pink `#ff2e7e`, Sora headings + Inter body, rounded bubbles.
+- Keep the look: black main (`#0a0a0a`/`#141414`) with red accents (`#e11d2e`/`#ff4d5a`/`#a50d1c`), dark by default with a light mode, Figtree type, rounded bubbles. The check-in run keeps this line in step with the doc.
 - Anonymous messages never carry a name; named messages never carry an alias.
 - No secrets, keys or phone numbers in the repo.
 - Front end only until Bradley asks for the backend.
