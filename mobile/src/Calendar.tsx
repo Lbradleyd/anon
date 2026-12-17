@@ -159,10 +159,10 @@ export function Calendar() {
 }
 
 // Cover banner: the event's gradient + big emoji (web's .ecover).
-function CoverArt({ cover, h = 120, pill }: { cover?: Cover; h?: number; pill?: string }) {
+export function CoverArt({ cover, h = 120, pill, flat }: { cover?: Cover; h?: number; pill?: string; flat?: boolean }) {
   const [em, , a, b] = cov({ cover });
   return (
-    <View style={[st.cover, { height: h }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={[st.cover, { height: h }, flat && { borderRadius: 0, marginBottom: 0 }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 10 10">
         <Defs>
           <LinearGradient id={'cv' + (cover || 'party')} x1="0" y1="0" x2="1" y2="1">

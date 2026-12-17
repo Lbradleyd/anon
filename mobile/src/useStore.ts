@@ -315,7 +315,7 @@ export function closePoll(chat: string, mid: string) {
   emit();
 }
 
-type Body = Pick<Msg, 'type' | 'text' | 'q' | 'opts'>;
+type Body = Pick<Msg, 'type' | 'text' | 'q' | 'opts' | 'ev' | 'title'>;
 // One write path for every message type (same as web's post()).
 function post(id: string, mode: 'anon' | 'named', body: Body) {
   const me = store.mine[id];
@@ -346,10 +346,18 @@ export function sendPoll(id: string, mode: 'anon' | 'named', q: string, raw: str
   return '';
 }
 
+// Event card: drop an upcoming event into the chat (same as web's chatEvSheet()). Returns an error message, or '' when sent.
+export function sendEvent(id: string, mode: 'anon' | 'named', evId: string) {
+  const e = store.events.find((x) => x.id === evId);
+  if (!e) return 'That event was deleted';
+  post(id, mode, { type: 'event', ev: e.id, title: e.title, text: '📅 ' + e.title });
+  return '';
+}
+
 // ---- Live feed (front end only) ----
 // Unread: this device keeps the message count it last saw per chat; the pill shows the difference.
 // Sample start: one unread in Ski trip crew, Roommates read.
-export const reads: Record<string, number> = { ski: 2, rm: 1 };
+export const reads: Record<string, number> = { ski: 3, rm: 1 };
 let openChat: string | null = null;
 export function unread(id: string) {
   const c = store.chats[id];

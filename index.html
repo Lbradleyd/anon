@@ -73,6 +73,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .poll{background:var(--them);border:1px solid var(--line);border-radius:20px 20px 20px 6px;padding:12px 14px;min-width:min(240px,60vw)}.me .poll{border-color:var(--o);border-radius:20px 20px 6px 20px}.poll .pk{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--o2)}.poll .pq{font-weight:700;margin:2px 0 8px;overflow-wrap:anywhere}.popt{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--soft);border:1px solid transparent;border-radius:12px;padding:8px 12px;margin-top:6px;font-size:15px;font-weight:400;overflow-wrap:anywhere;min-height:0}.popt:disabled{cursor:default;opacity:1}.popt span{position:relative}.popt .pbar{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--o) 28%,transparent);transition:width .3s}.popt.on{border-color:var(--o2)}.popt.on span:first-child{font-weight:700}.poll.closed .pbar{background:color-mix(in srgb,var(--mut) 25%,transparent)}.pf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.pclose{font-size:12px}.popt span:last-child{color:var(--mut);font-size:13px;flex:none}.poll .pf{font-size:12px;color:var(--mut);margin-top:8px}
 .trow{display:flex;gap:8px;align-items:end}.trow textarea{flex:1}.plus{width:46px;min-height:46px;padding:0;flex:none;background:var(--soft);color:var(--o2);font-size:24px;font-weight:700;line-height:1}
 .pmenu{position:absolute;bottom:calc(100% + 8px);left:0;top:auto}.pwrap{position:relative;flex:none}
+.evcard{width:min(290px,68vw);background:var(--them);border:1px solid var(--line);border-radius:20px 20px 20px 6px;overflow:hidden}.me .evcard{border-color:var(--o);border-radius:20px 20px 6px 20px}.evcard .ecv{display:grid;width:100%;height:96px;margin:0;border:0;border-radius:0;padding:0;cursor:pointer;min-height:0}.evcard .ecv .cemo{font-size:46px}.ecb{padding:10px 12px 12px}.evcard .ect{display:block;width:100%;background:none;border:0;padding:0;min-height:0;font:inherit;font-weight:800;font-size:17px;color:var(--ink);text-align:left;cursor:pointer;justify-content:flex-start;overflow-wrap:anywhere}.ecw{font-size:13px;color:var(--mut);margin-top:2px}.evcard .ecr{margin:10px 0 6px}.evcard .ecr button{min-height:46px}.ecf{font-size:12px;color:var(--mut)}.evcard.gone .ecb{color:var(--mut);font-weight:600}.cevsh .ev[aria-pressed=true]{border-color:var(--o2);box-shadow:0 0 0 1px var(--o2) inset}.cevsh .row2{margin-top:8px}
 .sheet.pollsh .box{text-align:left;width:min(400px,100%)}.pollsh .col input{width:100%}.popr{display:flex;gap:6px;align-items:center}.popr input{flex:1}.popr .x{min-height:40px;width:40px;padding:0;background:var(--soft);flex:none}.pollsh .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .comp{border-top:1px solid var(--line);background:var(--pane);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .me-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-bottom:8px}.me-row .mt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.me-row .linkb{flex:none}
@@ -292,10 +293,11 @@ function profile(){if(!user)return gate();
 
 // ---- message type registry: games plug in here later ----
 // Every message has {type, mode, ts, text} (+ alias fields if anon, name if named). text is a plain fallback/preview.
-//   text: {text}   poll: {q, opts:[2-4 strings], text:q}   unknown types render a placeholder (same registry in mobile/src/messages.tsx)
+//   text: {text}   poll: {q, opts:[2-4 strings], text:q}   event: {ev:<event id>, title, text:'📅 '+title}   unknown types render a placeholder (same registry in mobile/src/messages.tsx)
 const renderers={
  text:m=>h('div',{className:'b'},m.text),
  poll:(m,isMe)=>pollCard(m,isMe),
+ event:(m,isMe)=>evCard(m,isMe),
  game:m=>h('div',{className:'game'},'Game: '+(m.game||'coming soon')),
 };
 const renderBody=(m,isMe)=>(renderers[m.type||'text']||(()=>h('div',{className:'game'},'This message needs a newer version of Anon')))(m,isMe);
@@ -312,7 +314,37 @@ async function vote(m,i){if(!m._id||m.closed||!mine[cur])return;const k=cur+'/'+
   const v=(d.opts||[]).slice(0,4).map((_,j)=>Math.max(0,+(d.v||[])[j]||0));if(prev!=null&&v[prev]>0)v[prev]--;
   if(prev!==i){v[i]++;all[k]=i}else delete all[k];ls.set('anon.pv',all);await ref.update({v})}catch(e){toast('Could not vote')}}
 async function closePoll(m){if(!m._id)return;try{await db.doc(`chats/${cur}/messages/${m._id}`).update({closed:true});toast('Poll closed')}catch(e){toast('Could not close poll')}}
-const preview=m=>m.type==='poll'?'📊 '+(m.q||''):String(m.text||'');
+const preview=m=>m.type==='poll'?'📊 '+(m.q||''):m.type==='event'?'📅 '+(m.title||''):String(m.text||'');
+// Event cards: the message keeps only the event's id (+ title for previews); the card reads the live event,
+// so cover, date and Going / Maybe / Can't counts are the same numbers Calendar shows. Tap the cover or title to open it there.
+function evCard(m){const e=events.find(x=>x._id===m.ev);
+ if(!e)return h('div',{className:'evcard gone'},h('div',{className:'ecb'},evLoaded?'📅 '+(m.title?`"${m.title}" was deleted`:'This event was deleted'):'📅 Loading event…'));
+ const mr=myRsvp[e._id],past=e.start<Date.now()-36e5,[em]=cov(e),open=()=>{if(cur)go(null);openEvent(e._id)};
+ return h('div',{className:'evcard','data-ev':e._id},
+  h('button',{type:'button',className:'ecover ecv',style:covBg(e),ariaLabel:`Event: ${e.title}, ${fmtWhen(e.start)}. Open on Calendar`,on:{click:open}},h('span',{className:'cemo',ariaHidden:'true'},em),h('span',{className:'cpill'},'📅 Event')),
+  h('div',{className:'ecb'},h('button',{type:'button',className:'ect',on:{click:open}},e.title),
+   h('div',{className:'ecw'},fmtWhen(e.start)),e.place?h('div',{className:'ecw'},'📍 '+e.place):'',
+   h('div',{className:'rsvp ecr',role:'group',ariaLabel:'RSVP to '+e.title},RS.map(([k,l])=>h('button',{type:'button','data-k':k,'aria-pressed':String(mr?.k===k),disabled:past,ariaLabel:`${l}. ${e[k]||0}`,on:{click:()=>setRsvp(e,mr?.k===k?null:{k,named:!!mr?.named})}},l,h('small',{},String(e[k]||0))))),
+   h('div',{className:'ecf'},past?'This event has passed':'Counts only · tap the cover for the guest list')))}
+// "Send an event" from the chat + menu: your upcoming events first, then the rest, or make one; then Send as Anon / Send as me.
+const waitEv=(id,n=30)=>new Promise(r=>{const t=()=>events.some(e=>e._id===id)||n--<=0?r():setTimeout(t,100);t()});
+async function chatEvSheet(pre){if(pre)await waitEv(pre);if(!cur)return;
+ const tk=dkey(Date.now()),up=events.filter(e=>dkey(e.start)>=tk),yours=e=>myEvents.includes(e._id)||!!myRsvp[e._id];
+ const list=[...up.filter(yours),...up.filter(e=>!yours(e))].slice(0,12);let sel=pre&&list.some(e=>e._id===pre)?pre:list[0]?._id||null;
+ const rows=list.map(e=>{const d=new Date(e.start);
+  return h('button',{type:'button',className:'ev','data-id':e._id,'aria-pressed':String(sel===e._id),on:{click:()=>{sel=e._id;rows.forEach(r=>r.setAttribute('aria-pressed',String(r.dataset.id===sel)))}}},
+   h('span',{className:'edate',ariaHidden:'true'},h('small',{},d.toLocaleDateString([],{month:'short'})),h('b',{},String(d.getDate()))),
+   h('span',{className:'einfo'},h('b',{},cov(e)[0]+' '+e.title),h('span',{},d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(e.place?' · '+e.place:''))),
+   h('span',{className:'ego'},myEvents.includes(e._id)?'Yours':myRsvp[e._id]?'RSVP\'d':''))});
+ const send=async mode=>{if(!sel)return toast('Pick an event first');const e=events.find(x=>x._id===sel);if(!e)return toast('That event was deleted');
+  if(!canPost(mode))return;close();if(await post(mode,{type:'event',ev:e._id,title:e.title,text:'📅 '+e.title}))drawMsgs(true)};
+ const box=h('div',{className:'box'},h('h3',{},'Send an event'),h('p',{},'Everyone here can RSVP right in the chat. Counts match Calendar, never who.'),
+  h('div',{className:'atlist',id:'cevList',role:'group',ariaLabel:'Pick an event'},rows.length?rows:h('div',{className:'cnone'},'No upcoming events yet. Make one.')),
+  h('button',{type:'button',className:'out',id:'cevNew',style:'width:100%',on:{click:()=>{close();newEvent(null,id=>setTimeout(()=>chatEvSheet(id)))}}},'+ New event'),
+  h('div',{className:'row2'},h('button',{type:'button',className:'pri',id:'cevAnon',disabled:!anonOpen()||!rows.length,title:anonOpen()?'Send under your secret alias':`Unlocks at ${MIN} members`,on:{click:()=>send('anon')}},'Send as Anon'),
+   h('button',{type:'button',className:'out',id:'cevMe',disabled:!rows.length,on:{click:()=>send('named')}},'Send as me')),
+  h('button',{type:'button',className:'ghost',style:'width:100%;margin-top:8px',on:{click:()=>close()}},'Cancel'));
+ const close=calSheet('Send an event',box,'pollsh cevsh');(box.querySelector('.ev[aria-pressed=true]')||$('#cevNew')).focus()}
 
 // ---- feed ----
 function drawFeed(){const box=$('#chats');box.replaceChildren();drawTabDot();
@@ -396,8 +428,9 @@ async function send(mode){const ta=$('#msgText');const text=ta.value.trim();if(!
  if(!await post(mode,{type:'text',text}))ta.value=text}
 // + menu in the composer: message types beyond text (Poll now; games later)
 function plusMenu(){const pop=h('div',{className:'cmenu pmenu',id:'plusMenu',role:'menu',hidden:true},
-  h('button',{role:'menuitem',id:'pollItem',on:{click:()=>{pop.hidden=true;pollSheet()}}},'📊  Poll'));
- const b=h('button',{type:'button',className:'plus',id:'plusBtn',ariaLabel:'More: poll',ariaHasPopup:'menu',title:'Poll',on:{click:e=>{e.stopPropagation();pop.hidden=!pop.hidden}}},'+');
+  h('button',{role:'menuitem',id:'pollItem',on:{click:()=>{pop.hidden=true;pollSheet()}}},'📊  Poll'),
+  h('button',{role:'menuitem',id:'evItem',on:{click:()=>{pop.hidden=true;chatEvSheet()}}},'📅  Event'));
+ const b=h('button',{type:'button',className:'plus',id:'plusBtn',ariaLabel:'More: poll or event',ariaHasPopup:'menu',title:'Poll or event',on:{click:e=>{e.stopPropagation();pop.hidden=!pop.hidden}}},'+');
  return h('div',{className:'pwrap'},b,pop)}
 function pollSheet(){const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
  const q=h('input',{id:'pollQ',maxLength:140,placeholder:'Ask a question',ariaLabel:'Poll question'});
@@ -681,7 +714,7 @@ const fmtDay=k=>new Date(k+'T12:00').toLocaleDateString([],{weekday:'short',mont
 const fmtWhen=t=>new Date(t).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const awayOn=k=>trips.filter(t=>t.from<=k&&k<=t.to);
 function watchCal(){if(!db)return;
- if(!unsubEv)unsubEv=db.collection('events').orderBy('start','asc').limit(300).onSnapshot(s=>{calErr=false;events=s.docs.map(d=>({...d.data(),_id:d.id})).filter(e=>!e.deleted);evLoaded=true;if(tab==='cal')drawCal();if(tab==='home')drawHome();drawAtt();drawEvSheet();tryEv()},()=>{calErr=true;unsubEv=null;if(tab==='cal')drawCal()});
+ if(!unsubEv)unsubEv=db.collection('events').orderBy('start','asc').limit(300).onSnapshot(s=>{calErr=false;events=s.docs.map(d=>({...d.data(),_id:d.id})).filter(e=>!e.deleted);evLoaded=true;if(tab==='cal')drawCal();if(tab==='home')drawHome();if(cur&&curMsgs.some(m=>m.type==='event'))drawMsgs();drawAtt();drawEvSheet();tryEv()},()=>{calErr=true;unsubEv=null;if(tab==='cal')drawCal()});
  if(!unsubTr)unsubTr=db.collection('trips').orderBy('from','asc').limit(200).onSnapshot(s=>{trips=s.docs.map(d=>({...d.data(),_id:d.id})).filter(t=>!t.deleted);if(tab==='cal')drawCal()},()=>{unsubTr=null})}
 function drawCal(){const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now.getMonth()};const {y,m}=calM,tk=dkey(Date.now());
  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),label=new Date(y,m,1).toLocaleDateString([],{month:'long',year:'numeric'});
@@ -791,7 +824,7 @@ async function setRsvp(e,next){const prev=myRsvp[e._id];
  const apply=x=>{const o={going:x.going||0,maybe:x.maybe||0,cant:x.cant||0,names:{}};for(const[k]of RS)o.names[k]=[...(x.names?.[k]||[])];
   if(prev){o[prev.k]=Math.max(0,o[prev.k]-1);if(prev.named){const i=o.names[prev.k].indexOf(prev.name);if(i>=0)o.names[prev.k].splice(i,1)}}
   if(next){o[next.k]++;if(next.named)o.names[next.k].push(next.name)}return o};
- Object.assign(e,apply(e));if(next)myRsvp[e._id]=next;else delete myRsvp[e._id];ls.set('anon.rsvp',myRsvp);drawEvSheet();if(tab==='cal')drawCal();if(tab==='home')drawHome();
+ Object.assign(e,apply(e));if(next)myRsvp[e._id]=next;else delete myRsvp[e._id];ls.set('anon.rsvp',myRsvp);drawEvSheet();if(tab==='cal')drawCal();if(tab==='home')drawHome();if(cur&&curMsgs.some(m=>m.type==='event'&&m.ev===e._id))drawMsgs();
  if(next)toast(next.k==='going'?'You\'re going 🎉':next.k==='maybe'?'Marked maybe':'Marked can\'t make it');
  try{const ref=db.doc('events/'+e._id),s=await ref.get();if(s.exists)await ref.update(apply(s.data()))}catch{toast('Could not save that RSVP')}}
 async function delEvent(e,b){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to delete';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete event';b.classList.remove('danger')}},3000);return}

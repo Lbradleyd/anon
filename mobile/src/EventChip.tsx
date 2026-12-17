@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { C, F, R } from './theme';
-import { cov, dkey, store, type Ev } from './data';
+import { cov, dkey, store, type Ev, type Rsvp } from './data';
+import { CoverArt } from './Calendar';
 import { myRsvp, openEvent, setRsvp } from './useStore';
 
 // A post's linked event, matching web's evChip(): date block, title, time · place, a Going toggle with the count.
@@ -84,7 +86,108 @@ export function AttachSheet({ open, onClose, onPick, onNew }: { open: boolean; o
   );
 }
 
+// Event card in a chat, matching web's evCard(): cover, title, date, place and Going / Maybe / Can't
+// with the same counts as Calendar (counts only; a name shows only if you ticked "Show my name" there).
+const RS: [Rsvp, string][] = [['going', 'Going'], ['maybe', 'Maybe'], ['cant', "Can't"]];
+export function EventCard({ id, title, onOpen, flash }: { id: string; title?: string; onOpen: (id: string) => void; flash?: (m: string) => void }) {
+  const e = store.events.find((x) => x.id === id);
+  if (!e) return <Text style={[st.gone, { padding: 12, minWidth: 200 }]}>📅 {title ? `"${title}" was deleted` : 'This event was deleted'}</Text>;
+  const mine = myRsvp[e.id];
+  const past = e.start < Date.now() - 36e5;
+  const label = `Event: ${e.title}, ${fmtShort(e.start)} ${fmtTime(e.start)}. Open on Calendar`;
+  return (
+    <View style={{ width: 260 }}>
+      <Pressable onPress={() => onOpen(e.id)} accessibilityRole="button" accessibilityLabel={label}>
+        <CoverArt cover={e.cover} h={96} pill="📅 Event" flat />
+      </Pressable>
+      <View style={{ padding: 12 }}>
+        <Pressable onPress={() => onOpen(e.id)} accessibilityRole="button" accessibilityLabel={label}>
+          <Text style={st.cT}>{e.title}</Text>
+        </Pressable>
+        <Text style={st.sub}>{fmtShort(e.start)} · {fmtTime(e.start)}</Text>
+        {e.place ? <Text style={st.sub}>📍 {e.place}</Text> : null}
+        <View style={st.rs} accessibilityRole="radiogroup" accessibilityLabel={'RSVP to ' + e.title}>
+          {RS.map(([k, l]) => {
+            const on = mine?.k === k;
+            return (
+              <Pressable
+                key={k}
+                style={[st.rb, on && { backgroundColor: C.o }, past && { opacity: 0.5 }]}
+                disabled={past}
+                onPress={() => {
+                  setRsvp(e.id, on ? null : { k, named: !!mine?.named });
+                  flash?.(on ? 'RSVP removed' : k === 'going' ? "You're going 🎉" : k === 'maybe' ? 'Marked maybe' : "Marked can't make it");
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on, disabled: past }}
+                accessibilityLabel={`${l}. ${e[k] || 0}`}>
+                <Text style={[st.rbT, on && { color: '#fff' }]}>{l}</Text>
+                <Text style={[st.rbN, on && { color: '#fff' }]}>{e[k] || 0}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Text style={st.foot}>{past ? 'This event has passed' : 'Counts only · tap the cover for the guest list'}</Text>
+      </View>
+    </View>
+  );
+}
+
+// "Send an event" from the chat + menu (web's chatEvSheet()): pick one of your upcoming events (or make one),
+// then Send as Anon (alias only) or Send as me (name only).
+export function ChatEventSheet({ open, pre, canAnon, onClose, onSend, onNew }: { open: boolean; pre?: string; canAnon: boolean; onClose: () => void; onSend: (id: string, mode: 'anon' | 'named') => void; onNew: () => void }) {
+  const tk = dkey(Date.now());
+  const up = store.events.filter((e) => dkey(e.start) >= tk);
+  const yours = (e: Ev) => !!e.mine || !!myRsvp[e.id];
+  const list = [...up.filter(yours), ...up.filter((e) => !yours(e))].slice(0, 12);
+  const [pick, setPick] = useState<string | null>(null);
+  const [was, setWas] = useState(false);
+  if (open !== was) { setWas(open); if (open) setPick(pre || null); }
+  const sel = pick && list.some((e) => e.id === pick) ? pick : list[0]?.id || null;
+  return (
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={st.sheet} onPress={onClose}>
+        <Pressable style={st.box} onPress={() => {}} accessibilityLabel="Send an event">
+          <Text style={st.sh}>Send an event</Text>
+          <Text style={st.sp}>Everyone here can RSVP right in the chat. Counts match Calendar, never who.</Text>
+          <ScrollView style={{ maxHeight: 300 }}>
+            {list.length ? list.map((e) => {
+              const d = new Date(e.start), on = sel === e.id;
+              return (
+                <Pressable key={e.id} style={[st.row, on && { borderColor: C.o2, borderWidth: 2 }]} onPress={() => setPick(e.id)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${e.title}, ${fmtShort(e.start)} ${fmtTime(e.start)}`}>
+                  <View style={st.date}>
+                    <Text style={st.mon}>{d.toLocaleDateString([], { month: 'short' }).toUpperCase()}</Text>
+                    <Text style={st.day}>{d.getDate()}</Text>
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={st.title} numberOfLines={1}>{cov(e)[0] + ' ' + e.title}</Text>
+                    <Text style={st.sub} numberOfLines={1}>{fmtTime(e.start)}{e.place ? ' · ' + e.place : ''}{yours(e) ? (e.mine ? ' · Yours' : ' · RSVP’d') : ''}</Text>
+                  </View>
+                </Pressable>
+              );
+            }) : <Text style={[st.sp, { marginBottom: 8 }]}>No upcoming events yet. Make one.</Text>}
+          </ScrollView>
+          <Pressable style={st.ghost} onPress={onNew} accessibilityRole="button"><Text style={st.ghostT}>+ New event</Text></Pressable>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Pressable style={[st.pri, { flex: 1 }, (!canAnon || !sel) && { opacity: 0.45 }]} disabled={!canAnon || !sel} onPress={() => sel && onSend(sel, 'anon')} accessibilityRole="button" accessibilityLabel="Send as Anon"><Text style={st.priT}>Send as Anon</Text></Pressable>
+            <Pressable style={[st.outB, { flex: 1 }, !sel && { opacity: 0.45 }]} disabled={!sel} onPress={() => sel && onSend(sel, 'named')} accessibilityRole="button" accessibilityLabel="Send as me"><Text style={st.outT}>Send as me</Text></Pressable>
+          </View>
+          <Pressable style={st.ghost} onPress={onClose} accessibilityRole="button"><Text style={st.ghostT}>Cancel</Text></Pressable>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
 const st = StyleSheet.create({
+  cT: { fontFamily: F[800], fontSize: 17, color: C.ink },
+  rs: { flexDirection: 'row', gap: 6, marginTop: 10, marginBottom: 6 },
+  rb: { flex: 1, minHeight: 46, borderRadius: 14, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  rbT: { fontFamily: F[700], fontSize: 14, color: C.ink },
+  rbN: { fontFamily: F[600], fontSize: 12, color: C.mut },
+  foot: { fontFamily: F[400], fontSize: 12, color: C.mut },
+  outB: { minHeight: 44, borderRadius: 999, borderWidth: 1.5, borderColor: C.o, justifyContent: 'center', alignItems: 'center', marginTop: 6 },
+  outT: { fontFamily: F[700], fontSize: 15, color: C.o },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8, marginBottom: 4, padding: 8, paddingRight: 10, borderRadius: 16, borderWidth: 1, borderColor: C.line, backgroundColor: C.pane },
   date: { width: 42, height: 44, borderRadius: 12, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
   mon: { fontFamily: F[700], fontSize: 10, color: C.o2, letterSpacing: 0.5 },

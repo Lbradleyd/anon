@@ -5,9 +5,11 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
-import { ago, linkOf, roll, type Msg } from '@/data';
-import { RX, closePoll, delMsg, dismissReport, joinChat, leaveChat, markRead, muteAlias, myRx, myVote, rateWait, react, renameChat, report, reportedMsgs, send, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
+import { ago, dkey, linkOf, roll, type Msg } from '@/data';
+import { RX, closePoll, delMsg, dismissReport, joinChat, lastEv, leaveChat, markRead, myRsvp, muteAlias, myRx, myVote, openEvent, rateWait, react, renameChat, report, reportedMsgs, send, sendEvent, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
 import { isCard, preview, renderBody } from '@/messages';
+import { ChatEventSheet, EventCard } from '@/EventChip';
+import { NewEvent } from '@/Calendar';
 import { qr } from '@/qr';
 import { Empty, InviteIcon } from '@/Empty';
 
@@ -35,6 +37,9 @@ function ChatScreen() {
   // + menu and poll composer (question + 2-4 options)
   const [plus, setPlus] = useState(false);
   const [poll, setPoll] = useState<{ q: string; opts: string[] } | null>(null);
+  // + menu → Event: pick an upcoming event (or make one) and drop it in as a card
+  const [evPick, setEvPick] = useState<{ pre?: string } | null>(null);
+  const [newEv, setNewEv] = useState<string | null>(null);
   // ⋯ chat menu (Test mode, Invite, Chat info) and the chat info sheet (rename = creator only; leave asks first)
   const [menu, setMenu] = useState(false);
   const [info, setInfo] = useState(false);
@@ -103,6 +108,20 @@ function ChatScreen() {
     if (err) return flash(err);
     setPoll(null);
     setTimeout(() => list.current?.scrollToEnd({ animated: true }), 50);
+  };
+
+  const postEvent = (evId: string, mode: 'anon' | 'named') => {
+    if (mode === 'anon' && !open) return;
+    if (!rateOk()) return setEvPick(null);
+    const err = sendEvent(id, mode, evId);
+    if (err) return flash(err);
+    setEvPick(null);
+    setTimeout(() => list.current?.scrollToEnd({ animated: true }), 50);
+  };
+  // Tap an event card: leave the chat and open the event on the Calendar page.
+  const showEvent = (evId: string) => {
+    openEvent(evId);
+    router.canGoBack() ? router.back() : router.replace('/');
   };
 
   return (
@@ -344,6 +363,8 @@ function ChatScreen() {
         </Pressable>
       </Modal>
 
+      <ChatEventSheet open={!!evPick} pre={evPick?.pre} canAnon={open} onClose={() => setEvPick(null)} onSend={postEvent} onNew={() => (setEvPick(null), setNewEv(dkey(Date.now())))} />
+      <NewEvent day={newEv} onClose={() => setNewEv(null)} onDone={(_start, msg) => { setNewEv(null); setEvPick({ pre: lastEv }); flash(msg); }} flash={flash} />
       <Modal visible={!!poll} transparent animationType="fade" onRequestClose={() => setPoll(null)}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <Pressable style={st.iSheet} onPress={() => setPoll(null)}>
@@ -419,6 +440,8 @@ function ChatScreen() {
       <FlatList
         ref={list}
         data={s.msgs[id] || []}
+        // event cards read live events: re-render when counts or my RSVP change
+        extraData={s.events.map((e) => `${e.id}:${e.going}/${e.maybe}/${e.cant}:${myRsvp[e.id]?.k || ''}`).join()}
         keyExtractor={(m) => m.id}
         contentContainerStyle={{ padding: 16, gap: 10 }}
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
@@ -455,7 +478,7 @@ function ChatScreen() {
                   {mu ? <Text style={st.namedTag}> muted </Text> : null} · {ago(m.ts)}
                 </Text>
                 <Pressable
-                  style={isCard(m) ? [st.card, mine && st.cardMe] : [st.b, mine && st.bMe]}
+                  style={isCard(m) ? [st.card, mine && st.cardMe, m.type === 'event' && st.evCard] : [st.b, mine && st.bMe]}
                   onLongPress={() => setRep(m)}
                   delayLongPress={350}
                   accessibilityHint="Long-press to react or for message options">
@@ -464,6 +487,7 @@ function ChatScreen() {
                     pick: myVote[id + '/' + m.id],
                     vote: (i) => (vote(id, m.id, i) ? null : flash('This poll is closed')),
                     close: () => (closePoll(id, m.id), flash('Poll closed')),
+                    ev: (x) => <EventCard id={x.ev || ''} title={x.title} onOpen={showEvent} flash={flash} />,
                   })}
                 </Pressable>
                 {RX.some((e) => (m.rx?.[e] || 0) > 0) ? (
@@ -505,10 +529,13 @@ function ChatScreen() {
             <Pressable style={st.pItem} onPress={() => (setPlus(false), setPoll({ q: '', opts: ['', ''] }))} accessibilityRole="menuitem">
               <Text style={st.ghostT}>📊  Poll</Text>
             </Pressable>
+            <Pressable style={st.pItem} onPress={() => (setPlus(false), setEvPick({}))} accessibilityRole="menuitem">
+              <Text style={st.ghostT}>📅  Event</Text>
+            </Pressable>
           </View>
         ) : null}
         <View style={st.tRow}>
-        <Pressable style={st.plus} onPress={() => setPlus(!plus)} accessibilityLabel="More: poll" accessibilityState={{ expanded: plus }}>
+        <Pressable style={st.plus} onPress={() => setPlus(!plus)} accessibilityLabel="More: poll or event" accessibilityState={{ expanded: plus }}>
           <Text style={st.plusT}>+</Text>
         </Pressable>
         <TextInput style={[st.input, { flex: 1, minWidth: 0 }]} value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={C.mut} multiline maxLength={1000} />
@@ -605,6 +632,7 @@ const st = StyleSheet.create({
   toast: { position: 'absolute', alignSelf: 'center', backgroundColor: C.ink, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
   toastT: { color: C.bg, fontFamily: F[600], fontSize: 14 },
   card: { backgroundColor: C.them, borderWidth: 1, borderColor: C.line, borderRadius: 20, borderBottomLeftRadius: 6, paddingHorizontal: 14, paddingVertical: 12 },
+  evCard: { paddingHorizontal: 0, paddingVertical: 0, overflow: 'hidden' },
   cardMe: { borderColor: C.o, borderBottomLeftRadius: 20, borderBottomRightRadius: 6 },
   tRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   plus: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },

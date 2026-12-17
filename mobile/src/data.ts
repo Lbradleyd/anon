@@ -27,8 +27,8 @@ export const rid = (n: number) => Array.from({ length: n }, () => 'abcdefghijkmn
 // count = messages ever sent (drives unread pills); here = other people in the chat right now (simulated live presence).
 export type Chat = { id: string; name: string; members: number; lastText?: string; lastWho?: string; lastTs?: number; createdAt: number; owner?: boolean; muted?: string[]; count?: number; here?: number };
 export type Me = { mid: string; alias: string; seed: number };
-export type MsgType = 'text' | 'poll' | (string & {});
-export type Msg = { id: string; type: MsgType; q?: string; opts?: string[]; mode: 'anon' | 'named'; text: string; ts: number; aid?: string; alias?: string; seed?: number; name?: string; mine?: boolean; deleted?: boolean; rx?: Record<string, number>; v?: number[]; closed?: boolean; reports?: number; reviewed?: boolean };
+export type MsgType = 'text' | 'poll' | 'event' | (string & {});
+export type Msg = { id: string; type: MsgType; q?: string; opts?: string[]; ev?: string; title?: string; mode: 'anon' | 'named'; text: string; ts: number; aid?: string; alias?: string; seed?: number; name?: string; mine?: boolean; deleted?: boolean; rx?: Record<string, number>; v?: number[]; closed?: boolean; reports?: number; reviewed?: boolean };
 
 // Home feed posts (Twitter-like, text only). Anon posts carry a one-off alias + seed and never a name;
 // named posts carry only the name. likes is a count only, never who.
@@ -78,7 +78,7 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
     { id: 'p3', mode: 'anon', circle: 'friends', text: 'hot take: we should do a cabin trip in February instead of another bar night', ts: now - 5 * 36e5, likes: 7, alias: 'Lunar Gecko', seed: 6731, replies: 2 },
   ],
   chats: {
-    ski: { id: 'ski', name: 'Ski trip crew', members: 7, createdAt: now - 864e5, owner: true, count: 3, here: 2, lastText: 'who is actually driving saturday', lastWho: 'Cosmic Walrus', lastTs: now - 4 * 6e4 },
+    ski: { id: 'ski', name: 'Ski trip crew', members: 7, createdAt: now - 864e5, owner: true, count: 4, here: 2, lastText: 'who is actually driving saturday', lastWho: 'Cosmic Walrus', lastTs: now - 4 * 6e4 },
     rm: { id: 'rm', name: 'Roommates', members: 3, createdAt: now - 3 * 864e5, count: 1, lastText: 'dishes. again.', lastWho: 'Jake', lastTs: now - 2 * 36e5 },
     // Not joined yet: try the join card with code "fridaynight".
     fridaynight: { id: 'fridaynight', name: 'Friday night', members: 6, createdAt: now - 2 * 864e5, count: 2, here: 1, lastText: '📊 Friday plan?', lastWho: 'Neon Badger', lastTs: now - 50 * 6e4 },
@@ -91,6 +91,8 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
     ski: [
       { id: 'a', type: 'text', mode: 'anon', text: 'honestly alta > snowbird and I will not be taking questions', ts: now - 30 * 6e4, aid: 'x1', alias: 'Spicy Moose', seed: 77, reports: 2 },
       { id: 'b', type: 'text', mode: 'named', text: 'I can drive if someone covers gas', ts: now - 12 * 6e4, name: 'Bradley', mine: true },
+      // Event card: keeps only the event id (+ title for previews); counts come from the live event, same as Calendar.
+      { id: 'g', type: 'event', mode: 'anon', ev: 'e2', title: 'Ski day', text: '📅 Ski day', ts: now - 8 * 6e4, aid: 'x1', alias: 'Spicy Moose', seed: 77 },
       { id: 'c', type: 'text', mode: 'anon', text: 'who is actually driving saturday', ts: now - 4 * 6e4, aid: 'x2', alias: 'Cosmic Walrus', seed: 5120 },
     ],
     fridaynight: [

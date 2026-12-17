@@ -8,7 +8,6 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[both]` Event cards in chats (Roadmap 9, part 2): + menu in the chat composer gets "📅 Event" (pick an upcoming event or make one); the event shows as a card bubble with cover, date, place and Going / Maybe / Can't that update the same counts as Calendar; tap opens it on Calendar. Sent as Anon (alias only) or as me (name only). Done when an event dropped into a chat can be RSVP'd there and counts match Calendar on both apps.
 - [ ] `[both]` Events on Home + "Would you go?" (Roadmap 9, part 3): upcoming events open to your circle show as cover cards in the Home feed between posts; an anonymous "Would you go?" interest check on a new event idea (counts only) that can turn into an event. Done when Home shows event cards with RSVP and an interest check can be posted and converted on both apps.
 
 ## Later (not until Bradley says)
@@ -20,6 +19,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-17 `[both]` Event cards in chats (Roadmap 9, part 2): composer + menu → "📅 Event" (pick an upcoming event or make one, then Send as Anon / Send as me); card bubble with cover, date, place and Going / Maybe / Can't sharing Calendar's counts; tap opens it on Calendar.
 - [x] 2026-12-17 `[both]` Partiful-style event pages (Roadmap 9, part 1): 6 cover themes picked when making an event (gradient + emoji banner, emoji on event rows and chips), guest list in the event sheet (named RSVPs with a face, everyone else as one "+N anon" row), Share link (`<artifact>#event-<id>` on web, `anon://event/<id>` on iOS) that opens the event on Calendar, after login if needed. Also: web toasts no longer stack.
 - [x] 2026-12-17 `[both]` Phone login page: logged-out users see only the login — intro (what Anon is + Calendar / Home / Messages) → +1 number → 6-digit code (preview code on screen, auto-verify, wrong-code errors with 5 tries, 30 s resend timer + Resend code) → first name → lands on Home (or the invited chat).
 - [x] 2026-12-17 `[both]` Three pages, part 4 — link a post to an event: composer "📅 Event" (pick an upcoming event or make one), event chip on posts + thread with date, place and a Going toggle, tap opens the event on Calendar. Also fixed Bradley's 9:16am report ("top bar staying in the middle of the screen when I scroll"): web Home/Calendar/thread headers now sit outside the scroll area (no sticky header).

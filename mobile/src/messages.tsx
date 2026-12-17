@@ -4,12 +4,15 @@ import { C, F } from './theme';
 import type { Msg } from './data';
 
 // Message type registry: same shape as web's `renderers` in index.html.
-//   text: { text }   poll: { q, opts: 2-4 strings, text: q }   unknown types render a placeholder.
+//   text: { text }   poll: { q, opts: 2-4 strings, text: q }   event: { ev: event id, title, text: '📅 ' + title }
+//   unknown types render a placeholder.
 // Games plug in here later.
 // Ctx lets interactive types (polls now, games later) act without importing the store.
-export type Ctx = { owner: boolean; pick?: number; vote: (i: number) => void; close: () => void };
+// ev renders an event card from the live event (src/EventChip.tsx), so this file never imports the store.
+export type Ctx = { owner: boolean; pick?: number; vote: (i: number) => void; close: () => void; ev?: (m: Msg) => ReactElement };
 type R = (m: Msg, mine: boolean, x?: Ctx) => ReactElement;
 export const renderers: Record<string, R> = {
+  event: (m, mine, x) => (x?.ev ? x.ev(m) : <Text style={[st.bT, mine && { color: '#fff' }]}>{'📅 ' + (m.title || '')}</Text>),
   text: (m, mine) => <Text style={[st.bT, mine && { color: '#fff' }]}>{m.text}</Text>,
   poll: (m, mine, x) => {
     const o = (m.opts || []).slice(0, 4);
@@ -57,7 +60,7 @@ const unknown: R = () => <Text style={[st.bT, { color: C.mut }]}>This message ne
 export const renderBody = (m: Msg, mine: boolean, x?: Ctx) => (renderers[m.type || 'text'] || unknown)(m, mine, x);
 // Bubble style per type: polls get a card instead of a filled bubble.
 export const isCard = (m: Msg) => m.type !== 'text' && !!m.type;
-export const preview = (m: Pick<Msg, 'type' | 'q' | 'text'>) => (m.type === 'poll' ? '📊 ' + (m.q || '') : m.text || '');
+export const preview = (m: Pick<Msg, 'type' | 'q' | 'text' | 'title'>) => (m.type === 'poll' ? '📊 ' + (m.q || '') : m.type === 'event' ? '📅 ' + (m.title || '') : m.text || '');
 
 const st = StyleSheet.create({
   bT: { fontFamily: F[400], fontSize: 16, color: C.ink, lineHeight: 22 },
