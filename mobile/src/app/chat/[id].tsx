@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
 import { ago, roll, type Msg } from '@/data';
-import { RX, closePoll, delMsg, joinChat, leaveChat, markRead, muteAlias, myRx, myVote, react, renameChat, report, send, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
+import { RX, closePoll, delMsg, dismissReport, joinChat, leaveChat, markRead, muteAlias, myRx, myVote, rateWait, react, renameChat, report, reportedMsgs, send, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
 import { isCard, preview, renderBody } from '@/messages';
 import { qr } from '@/qr';
 
@@ -31,6 +31,14 @@ export default function ChatScreen() {
   const [info, setInfo] = useState(false);
   const [ren, setRen] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
+  // Reports list inside chat info (creator only) and the calm rate-limit notice above the composer (seconds left)
+  const [reps, setReps] = useState(false);
+  const [wait, setWait] = useState(0);
+  useEffect(() => {
+    if (wait <= 0) return;
+    const t = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
   // Opening a chat clears its unread pill; leaving it lets the pill count again.
   useEffect(() => {
     markRead(id);
@@ -50,7 +58,14 @@ export default function ChatScreen() {
   let h = 0;
   for (const ch of id) h += ch.charCodeAt(0);
 
-  const openInfo = () => (setMenu(false), setRen(null), setLeaving(false), setInfo(true));
+  const openInfo = () => (setMenu(false), setRen(null), setLeaving(false), setReps(false), setInfo(true));
+  const reported = own ? reportedMsgs(id) : [];
+  // true when this device may send now; otherwise shows the countdown notice
+  const rateOk = () => {
+    const w = rateWait();
+    if (w) setWait(w);
+    return !w;
+  };
   const doLeave = () => {
     setInfo(false);
     leaveChat(id);
@@ -58,7 +73,7 @@ export default function ChatScreen() {
   };
   const go = (mode: 'anon' | 'named') => {
     const t = text.trim();
-    if (!t || (mode === 'anon' && !open)) return;
+    if (!t || (mode === 'anon' && !open) || !rateOk()) return;
     send(id, mode, t);
     setText('');
     setTimeout(() => list.current?.scrollToEnd({ animated: true }), 50);
@@ -66,6 +81,8 @@ export default function ChatScreen() {
 
   const postPoll = (mode: 'anon' | 'named') => {
     if (!poll || (mode === 'anon' && !open)) return;
+    if (!poll.q.trim() || poll.opts.filter((o) => o.trim()).length < 2) return flash(sendPoll(id, mode, poll.q, poll.opts));
+    if (!rateOk()) return setPoll(null);
     const err = sendPoll(id, mode, poll.q, poll.opts);
     if (err) return flash(err);
     setPoll(null);
@@ -139,7 +156,44 @@ export default function ChatScreen() {
                   </Pressable>
                 </View>
               ) : null}
-              {leaving && me ? (
+              {reps ? (
+                <>
+                  <Text style={st.jP}>Reports show the message and how many people flagged it, never who.</Text>
+                  <ScrollView style={st.repList} contentContainerStyle={{ gap: 10 }}>
+                    {reported.length ? (
+                      reported.map((m) => {
+                        const mt = m.mode === 'anon' && !!m.aid && muted.includes(m.aid);
+                        return (
+                          <View key={m.id} style={st.repItem}>
+                            <Text style={st.meT} numberOfLines={4}>{preview(m).slice(0, 200) || '(no text)'}</Text>
+                            <Text style={[st.hint, { fontSize: 12, textAlign: 'left' }]}>
+                              {m.reports} report{m.reports === 1 ? '' : 's'} · {m.mode === 'anon' ? m.alias : m.name || 'someone'} · {ago(m.ts)}
+                            </Text>
+                            <View style={st.repBtns}>
+                              <Pressable style={st.repPri} onPress={() => (delMsg(id, m.id), flash('Message removed'))}>
+                                <Text style={[st.priT, { fontSize: 13 }]}>Delete</Text>
+                              </Pressable>
+                              {m.mode === 'anon' && m.aid ? (
+                                <Pressable style={st.repOut} onPress={() => (muteAlias(id, m.aid!, !mt), flash((m.alias || '') + (mt ? ' unmuted' : ' muted')))}>
+                                  <Text style={[st.outT, { fontSize: 13 }]}>{mt ? 'Unmute ' : 'Mute '}{m.alias}</Text>
+                                </Pressable>
+                              ) : null}
+                              <Pressable style={st.repGhost} onPress={() => (dismissReport(id, m.id), flash('Report dismissed'))}>
+                                <Text style={[st.ghostT, { fontSize: 13 }]}>Dismiss</Text>
+                              </Pressable>
+                            </View>
+                          </View>
+                        );
+                      })
+                    ) : (
+                      <Text style={st.jP}>No open reports. Nice and kind in here.</Text>
+                    )}
+                  </ScrollView>
+                  <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setReps(false)}>
+                    <Text style={st.ghostT}>Back</Text>
+                  </Pressable>
+                </>
+              ) : leaving && me ? (
                 <>
                   <Text style={st.jP}>{own ? `You created this chat. If you leave, nobody can rename it or remove messages, and ${me.alias} is gone for good.` : `${me.alias} is gone for good. If you rejoin you get a new secret name.`}</Text>
                   <Pressable style={[st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={doLeave}>
@@ -154,6 +208,11 @@ export default function ChatScreen() {
                   <Pressable style={[st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setInfo(false), setCopied(false), setInv(true))}>
                     <Text style={st.priT}>Invite friends</Text>
                   </Pressable>
+                  {own ? (
+                    <Pressable style={[st.out, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setRen(null), setReps(true))} accessibilityLabel={`Reports, ${reported.length} open`}>
+                      <Text style={st.outT}>Reports{reported.length ? ` (${reported.length})` : ''}</Text>
+                    </Pressable>
+                  ) : null}
                   {own ? (
                     <Pressable style={[st.out, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setRen(ren === null ? c.name : null)}>
                       <Text style={st.outT}>Rename chat</Text>
@@ -241,7 +300,7 @@ export default function ChatScreen() {
               <Pressable
                 style={[own ? st.out : st.pri, { alignSelf: 'stretch', flex: 0 }]}
                 onPress={() => {
-                  if (rep) report(id, rep.ts);
+                  if (rep) report(id, rep.ts, rep.id);
                   setRep(null);
                   flash('Reported. Thanks for keeping it kind.');
                 }}>
@@ -385,6 +444,11 @@ export default function ChatScreen() {
       <Text style={[st.typing, !typing[id] && { opacity: 0 }]} accessibilityLiveRegion="polite">
         {typing[id] ? 'someone is typing…' : ' '}
       </Text>
+      {wait > 0 ? (
+        <Text style={st.rate} accessibilityLiveRegion="polite">
+          Easy there. You can send again in {wait}s.
+        </Text>
+      ) : null}
       <View style={[st.comp, { paddingBottom: ins.bottom + 10 }]}>
         <View style={st.meRow}>
           <Avatar seed={me.seed} size={26} />
@@ -466,6 +530,13 @@ const st = StyleSheet.create({
   jCard: { backgroundColor: C.pane, borderRadius: 24, padding: 24, alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.line },
   jH: { fontSize: 24, fontFamily: F[800], color: C.ink, textAlign: 'center' },
   jP: { fontFamily: F[400], fontSize: 14, color: C.mut, textAlign: 'center', lineHeight: 20 },
+  rate: { marginHorizontal: 16, marginBottom: 6, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: C.soft, color: C.mut, fontFamily: F[600], fontSize: 13, textAlign: 'center', overflow: 'hidden' },
+  repList: { alignSelf: 'stretch', maxHeight: 320 },
+  repItem: { backgroundColor: C.soft, borderRadius: 14, padding: 12, gap: 6 },
+  repBtns: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  repPri: { backgroundColor: C.o, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 },
+  repOut: { borderWidth: 2, borderColor: C.o, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
+  repGhost: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
   iSheet: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 16 },
   rxPick: { flexDirection: 'row', gap: 4, backgroundColor: C.bg, borderRadius: 999, padding: 6, borderWidth: 1, borderColor: C.line },
   rxP: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },

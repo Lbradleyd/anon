@@ -91,15 +91,39 @@ export function leaveChat(id: string) {
   emit();
 }
 
-// Reports: front end only, kept in memory; stores chat + message time, never who reported or who sent.
+// Reports: this device remembers what it reported (one report per message per device); the message only gets
+// a count (reports), never who reported. Same as web.
 export const reports: { chat: string; ts: number; at: number }[] = [];
-export function report(chat: string, ts: number) {
-  if (!reports.some((x) => x.chat === chat && x.ts === ts)) reports.push({ chat, ts, at: Date.now() });
+export function report(chat: string, ts: number, mid?: string) {
+  if (reports.some((x) => x.chat === chat && x.ts === ts)) return;
+  reports.push({ chat, ts, at: Date.now() });
+  if (mid) store.msgs[chat] = (store.msgs[chat] || []).map((m) => (m.id === mid ? { ...m, reports: (m.reports || 0) + 1 } : m));
+  emit();
+}
+// Reports list (creator only, in Chat info): reported messages still showing, newest first.
+export function reportedMsgs(chat: string) {
+  return (store.msgs[chat] || []).filter((m) => (m.reports || 0) > 0 && !m.deleted).reverse();
+}
+export function dismissReport(chat: string, mid: string) {
+  store.msgs[chat] = (store.msgs[chat] || []).map((m) => (m.id === mid ? { ...m, reports: 0, reviewed: true } : m));
+  emit();
+}
+
+// Send rate limit: at most RATE_MAX messages per RATE_WIN ms on this device (same as web).
+// Returns 0 and counts the send, or the seconds to wait.
+export const RATE_MAX = 5, RATE_WIN = 10000;
+let sendLog: number[] = [];
+export function rateWait() {
+  const now = Date.now();
+  sendLog = sendLog.filter((t) => now - t < RATE_WIN);
+  if (sendLog.length >= RATE_MAX) return Math.ceil((sendLog[0] + RATE_WIN - now) / 1000);
+  sendLog.push(now);
+  return 0;
 }
 
 // Creator tools (front end only): owner removes a message for everyone, or mutes an alias by its per-chat id.
 export function delMsg(chat: string, mid: string) {
-  store.msgs[chat] = (store.msgs[chat] || []).map((m) => (m.id === mid ? { ...m, deleted: true, text: '' } : m));
+  store.msgs[chat] = (store.msgs[chat] || []).map((m) => (m.id === mid ? { ...m, deleted: true, text: '', reports: 0 } : m));
   emit();
 }
 export function muteAlias(chat: string, aid: string, on: boolean) {

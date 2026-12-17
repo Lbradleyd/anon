@@ -103,7 +103,9 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .sheet .col{display:grid;gap:8px}
 .rxpick{display:flex;justify-content:space-between;gap:4px;margin:0 0 14px}.rxpick button{font-size:24px;background:var(--soft);border:0;border-radius:50%;width:42px;height:42px;cursor:pointer}.rxpick button:hover{transform:scale(1.15)}
 .rxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.rx{font-size:12px;background:var(--soft);color:var(--ink);border:1px solid transparent;border-radius:999px;padding:2px 8px;cursor:pointer}.rx.on{border-color:#ff5a1f}
-.iqr{line-height:0;margin:0 auto 14px;border-radius:14px;overflow:hidden;width:150px}.sheet.invite{align-items:center;justify-content:center;padding:16px}.ctitle{flex:1;min-width:0;background:none;border:0;padding:4px 6px;margin:-4px -6px;border-radius:12px;text-align:left;color:inherit;font:inherit;cursor:pointer}.ctitle:hover{background:var(--soft)}.ctitle h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.info .gi{margin:0 auto 10px;width:56px;height:56px;font-size:24px;border-radius:18px}.gbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 4px}.gbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--pk),var(--o),var(--o2));border-radius:99px}.gtxt{font-size:13px;color:var(--mut);margin-bottom:14px}.ime{display:flex;align-items:center;gap:10px;text-align:left;background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:14px}.ime .av{width:38px;height:38px;flex:none}.ime small{display:block;color:var(--mut);font-size:12px}.renrow{display:flex;gap:8px}.renrow input{flex:1;min-width:0}.danger{color:var(--o2)!important}.lwarn{font-size:13px;color:var(--mut);margin:0 0 4px}.icode{font:800 34px/1.1 Figtree,sans-serif;letter-spacing:.06em;color:var(--ink);background:var(--soft);border-radius:14px;padding:16px 10px;margin:0 0 14px;word-break:break-all;user-select:all}
+.iqr{line-height:0;margin:0 auto 14px;border-radius:14px;overflow:hidden;width:150px}.sheet.invite{align-items:center;justify-content:center;padding:16px}.ctitle{flex:1;min-width:0;background:none;border:0;padding:4px 6px;margin:-4px -6px;border-radius:12px;text-align:left;color:inherit;font:inherit;cursor:pointer}.ctitle:hover{background:var(--soft)}.ctitle h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.info .gi{margin:0 auto 10px;width:56px;height:56px;font-size:24px;border-radius:18px}.gbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 4px}.gbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--pk),var(--o),var(--o2));border-radius:99px}.gtxt{font-size:13px;color:var(--mut);margin-bottom:14px}
+.rate{margin:0 16px 6px;padding:8px 12px;border-radius:12px;background:var(--soft);color:var(--mut);font-size:13px;text-align:center}.rate[hidden]{display:none}
+.replist{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto;margin:0 0 12px;text-align:left}.repitem{background:var(--soft);border-radius:14px;padding:10px 12px}.repitem .rquote{background:none;padding:0;margin:0 0 8px}.repmeta{font-size:12px;color:var(--mut);margin-bottom:8px}.repbtns{display:flex;gap:6px;flex-wrap:wrap}.repbtns button{padding:6px 12px;font-size:13px;min-height:0}.ime{display:flex;align-items:center;gap:10px;text-align:left;background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:14px}.ime .av{width:38px;height:38px;flex:none}.ime small{display:block;color:var(--mut);font-size:12px}.renrow{display:flex;gap:8px}.renrow input{flex:1;min-width:0}.danger{color:var(--o2)!important}.lwarn{font-size:13px;color:var(--mut);margin:0 0 4px}.icode{font:800 34px/1.1 Figtree,sans-serif;letter-spacing:.06em;color:var(--ink);background:var(--soft);border-radius:14px;padding:16px 10px;margin:0 0 14px;word-break:break-all;user-select:all}
 @media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
 </style>
 
@@ -148,7 +150,7 @@ function avatar(seed,cls='av'){const s=document.createElementNS(NS,'svg');s.setA
 const chatIcon=(c)=>{let n=0;for(const ch of c.id)n+=ch.charCodeAt(0);return h('div',{className:'gi',style:`background:${HUES[n%HUES.length]}`},(c.name||'?').trim()[0].toUpperCase())};
 
 // ---- state ----
-let db=null, chats={}, cur=null, curMsgs=[], unsubMsgs=null, unsubChat=null, lastSend=0;
+let db=null, chats={}, cur=null, curMsgs=[], unsubMsgs=null, unsubChat=null, sendLog=[], rateT=null;
 let mine=ls.get('anon.mine',{});           // chatId -> {mid, alias, seed} (this browser's membership)
 let myName=ls.get('anon.name','');
 let user=ls.get('anon.user',null);         // {phone,name,since} — UI-only login, kept in this browser, never written to db
@@ -255,7 +257,7 @@ function drawChat(){const el=$('#chat');$('#app').classList.toggle('inchat',!!cu
    h('button',{type:'button',className:'pri',id:'sendAnon',disabled:!anonOpen(),title:anonOpen()?'Send under your secret alias':`Unlocks at ${MIN} members`,on:{click:()=>send('anon')}},'Send as Anon'),
    h('button',{type:'button',className:'out',id:'sendMe',on:{click:()=>send('named')}},'Send as me')),
   h('div',{className:'hint'},anonOpen()?(test&&n<MIN?'Test mode is on: anon unlocked early. ':'')+'Enter sends anonymously. Shift+Enter for a new line.':`Anonymous sending unlocks at ${MIN} members (${n} now). You can still send as yourself. `,anonOpen()?'':h('button',{className:'linkb',id:'testIn',on:{click:()=>tb.click()}},'Try it now (test mode)')));
- el.replaceChildren(head,list,h('div',{className:'typing',id:'typing',ariaLive:'polite'}),comp);drawMsgs(true);drawLive()}
+ el.replaceChildren(head,list,h('div',{className:'typing',id:'typing',ariaLive:'polite'}),h('div',{className:'rate',id:'rateNote',role:'status',hidden:true}),comp);drawMsgs(true);drawLive()}
 
 function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=stick||box.scrollHeight-box.scrollTop-box.clientHeight<80;
  const me=mine[cur],owner=isOwner(),muted=chats[cur]?.muted||[];box.replaceChildren();
@@ -287,7 +289,12 @@ function setName(){const el=$('.me-row');const i=h('input',{id:'nameIn',value:my
 // Shared checks + write for every message type. body = {type, text, ...type fields}. Returns true when stored.
 function canPost(mode){if(mode==='anon'&&!anonOpen()){toast(`Anon unlocks at ${MIN} members`);return false}
  if(mode==='named'&&!myName){setName();toast('Add your name first');return false}
- if(Date.now()-lastSend<1500){toast('Slow down a little');return false}lastSend=Date.now();return true}
+ const now=Date.now();sendLog=sendLog.filter(t=>now-t<RATE_WIN);
+ if(sendLog.length>=RATE_MAX){rateNote(Math.ceil((sendLog[0]+RATE_WIN-now)/1000));return false}sendLog.push(now);return true}
+// Send rate limit: at most RATE_MAX messages per RATE_WIN ms on this device; a calm inline notice above the composer counts down
+const RATE_MAX=5,RATE_WIN=10000;
+function rateNote(sec){const el=$('#rateNote');if(!el){toast('Easy there, try again in a moment');return}clearInterval(rateT);
+ const tick=()=>{if(sec<=0||!el.isConnected){clearInterval(rateT);el.hidden=true;return}el.hidden=false;el.textContent=`Easy there. You can send again in ${sec}s.`;sec--};tick();rateT=setInterval(tick,1000)}
 async function post(mode,body){const me=mine[cur],ts=Date.now();
  // anon messages carry only the per-chat alias; named ones only the name. Never both.
  const m=mode==='anon'?{...body,mode,ts,aid:me.mid,alias:me.alias,seed:me.seed}:{...body,mode,ts,name:myName,local:dev()};
@@ -344,6 +351,7 @@ function chatInfo(){const c=curChat(),me=mine[cur],n=c.members||0,own=isOwner(),
  const btns=h('div',{className:'col'});
  const main=()=>btns.replaceChildren(
   h('button',{className:'pri',id:'infoInvite',on:{click:()=>{close();invite()}}},'Invite friends'),
+  own?(k=>h('button',{className:'out',id:'reportsBtn',on:{click:()=>reportsView(btns,main)}},'Reports'+(k?` (${k})`:'')))(reportedMsgs().length):'',
   own?h('button',{className:'out',id:'renameBtn',on:{click:()=>{renRow.hidden=!renRow.hidden;if(!renRow.hidden){ri.focus();ri.select()}}}},'Rename chat'):'',
   me?h('button',{className:'ghost danger',id:'leaveBtn',on:{click:confirmLeave}},'Leave chat'):'',
   h('button',{className:'ghost',on:{click:close}},'Done'));
@@ -364,7 +372,18 @@ async function leave(id){const me=mine[id],name=chats[id]?.name||'chat';if(!me)r
   const snap=await col.get();const left=gone?snap.docs.length:Math.max(0,(chats[id]?.members||1)-1);await db.doc('chats/'+id).update({members:left})}catch(x){}
  delete mine[id];ls.set('anon.mine',mine);delete reads[id];ls.set('anon.read',reads);ls.set('anon.owned',ls.get('anon.owned',[]).filter(x=>x!==id));
  if(cur===id)go(null);else drawFeed();toast('You left '+name)}
-// Report: front end only, kept in this browser (anon.reports); stores chat + message time, never who reported or who sent
+// Report: this browser remembers what it reported (anon.reports, so one report per message per device); the message doc only gets a count (reports:n), never who reported
+// Reports list (creator only, in Chat info): reported messages with quote + count; delete for everyone, mute the alias, or dismiss (reports:0, reviewed:true)
+function reportedMsgs(){return curMsgs.filter(m=>m.reports>0&&!m.deleted)}
+function reportsView(btns,back){const list=h('div',{className:'replist',id:'repList'});
+ const draw=()=>{const rs=reportedMsgs(),muted=chats[cur]?.muted||[];list.replaceChildren(...(rs.length?rs.map(m=>{const mt=m.mode==='anon'&&m.aid&&muted.includes(m.aid);
+  const done=async(fn)=>{await fn();const i=curMsgs.find(x=>x._id===m._id);if(i)i.reports=0;draw()};
+  return h('div',{className:'repitem'},h('div',{className:'rquote'},preview(m).slice(0,200)||'(no text)'),
+   h('div',{className:'repmeta'},`${m.reports} report${m.reports===1?'':'s'} · `+(m.mode==='anon'?m.alias:m.name||'someone')+' · '+ago(m.ts)),
+   h('div',{className:'repbtns'},h('button',{className:'pri',on:{click:()=>done(()=>delMsg(m))}},'Delete'),
+    m.mode==='anon'&&m.aid?h('button',{className:'out',on:{click:async()=>{await muteAlias(m,!mt);setTimeout(draw,50)}}},(mt?'Unmute ':'Mute ')+m.alias):'',
+    h('button',{className:'ghost',on:{click:()=>done(async()=>{try{await db.doc(`chats/${cur}/messages/${m._id}`).update({reports:0,reviewed:true});toast('Report dismissed')}catch(x){toast('Could not dismiss')}})}},'Dismiss')))}):[h('p',{className:'lwarn'},'No open reports. Nice and kind in here.')]))};
+ draw();btns.replaceChildren(h('p',{className:'lwarn'},'Reports show the message and how many people flagged it, never who.'),list,h('button',{className:'ghost',id:'repBack',on:{click:back}},'Back'))}
 // Creator tools: the device that created a chat (anon.owned) can remove any message for everyone (soft delete: deleted:true, text cleared)
 function isOwner(){return ls.get('anon.owned',[]).includes(cur)}
 // Mute: creator adds an alias id (aid) to chats/{id}.muted; that alias's anon messages are hidden for everyone (creator sees them dimmed, to unmute)
@@ -378,7 +397,8 @@ async function react(m,e){if(!m._id)return;const all=ls.get('anon.rx',{}),k=cur+
  if(prev)rx[prev]=Math.max(0,(rx[prev]||0)-1);if(prev!==e){rx[e]=(rx[e]||0)+1;all[k]=e}else delete all[k];
  try{await db.doc(`chats/${cur}/messages/${m._id}`).update({rx});ls.set('anon.rx',all)}catch(x){toast('Could not react')}}
 function report(m,isMe){const own=isOwner();const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
- const send=()=>{const r=ls.get('anon.reports',[]);if(!r.some(x=>x.chat===cur&&x.ts===m.ts)){r.push({chat:cur,ts:m.ts,at:Date.now()});ls.set('anon.reports',r)}close();toast('Reported. Thanks for keeping it kind.')};
+ const send=async()=>{const r=ls.get('anon.reports',[]);if(!r.some(x=>x.chat===cur&&x.ts===m.ts)){r.push({chat:cur,ts:m.ts,at:Date.now()});ls.set('anon.reports',r);
+  if(m._id)try{await db.doc(`chats/${cur}/messages/${m._id}`).update({reports:(m.reports||0)+1})}catch(x){}}close();toast('Reported. Thanks for keeping it kind.')};
  const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('div',{className:'rxpick',id:'rxPick'},RX.map(e=>h('button',{ariaLabel:'React '+e,on:{click:()=>{close();react(m,e)}}},e))),h('h3',{},own?'Message options':isMe?'React':'Report message?'),h('p',{},own?'You created this chat, so you can remove any message for everyone.':isMe?'Reactions show counts only, never who.':'The chat creator will review it. The sender won\'t know it was you.'),
   h('div',{className:'rquote'},preview(m).slice(0,200)||'(no text)'),
   h('div',{className:'col'},own?h('button',{className:'pri',id:'delBtn',on:{click:()=>{close();delMsg(m)}}},'Delete for everyone'):'',own&&!isMe&&m.mode==='anon'&&m.aid?(mt=>h('button',{className:'out',id:'muteBtn',on:{click:()=>{close();muteAlias(m,!mt)}}},(mt?'Unmute ':'Mute ')+m.alias))((chats[cur]?.muted||[]).includes(m.aid)):'',isMe?'':h('button',{className:own?'out':'pri',id:'reportBtn',on:{click:send}},'Report'),h('button',{className:'ghost',on:{click:close}},'Cancel')));

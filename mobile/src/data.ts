@@ -17,7 +17,7 @@ export const rid = (n: number) => Array.from({ length: n }, () => 'abcdefghijkmn
 export type Chat = { id: string; name: string; members: number; lastText?: string; lastWho?: string; lastTs?: number; createdAt: number; owner?: boolean; muted?: string[]; count?: number; here?: number };
 export type Me = { mid: string; alias: string; seed: number };
 export type MsgType = 'text' | 'poll' | (string & {});
-export type Msg = { id: string; type: MsgType; q?: string; opts?: string[]; mode: 'anon' | 'named'; text: string; ts: number; aid?: string; alias?: string; seed?: number; name?: string; mine?: boolean; deleted?: boolean; rx?: Record<string, number>; v?: number[]; closed?: boolean };
+export type Msg = { id: string; type: MsgType; q?: string; opts?: string[]; mode: 'anon' | 'named'; text: string; ts: number; aid?: string; alias?: string; seed?: number; name?: string; mine?: boolean; deleted?: boolean; rx?: Record<string, number>; v?: number[]; closed?: boolean; reports?: number; reviewed?: boolean };
 
 const now = Date.now();
 export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]> } = {
@@ -33,7 +33,7 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
   },
   msgs: {
     ski: [
-      { id: 'a', type: 'text', mode: 'anon', text: 'honestly alta > snowbird and I will not be taking questions', ts: now - 30 * 6e4, aid: 'x1', alias: 'Spicy Moose', seed: 77 },
+      { id: 'a', type: 'text', mode: 'anon', text: 'honestly alta > snowbird and I will not be taking questions', ts: now - 30 * 6e4, aid: 'x1', alias: 'Spicy Moose', seed: 77, reports: 2 },
       { id: 'b', type: 'text', mode: 'named', text: 'I can drive if someone covers gas', ts: now - 12 * 6e4, name: 'Bradley', mine: true },
       { id: 'c', type: 'text', mode: 'anon', text: 'who is actually driving saturday', ts: now - 4 * 6e4, aid: 'x2', alias: 'Cosmic Walrus', seed: 5120 },
     ],
