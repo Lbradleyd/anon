@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
 import { ago, roll, type Msg } from '@/data';
-import { RX, closePoll, delMsg, joinChat, markRead, muteAlias, myRx, myVote, react, report, send, sendPoll, startLive, state, typing, useStore, vote } from '@/useStore';
+import { RX, closePoll, delMsg, joinChat, leaveChat, markRead, muteAlias, myRx, myVote, react, renameChat, report, send, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
 import { isCard, preview, renderBody } from '@/messages';
 import { qr } from '@/qr';
 
@@ -26,6 +26,11 @@ export default function ChatScreen() {
   // + menu and poll composer (question + 2-4 options)
   const [plus, setPlus] = useState(false);
   const [poll, setPoll] = useState<{ q: string; opts: string[] } | null>(null);
+  // ⋯ chat menu (Test mode, Invite, Chat info) and the chat info sheet (rename = creator only; leave asks first)
+  const [menu, setMenu] = useState(false);
+  const [info, setInfo] = useState(false);
+  const [ren, setRen] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
   // Opening a chat clears its unread pill; leaving it lets the pill count again.
   useEffect(() => {
     markRead(id);
@@ -45,6 +50,12 @@ export default function ChatScreen() {
   let h = 0;
   for (const ch of id) h += ch.charCodeAt(0);
 
+  const openInfo = () => (setMenu(false), setRen(null), setLeaving(false), setInfo(true));
+  const doLeave = () => {
+    setInfo(false);
+    leaveChat(id);
+    router.canGoBack() ? router.back() : router.replace('/');
+  };
   const go = (mode: 'anon' | 'named') => {
     const t = text.trim();
     if (!t || (mode === 'anon' && !open)) return;
@@ -70,17 +81,98 @@ export default function ChatScreen() {
         <View style={[st.gi, { backgroundColor: HUES[h % HUES.length] }]}>
           <Text style={st.giT}>{c.name.trim()[0].toUpperCase()}</Text>
         </View>
-        <View style={{ flex: 1 }}>
+        <Pressable style={{ flex: 1, minWidth: 0 }} onPress={openInfo} accessibilityRole="button" accessibilityLabel={'Chat info: ' + c.name}>
           <Text style={st.h2} numberOfLines={1}>{c.name}</Text>
           <Text style={st.sub}>
             {n} member{n === 1 ? '' : 's'} · {n < MIN ? `${MIN - n} more to unlock anon` : 'anon unlocked'}
             {c.here ? <Text style={{ color: C.o2 }}>{`  ● ${c.here} here now`}</Text> : null}
           </Text>
-        </View>
+        </Pressable>
         <Pressable style={st.ghost} onPress={() => (setCopied(false), setInv(true))} accessibilityLabel="Invite friends">
           <Text style={st.ghostT}>Invite</Text>
         </Pressable>
+        <Pressable style={[st.ghost, { width: 40, paddingHorizontal: 0 }]} onPress={() => setMenu(!menu)} accessibilityLabel="Chat options" accessibilityState={{ expanded: menu }}>
+          <Text style={st.ghostT}>⋯</Text>
+        </Pressable>
       </View>
+      {menu ? (
+        <View style={[st.pMenu, st.cMenu, { top: ins.top + 62 }]} accessibilityRole="menu">
+          <Pressable style={st.pItem} onPress={() => (setMenu(false), setTest(!state.test))} accessibilityRole="menuitem" accessibilityState={{ checked: state.test }}>
+            <Text style={st.ghostT}>Test mode: {state.test ? 'on' : 'off'}</Text>
+          </Pressable>
+          <Pressable style={st.pItem} onPress={() => (setMenu(false), setCopied(false), setInv(true))} accessibilityRole="menuitem">
+            <Text style={st.ghostT}>Invite friends</Text>
+          </Pressable>
+          <Pressable style={st.pItem} onPress={openInfo} accessibilityRole="menuitem">
+            <Text style={st.ghostT}>Chat info</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      <Modal visible={info} transparent animationType="fade" onRequestClose={() => setInfo(false)}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <Pressable style={st.iSheet} onPress={() => setInfo(false)}>
+            <Pressable style={st.iBox} onPress={() => {}} accessibilityLabel="Chat info">
+              <View style={[st.gi, { width: 56, height: 56, borderRadius: 18, backgroundColor: HUES[h % HUES.length] }]}>
+                <Text style={[st.giT, { fontSize: 24 }]}>{c.name.trim()[0].toUpperCase()}</Text>
+              </View>
+              <Text style={[st.jH, { fontSize: 20 }]}>{c.name}</Text>
+              <Text style={st.jP}>{n} member{n === 1 ? '' : 's'}{own ? ' · you created it' : ''}</Text>
+              <View style={st.gBar} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: MIN, now: Math.min(n, MIN) }} accessibilityLabel="Members toward anon unlock">
+                <View style={[st.gFill, { width: `${Math.min(100, (n / MIN) * 100)}%` }]} />
+              </View>
+              <Text style={[st.hint, { fontSize: 13 }]}>{n >= MIN ? 'Anon unlocked' : `${n}/${MIN} members · ${MIN - n} more to unlock anon${state.test ? ' (test mode on)' : ''}`}</Text>
+              {me ? (
+                <View style={st.iMe}>
+                  <Avatar seed={me.seed} size={38} />
+                  <View style={{ flexShrink: 1 }}>
+                    <Text style={st.meT}>You are <Text style={st.meB}>{me.alias}</Text> here</Text>
+                    <Text style={[st.hint, { fontSize: 12 }]}>Only this chat knows this name.</Text>
+                  </View>
+                </View>
+              ) : null}
+              {ren !== null ? (
+                <View style={[st.pRow, { alignSelf: 'stretch' }]}>
+                  <TextInput style={[st.pIn, { flex: 1 }]} value={ren} onChangeText={setRen} maxLength={40} autoFocus accessibilityLabel="Chat name" placeholderTextColor={C.mut} />
+                  <Pressable style={[st.pri, { flex: 0, paddingHorizontal: 18 }]} onPress={() => (renameChat(id, ren) ? (setRen(null), flash('Chat renamed')) : flash('Add a name'))}>
+                    <Text style={st.priT}>Save</Text>
+                  </Pressable>
+                </View>
+              ) : null}
+              {leaving && me ? (
+                <>
+                  <Text style={st.jP}>{own ? `You created this chat. If you leave, nobody can rename it or remove messages, and ${me.alias} is gone for good.` : `${me.alias} is gone for good. If you rejoin you get a new secret name.`}</Text>
+                  <Pressable style={[st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={doLeave}>
+                    <Text style={st.priT}>Leave {c.name}</Text>
+                  </Pressable>
+                  <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setLeaving(false)}>
+                    <Text style={st.ghostT}>Cancel</Text>
+                  </Pressable>
+                </>
+              ) : (
+                <>
+                  <Pressable style={[st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setInfo(false), setCopied(false), setInv(true))}>
+                    <Text style={st.priT}>Invite friends</Text>
+                  </Pressable>
+                  {own ? (
+                    <Pressable style={[st.out, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setRen(ren === null ? c.name : null)}>
+                      <Text style={st.outT}>Rename chat</Text>
+                    </Pressable>
+                  ) : null}
+                  {me ? (
+                    <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setRen(null), setLeaving(true))}>
+                      <Text style={[st.ghostT, { color: C.o2 }]}>Leave chat</Text>
+                    </Pressable>
+                  ) : null}
+                  <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setInfo(false)}>
+                    <Text style={st.ghostT}>Done</Text>
+                  </Pressable>
+                </>
+              )}
+            </Pressable>
+          </Pressable>
+        </KeyboardAvoidingView>
+      </Modal>
 
       <Modal visible={inv} transparent animationType="fade" onRequestClose={() => setInv(false)}>
         <Pressable style={st.iSheet} onPress={() => setInv(false)}>
@@ -398,5 +490,9 @@ const st = StyleSheet.create({
   pRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
   pX: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
   linkT: { color: C.o, fontFamily: F[600], fontSize: 14 },
+  cMenu: { position: 'absolute', right: 14, zIndex: 20, elevation: 6 },
+  gBar: { alignSelf: 'stretch', height: 8, borderRadius: 99, backgroundColor: C.line, overflow: 'hidden' },
+  gFill: { height: '100%', borderRadius: 99, backgroundColor: C.o },
+  iMe: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.soft, borderRadius: 14, padding: 10 },
   jGhost: { flex: 1, backgroundColor: C.soft, borderRadius: 999, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
 });

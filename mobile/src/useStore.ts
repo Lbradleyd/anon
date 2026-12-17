@@ -72,6 +72,25 @@ export function joinChat(id: string, r: { alias: string; seed: number }) {
   emit();
 }
 
+// Chat info actions (front end only). Rename is for the creator; leaving drops this device's alias and the chat leaves the feed.
+export function renameChat(id: string, name: string) {
+  const c = store.chats[id];
+  const v = name.trim().slice(0, 40);
+  if (!c || !v) return false;
+  c.name = v;
+  emit();
+  return true;
+}
+export function leaveChat(id: string) {
+  const c = store.chats[id];
+  if (!c || !store.mine[id]) return;
+  delete store.mine[id];
+  delete reads[id];
+  c.members = Math.max(0, c.members - 1);
+  c.owner = false;
+  emit();
+}
+
 // Reports: front end only, kept in memory; stores chat + message time, never who reported or who sent.
 export const reports: { chat: string; ts: number; at: number }[] = [];
 export function report(chat: string, ts: number) {

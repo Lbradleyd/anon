@@ -103,7 +103,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .sheet .col{display:grid;gap:8px}
 .rxpick{display:flex;justify-content:space-between;gap:4px;margin:0 0 14px}.rxpick button{font-size:24px;background:var(--soft);border:0;border-radius:50%;width:42px;height:42px;cursor:pointer}.rxpick button:hover{transform:scale(1.15)}
 .rxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.rx{font-size:12px;background:var(--soft);color:var(--ink);border:1px solid transparent;border-radius:999px;padding:2px 8px;cursor:pointer}.rx.on{border-color:#ff5a1f}
-.iqr{line-height:0;margin:0 auto 14px;border-radius:14px;overflow:hidden;width:150px}.sheet.invite{align-items:center;justify-content:center;padding:16px}.icode{font:800 34px/1.1 Figtree,sans-serif;letter-spacing:.06em;color:var(--ink);background:var(--soft);border-radius:14px;padding:16px 10px;margin:0 0 14px;word-break:break-all;user-select:all}
+.iqr{line-height:0;margin:0 auto 14px;border-radius:14px;overflow:hidden;width:150px}.sheet.invite{align-items:center;justify-content:center;padding:16px}.ctitle{flex:1;min-width:0;background:none;border:0;padding:4px 6px;margin:-4px -6px;border-radius:12px;text-align:left;color:inherit;font:inherit;cursor:pointer}.ctitle:hover{background:var(--soft)}.ctitle h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.info .gi{margin:0 auto 10px;width:56px;height:56px;font-size:24px;border-radius:18px}.gbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 4px}.gbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--pk),var(--o),var(--o2));border-radius:99px}.gtxt{font-size:13px;color:var(--mut);margin-bottom:14px}.ime{display:flex;align-items:center;gap:10px;text-align:left;background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:14px}.ime .av{width:38px;height:38px;flex:none}.ime small{display:block;color:var(--mut);font-size:12px}.renrow{display:flex;gap:8px}.renrow input{flex:1;min-width:0}.danger{color:var(--o2)!important}.lwarn{font-size:13px;color:var(--mut);margin:0 0 4px}.icode{font:800 34px/1.1 Figtree,sans-serif;letter-spacing:.06em;color:var(--ink);background:var(--soft);border-radius:14px;padding:16px 10px;margin:0 0 14px;word-break:break-all;user-select:all}
 @media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
 </style>
 
@@ -236,14 +236,15 @@ function drawFeed(){const box=$('#chats');box.replaceChildren();
 // ---- chat pane ----
 function chatMenu(){const pop=h('div',{className:'cmenu',id:'chatMenu',role:'menu',hidden:true},
   h('button',{role:'menuitemcheckbox',id:'menuTest',ariaChecked:String(test),on:{click:()=>{pop.hidden=true;tb.click()}}},'Test mode: '+(test?'on':'off')),
-  h('button',{role:'menuitem',on:{click:()=>{pop.hidden=true;invite()}}},'Invite friends'));
+  h('button',{role:'menuitem',on:{click:()=>{pop.hidden=true;invite()}}},'Invite friends'),
+  h('button',{role:'menuitem',id:'menuInfo',on:{click:()=>{pop.hidden=true;chatInfo()}}},'Chat info'));
  const b=h('button',{className:'ghost mbtn',id:'chatMenuBtn',ariaLabel:'Chat options',ariaHasPopup:'menu',on:{click:e=>{e.stopPropagation();pop.hidden=!pop.hidden}}},'⋯');
  return h('div',{className:'mwrap'},b,pop)}
 function drawChat(){const el=$('#chat');$('#app').classList.toggle('inchat',!!cur);
  if(!cur){el.replaceChildren(h('div',{className:'welcome'},h('div',{},welcomeArt(),h('h2',{},'Say what you really think'),h('p',{},'Pick a chat on the left, or start one and share the code with at least 4 friends.'))));return}
  const c=curChat(),me=mine[cur],n=c.members||0;
  const head=h('div',{className:'chead'},h('button',{className:'back',ariaLabel:'Back to chats',on:{click:()=>go(null)}},'←'),chatIcon({id:cur,name:c.name||'…'}),
-  h('div',{style:'flex:1'},h('h2',{},c.name||'Loading…'),h('div',{className:'sub'},`${n} member${n===1?'':'s'}`,n<MIN?` · ${MIN-n} more to unlock anon`:' · anon unlocked',h('span',{className:'here',id:'hereNow'}))),
+  h('button',{className:'ctitle',id:'chatTitle',title:'Chat info',ariaLabel:'Chat info: '+(c.name||''),on:{click:()=>chatInfo()}},h('h2',{},c.name||'Loading…'),h('div',{className:'sub'},`${n} member${n===1?'':'s'}`,n<MIN?` · ${MIN-n} more to unlock anon`:' · anon unlocked',h('span',{className:'here',id:'hereNow'}))),
   h('button',{className:'ghost',on:{click:()=>invite()}},'Invite'),chatMenu());
  if(!me){el.replaceChildren(head,joinCard());return}
  const list=h('div',{className:'msgs',id:'msgs'});
@@ -333,6 +334,36 @@ function invite(){const t=`Join my Anon chat "${curChat().name}". Open Anon and 
   h('div',{className:'col'},h('button',{className:'pri',on:{click:copy}},'Copy invite'),h('button',{className:'ghost',on:{click:close}},'Done')));
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Invite friends',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 
+// Chat info: members + gate progress, your alias here, Invite, Rename (creator only), Leave chat
+function chatInfo(){const c=curChat(),me=mine[cur],n=c.members||0,own=isOwner(),id=cur;
+ const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
+ const nameEl=h('h3',{id:'infoName'},c.name||'');
+ const ri=h('input',{id:'renameIn',value:c.name||'',maxLength:40,ariaLabel:'Chat name'});
+ const renRow=h('form',{className:'renrow',hidden:true,on:{submit:async e=>{e.preventDefault();const v=ri.value.trim();if(!v)return toast('Add a name');
+  try{await db.doc('chats/'+id).update({name:v});chats[id]={...chats[id],name:v};nameEl.textContent=v;renRow.hidden=true;drawFeed();const t=$('.chead h2');if(t&&cur===id)t.textContent=v;toast('Chat renamed')}catch(x){toast('Could not rename')}}}},ri,h('button',{className:'pri'},'Save'));
+ const btns=h('div',{className:'col'});
+ const main=()=>btns.replaceChildren(
+  h('button',{className:'pri',id:'infoInvite',on:{click:()=>{close();invite()}}},'Invite friends'),
+  own?h('button',{className:'out',id:'renameBtn',on:{click:()=>{renRow.hidden=!renRow.hidden;if(!renRow.hidden){ri.focus();ri.select()}}}},'Rename chat'):'',
+  me?h('button',{className:'ghost danger',id:'leaveBtn',on:{click:confirmLeave}},'Leave chat'):'',
+  h('button',{className:'ghost',on:{click:close}},'Done'));
+ const confirmLeave=()=>btns.replaceChildren(h('p',{className:'lwarn'},own?`You created this chat. If you leave, nobody can rename it or remove messages, and ${me.alias} is gone for good.`:`${me.alias} is gone for good. If you rejoin you get a new secret name.`),
+  h('button',{className:'pri',id:'leaveYes',on:{click:async e=>{e.target.disabled=true;close();await leave(id)}}},'Leave '+(c.name||'chat')),
+  h('button',{className:'ghost',on:{click:main}},'Cancel'));
+ main();
+ const box=h('div',{className:'box info',on:{click:e=>e.stopPropagation()}},chatIcon({id,name:c.name||'?'}),nameEl,
+  h('p',{style:'margin-bottom:6px'},`${n} member${n===1?'':'s'}`+(own?' · you created it':'')),
+  h('div',{className:'gbar',role:'progressbar',ariaValueMin:'0',ariaValueMax:String(MIN),ariaValueNow:String(Math.min(n,MIN)),ariaLabel:'Members toward anon unlock'},h('i',{style:`width:${Math.min(100,n/MIN*100)}%`})),
+  h('div',{className:'gtxt',id:'gateTxt'},n>=MIN?'Anon unlocked':`${n}/${MIN} members · ${MIN-n} more to unlock anon`+(test?' (test mode on)':'')),
+  me?h('div',{className:'ime'},avatar(me.seed,'av'),h('div',{},'You are ',h('b',{},me.alias),' here',h('small',{},'Only this chat knows this name.'))):'',
+  renRow,btns);
+ const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Chat info',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
+// Leave: removes this browser's member doc and alias; the chat drops out of the feed. Other members only see the count go down.
+async function leave(id){const me=mine[id],name=chats[id]?.name||'chat';if(!me)return;
+ try{const col=db.collection(`chats/${id}/members`);let gone=false;try{const r=col.doc(me.mid);if(r.delete){await r.delete();gone=true}}catch{}
+  const snap=await col.get();const left=gone?snap.docs.length:Math.max(0,(chats[id]?.members||1)-1);await db.doc('chats/'+id).update({members:left})}catch(x){}
+ delete mine[id];ls.set('anon.mine',mine);delete reads[id];ls.set('anon.read',reads);ls.set('anon.owned',ls.get('anon.owned',[]).filter(x=>x!==id));
+ if(cur===id)go(null);else drawFeed();toast('You left '+name)}
 // Report: front end only, kept in this browser (anon.reports); stores chat + message time, never who reported or who sent
 // Creator tools: the device that created a chat (anon.owned) can remove any message for everyone (soft delete: deleted:true, text cleared)
 function isOwner(){return ls.get('anon.owned',[]).includes(cur)}
