@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from 'react';
-import { store, codeIn, rid, roll, type Chat, type Circle, type Msg, type Post } from './data';
+import { store, codeIn, rid, roll, type Chat, type Circle, type Msg, type Post, type Reply } from './data';
 import { preview } from './messages';
 
 // Minimal pub/sub so every screen re-renders when the in-memory store changes.
@@ -65,6 +65,36 @@ export function likePost(id: string) {
 }
 export function delPost(id: string) {
   store.posts = store.posts.filter((p) => p.id !== id);
+  delete store.replies[id];
+  emit();
+}
+
+// Replies (same as web's sendReply()). One anon alias per post on this device, so your replies in a
+// thread read as one voice but never link to your other aliases or your name.
+export const replyAlias: Record<string, { alias: string; seed: number }> = {};
+export function addReply(pid: string, mode: 'anon' | 'named', text: string) {
+  const ts = Date.now();
+  let r: Reply;
+  if (mode === 'anon') {
+    const a = (replyAlias[pid] ||= roll());
+    r = { id: rid(10), text, ts, mode, alias: a.alias, seed: a.seed, mine: true };
+  } else r = { id: rid(10), text, ts, mode, name: state.myName, mine: true };
+  store.replies = { ...store.replies, [pid]: [...(store.replies[pid] || []), r] };
+  store.posts = store.posts.map((p) => (p.id === pid ? { ...p, replies: (p.replies || 0) + 1 } : p));
+  emit();
+  return mode === 'anon' ? r.alias! : '';
+}
+export function delReply(pid: string, id: string) {
+  store.replies = { ...store.replies, [pid]: (store.replies[pid] || []).filter((r) => r.id !== id) };
+  store.posts = store.posts.map((p) => (p.id === pid ? { ...p, replies: Math.max(0, (p.replies || 0) - 1) } : p));
+  emit();
+}
+// Report a post: bumps a count on the post; who reported is never stored on it.
+export const reportedPosts: Record<string, boolean> = {};
+export function reportPost(id: string) {
+  if (reportedPosts[id]) return;
+  reportedPosts[id] = true;
+  store.posts = store.posts.map((p) => (p.id === id ? { ...p, reports: (p.reports || 0) + 1 } : p));
   emit();
 }
 

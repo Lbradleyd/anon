@@ -31,14 +31,23 @@ export type Msg = { id: string; type: MsgType; q?: string; opts?: string[]; mode
 // Home feed posts (Twitter-like, text only). Anon posts carry a one-off alias + seed and never a name;
 // named posts carry only the name. likes is a count only, never who.
 export type Circle = 'friends' | 'community';
-export type Post = { id: string; text: string; ts: number; mode: 'anon' | 'named'; circle: Circle; likes: number; alias?: string; seed?: number; name?: string; mine?: boolean };
+export type Post = { id: string; text: string; ts: number; mode: 'anon' | 'named'; circle: Circle; likes: number; alias?: string; seed?: number; name?: string; mine?: boolean; replies?: number; reports?: number };
+// Replies on a post: anon replies carry their own alias + seed (one per post per device, never a name);
+// named replies carry only the name.
+export type Reply = { id: string; text: string; ts: number; mode: 'anon' | 'named'; alias?: string; seed?: number; name?: string; mine?: boolean };
 
 const now = Date.now();
-export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; posts: Post[] } = {
+export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; posts: Post[]; replies: Record<string, Reply[]> } = {
+  replies: {
+    p3: [
+      { id: 'r1', mode: 'named', text: 'yes. I can find a place near Big Sky', ts: now - 4 * 36e5, name: 'Maya' },
+      { id: 'r2', mode: 'anon', text: 'only if there is a hot tub', ts: now - 3 * 36e5, alias: 'Toasty Owl', seed: 1188 },
+    ],
+  },
   posts: [
     { id: 'p1', mode: 'anon', circle: 'friends', text: 'whoever left the last slice of pizza in the fridge: thank you, you are a hero', ts: now - 18 * 6e4, likes: 4, alias: 'Sunny Quokka', seed: 2210 },
     { id: 'p2', mode: 'named', circle: 'community', text: 'Anyone at the office want to do a lunch run to the taco place Friday?', ts: now - 2 * 36e5, likes: 2, name: 'Maya' },
-    { id: 'p3', mode: 'anon', circle: 'friends', text: 'hot take: we should do a cabin trip in February instead of another bar night', ts: now - 5 * 36e5, likes: 7, alias: 'Lunar Gecko', seed: 6731 },
+    { id: 'p3', mode: 'anon', circle: 'friends', text: 'hot take: we should do a cabin trip in February instead of another bar night', ts: now - 5 * 36e5, likes: 7, alias: 'Lunar Gecko', seed: 6731, replies: 2 },
   ],
   chats: {
     ski: { id: 'ski', name: 'Ski trip crew', members: 7, createdAt: now - 864e5, owner: true, count: 3, here: 2, lastText: 'who is actually driving saturday', lastWho: 'Cosmic Walrus', lastTs: now - 4 * 6e4 },

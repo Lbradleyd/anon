@@ -1,23 +1,26 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R } from './theme';
 import { ago, store, type Circle, type Post } from './data';
 import { Avatar } from './Avatar';
 import { Empty } from './Empty';
 import { Initial, Profile } from './Profile';
-import { addPost, delPost, likePost, liked, postWait, setAud, setCircle, state, useStore } from './useStore';
+import { addPost, delPost, likePost, liked, postWait, reportPost, reportedPosts, setAud, setCircle, state, useStore } from './useStore';
+import { Thread } from './Thread';
 
 // Home page (middle tab): a Twitter-like text feed for your circles, matching web's drawHome().
 const CIRC: Record<Circle, string> = { friends: 'Friends', community: 'Community' };
 const MAX = 500;
 
-function PostRow({ p }: { p: Post }) {
+function PostRow({ p, onOpen, onReport }: { p: Post; onOpen: () => void; onReport: () => void }) {
   const [sure, setSure] = useState(false);
   const anon = p.mode === 'anon';
   const lk = !!liked[p.id];
+  const rn = p.replies || 0;
+  const rep = !!reportedPosts[p.id];
   return (
-    <View style={st.post}>
+    <Pressable style={st.post} onPress={onOpen} accessibilityLabel={`Post. ${rn} repl${rn === 1 ? 'y' : 'ies'}. Open replies`}>
       {anon ? (
         <Avatar seed={p.seed || 0} size={42} />
       ) : (
@@ -38,6 +41,10 @@ function PostRow({ p }: { p: Post }) {
             <Text style={[st.heart, lk && { color: C.o2 }]}>{lk ? '♥' : '♡'}</Text>
             <Text style={[st.actT, lk && { color: C.o2 }]}>{p.likes}</Text>
           </Pressable>
+          <Pressable style={st.act} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Reply. ${rn} repl${rn === 1 ? 'y' : 'ies'}`}>
+            <Text style={st.heart}>💬</Text>
+            <Text style={st.actT}>{rn}</Text>
+          </Pressable>
           {p.mine ? (
             <Pressable
               style={st.act}
@@ -50,10 +57,60 @@ function PostRow({ p }: { p: Post }) {
               }}>
               <Text style={[st.actT, sure && { color: C.o2 }]}>{sure ? 'Tap again to delete' : 'Delete'}</Text>
             </Pressable>
-          ) : null}
+          ) : (
+            <Pressable style={st.act} onPress={rep ? undefined : onReport} disabled={rep} accessibilityRole="button">
+              <Text style={st.actT}>{rep ? 'Reported' : 'Report'}</Text>
+            </Pressable>
+          )}
         </View>
       </View>
-    </View>
+    </Pressable>
+  );
+}
+
+const CDESC: Record<Circle, string> = { friends: 'Your close people. The default for most posts.', community: 'Friends of friends and your wider groups.' };
+
+// "Posting to" picker: Friends or Community, remembered for the next post (same as web's audSheet()).
+function AudSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={st.sheet} onPress={onClose}>
+        <Pressable style={st.box} onPress={() => {}}>
+          <Text style={st.sh}>Posting to</Text>
+          <Text style={st.sp}>Only people in this circle see the post. We'll remember your pick.</Text>
+          {(['friends', 'community'] as Circle[]).map((c) => {
+            const on = state.aud === c;
+            return (
+              <Pressable key={c} style={[st.opt, on && { borderColor: C.o }]} onPress={() => { setAud(c); onClose(); }} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={st.optT}>{CIRC[c]}</Text>
+                  <Text style={st.optD}>{CDESC[c]}</Text>
+                </View>
+                <Text style={[st.optT, { color: on ? C.o2 : C.mut }]}>{on ? '●' : '○'}</Text>
+              </Pressable>
+            );
+          })}
+          <Pressable style={[st.ghost, { marginTop: 4, alignItems: 'center' }]} onPress={onClose}><Text style={st.ghostT}>Done</Text></Pressable>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+// Report a post (same as web's reportPost()): quote + Report / Cancel. Only a count is kept, never who.
+function ReportSheet({ p, onClose, onDone }: { p: Post | null; onClose: () => void; onDone: () => void }) {
+  return (
+    <Modal visible={!!p} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={st.sheet} onPress={onClose}>
+        <Pressable style={st.box} onPress={() => {}}>
+          <Text style={st.sh}>Report post?</Text>
+          <Text style={st.sp}>It gets flagged for review. Whoever posted it won't know it was you.</Text>
+          <Text style={st.quote} numberOfLines={4}>{p?.text}</Text>
+          <Pressable style={[st.pri, { alignItems: 'center' }]} onPress={() => { if (p) reportPost(p.id); onDone(); }} accessibilityRole="button"><Text style={st.priT}>Report</Text></Pressable>
+          <Pressable style={[st.ghost, { marginTop: 8, alignItems: 'center' }]} onPress={onClose} accessibilityRole="button"><Text style={st.ghostT}>Cancel</Text></Pressable>
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 }
 
@@ -63,6 +120,9 @@ export function Home() {
   const [text, setText] = useState('');
   const [note, setNote] = useState('');
   const [prof, setProf] = useState(false);
+  const [thread, setThread] = useState<string | null>(null);
+  const [audOpen, setAudOpen] = useState(false);
+  const [rep, setRep] = useState<Post | null>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const noteT = useRef<ReturnType<typeof setTimeout>>(undefined);
   const flash = (m: string) => {
@@ -115,8 +175,8 @@ export function Home() {
           accessibilityLabel="New post"
         />
         <View style={st.crow}>
-          <Pressable style={st.aud} onPress={() => setAud(state.aud === 'friends' ? 'community' : 'friends')} accessibilityRole="button" accessibilityLabel={`Posting to ${CIRC[state.aud]}. Tap to switch circle`}>
-            <Text style={st.audT}>To: {CIRC[state.aud]} ⇄</Text>
+          <Pressable style={st.aud} onPress={() => setAudOpen(true)} accessibilityRole="button" accessibilityLabel={`Posting to ${CIRC[state.aud]}. Tap to choose circle`}>
+            <Text style={st.audT}>To: {CIRC[state.aud]} ▾</Text>
           </Pressable>
           {text.length > 400 ? <Text style={[st.cnt, text.length > 480 && { color: C.o2 }]}>{MAX - text.length} left</Text> : null}
           <View style={st.btns}>
@@ -136,13 +196,15 @@ export function Home() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: ins.top }}>
       <Profile open={prof} onClose={() => setProf(false)} />
-      <FlatList
+      <AudSheet open={audOpen} onClose={() => setAudOpen(false)} />
+      <ReportSheet p={rep} onClose={() => setRep(null)} onDone={() => { setRep(null); flash('Reported. Thanks for keeping it kind.'); }} />
+      {thread ? <Thread pid={thread} onBack={() => setThread(null)} onProfile={() => setProf(true)} /> : <FlatList
         data={list}
         keyExtractor={(p) => p.id}
         ListHeaderComponent={header}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 24 }}
-        renderItem={({ item }) => <PostRow p={item} />}
+        renderItem={({ item }) => <PostRow p={item} onOpen={() => setThread(item.id)} onReport={() => setRep(item)} />}
         ListEmptyComponent={
           <Empty
             icon="📝"
@@ -152,7 +214,7 @@ export function Home() {
             onPress={() => input.current?.focus()}
           />
         }
-      />
+      />}
     </View>
   );
 }
@@ -188,4 +250,12 @@ const st = StyleSheet.create({
   act: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 10 },
   heart: { fontSize: 18, color: C.mut },
   actT: { fontFamily: F[600], fontSize: 14, color: C.mut },
+  sheet: { flex: 1, backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  box: { backgroundColor: C.pane, borderRadius: R, padding: 22, width: '100%', maxWidth: 340 },
+  sh: { fontSize: 20, fontFamily: F[800], color: C.ink, textAlign: 'center' },
+  sp: { color: C.mut, fontFamily: F[400], fontSize: 14, marginTop: 4, marginBottom: 14, textAlign: 'center' },
+  opt: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 12, marginBottom: 8 },
+  optT: { fontFamily: F[700], fontSize: 16, color: C.ink },
+  optD: { fontFamily: F[400], fontSize: 13, color: C.mut, marginTop: 2 },
+  quote: { fontFamily: F[400], fontSize: 14, color: C.ink, backgroundColor: C.soft, borderRadius: 14, padding: 12, marginBottom: 14 },
 });
