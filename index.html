@@ -147,6 +147,9 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .einfo{flex:1;min-width:0}.einfo b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.einfo span{color:var(--mut);font-size:13px}.ego{font-size:12px;font-weight:700;color:var(--o2);flex:none}
 .trip{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px dashed var(--line);border-radius:14px;margin-bottom:8px;font-size:14px}.trip>span:nth-child(2){flex:1;min-width:0}.trip small{color:var(--mut)}
 .sheet.evsh .box{text-align:left;width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto}.sheet.evsh h3{overflow-wrap:anywhere}
+.fday{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:6px;color:var(--ink);font:inherit;font-weight:400;cursor:pointer;min-height:0}.fday:hover{border-color:var(--o)}.fday.best{border-color:var(--o)}
+.fday .fdi{flex:1;min-width:0}.fday .fdi b{font-size:15px}.fday .fdi small{display:block;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fday .fn{font-size:13px;font-weight:700;color:var(--o2);flex:none;text-align:right}
+.fbar{height:6px;border-radius:3px;background:var(--soft);margin-top:5px;overflow:hidden}.fbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--o),var(--o2))}.flist{max-height:46vh;overflow:auto;margin-top:10px}.findbtn{width:100%;margin-bottom:10px}
 .flab{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:10px 0 4px}.frow{display:flex;gap:8px}.frow>*{flex:1;min-width:0}.fchips{display:flex;gap:6px}.fbtns{display:flex;gap:8px;margin-top:16px}.fbtns button{flex:1}
 .rsvp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 8px}.rsvp button{min-height:54px;padding:0 6px;flex-direction:column;background:var(--soft);color:var(--ink);font-size:14px;border-radius:14px;line-height:1.25}.rsvp button small{font-size:12px;font-weight:600;opacity:.8}.rsvp button[aria-pressed=true]{background:var(--o);color:#fff}
 .ckrow{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);cursor:pointer}.ckrow input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--o)}
@@ -792,6 +795,7 @@ function drawCal(){const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now
   body.push(h('div',{className:'csec',id:'awaySec'},h('h3',{},'Who\'s away'),away.length?away.map(tripRow):h('div',{className:'cnone'},'Nobody is away. Tap "I\'m away" when you travel so friends can plan around it.')));
   const me=cals.find(c=>c._id===myCal),others=cals.filter(c=>c._id!==myCal);
   body.push(h('div',{className:'csec',id:'shareSec'},h('h3',{},'Shared calendars',h('button',{id:'shareBtn',on:{click:()=>shareSheet()}},me?'Edit mine':'Share mine')),
+   h('button',{className:'ghost findbtn',id:'findBtn',on:{click:()=>findSheet()}},'🔎 Find a day'),
    me?h('div',{className:'trip mine',id:'myCalRow'},h('span',{ariaHidden:'true'},'🗓️'),h('span',{},h('b',{},'You'),' share with '+(CIRC[me.circle]||'Friends'),h('br'),h('small',{},aheadN(me)+' busy day'+(aheadN(me)===1?'':'s')+' ahead · friends see "Busy" only'))):'',
    others.length?others.map(calRow):h('div',{className:'cnone'},'No one is sharing yet. Share yours so friends can plan around each other.')))}
  const y0=$('#cal .pscroll')?.scrollTop||0,sc=h('div',{className:'pscroll'},h('div',{className:'hcol'},...grid,...body));
@@ -868,6 +872,34 @@ function shareSheet(){if(!myName){toast('Add your name first so friends know who
   h('span',{className:'flab'},'Busy days'),h('div',{className:'minav'},h('button',{type:'button',id:'shPrev',ariaLabel:'Previous month',on:{click:()=>nav(-1)}},'‹'),mlab,h('button',{type:'button',id:'shNext',ariaLabel:'Next month',on:{click:()=>nav(1)}},'›')),mini,cnt,
   h('div',{className:'fbtns'},me?h('button',{className:'ghost',id:'shStop',on:{click:e=>stop(e.currentTarget)}},'Stop sharing'):h('button',{className:'ghost',on:{click:()=>close()}},'Cancel'),h('button',{className:'pri',id:'shSave',on:{click:save}},me?'Save':'Share')));
  draw();const close=calSheet('Share my calendar',box)}
+// Find a day: who in a circle is free each day, from shared calendars' busy days + trips. People = calendars shared with that circle
+// plus anyone with a trip in the range (trips are public). Only names + Busy/away, never what the plan is.
+function freeDays(circ,from,n){const days=[];for(let i=0;i<n;i++){const d=new Date(from+'T12:00');d.setDate(d.getDate()+i);days.push(dkey(d.getTime()))}
+ const last=days[days.length-1],ppl=new Map();
+ for(const c of cals)if((c.circle||'friends')===circ&&c.name)ppl.set(c._id===myCal?'You':c.name,c);
+ for(const t of trips)if(t.to>=from&&t.from<=last&&t.name){const nm=myTrips.includes(t._id)?'You':t.name;if(!ppl.has(nm))ppl.set(nm,null)}
+ const tripsOf=nm=>trips.filter(t=>(myTrips.includes(t._id)?'You':t.name)===nm);
+ const rows=days.map(k=>{const busy=[],away=[];for(const [nm,c] of ppl){if(tripsOf(nm).some(t=>t.from<=k&&k<=t.to))away.push(nm);else if(c?.busy?.includes(k))busy.push(nm)}
+  return {k,busy,away,free:ppl.size-busy.length-away.length}});
+ return {m:ppl.size,rows:rows.sort((a,b)=>b.free-a.free||(a.k<b.k?-1:1))}}
+function findSheet(){const tk=dkey(Date.now());let circ=aud,weeks=2;
+ const from=h('input',{id:'fdFrom',type:'date',min:tk,value:calSel&&calSel>=tk?calSel:tk,ariaLabel:'Starting'});
+ const chips=['friends','community'].map(c=>h('button',{className:'chip',type:'button','data-c':c,'aria-pressed':String(circ===c),on:{click:()=>{circ=c;chips.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===c)));draw()}}},CIRC[c]));
+ const wk=[1,2,3,4].map(w=>h('button',{className:'chip',type:'button','data-w':w,'aria-pressed':String(weeks===w),on:{click:()=>{weeks=w;wk.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.w===w)));draw()}}},w+(w>1?' wks':' wk')));
+ const sum=h('div',{className:'hint',id:'fdSum',style:'white-space:normal;text-align:center;margin-top:10px',ariaLive:'polite'}),list=h('div',{className:'flist',id:'fdList'});
+ const draw=()=>{const f=from.value&&from.value>=tk?from.value:tk,{m,rows}=freeDays(circ,f,weeks*7);
+  if(!m){sum.textContent='';list.replaceChildren(h('div',{className:'cnone',style:'text-align:center'},`No one shares a calendar with ${CIRC[circ]} yet. Share yours and ask friends to share theirs.`),h('button',{className:'pri',style:'width:100%;margin-top:8px',on:{click:()=>{close();shareSheet()}}},'Share mine'));return}
+  const top=rows[0].free;sum.textContent=`${m} ${m>1?'people':'person'} in ${CIRC[circ]} · best days first`;
+  list.replaceChildren(...rows.map(r=>{const out=[...r.away.map(n=>n+' (away)'),...r.busy];
+   return h('button',{className:'fday'+(r.free===top&&top>0?' best':''),'data-day':r.k,ariaLabel:`${fmtDay(r.k)}, ${r.free} of ${m} free. Start an event`,on:{click:()=>{close();newEvent(r.k,null,{circle:circ})}}},
+    h('span',{className:'fdi'},h('b',{},fmtDay(r.k)),h('small',{},out.length?'Not free: '+out.join(', '):'Everyone is free'),h('div',{className:'fbar',ariaHidden:'true'},h('i',{style:`width:${Math.round(r.free/m*100)}%`}))),
+    h('span',{className:'fn'},`${r.free} of ${m}`,h('br'),'free'))}))};
+ from.addEventListener('change',draw);
+ const box=h('div',{className:'box'},h('h3',{},'🔎 Find a day'),h('p',{},'See which days most of a circle is free, from shared calendars and trips. Tap a day to start an event.'),
+  h('span',{className:'flab'},'Circle'),h('div',{className:'fchips',role:'group',ariaLabel:'Circle'},chips),
+  h('label',{className:'flab',htmlFor:'fdFrom'},'Starting'),from,h('span',{className:'flab'},'For'),h('div',{className:'fchips',role:'group',ariaLabel:'How long',style:'flex-wrap:wrap'},wk),
+  sum,list);
+ const close=calSheet('Find a day',box);draw()}
 function evSheet(id){evOpen=id;const box=h('div',{className:'box',id:'evBox'});
  const c=calSheet('Event',box,'evview');closeEv=()=>{evOpen=null;closeEv=null;c()};
  box.closest('.sheet').addEventListener('click',()=>{evOpen=null;closeEv=null});drawEvSheet()}

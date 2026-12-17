@@ -26,6 +26,8 @@ export function Calendar() {
   const [newOpen, setNewOpen] = useState<string | null>(null);
   const [tripOpen, setTripOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [findOpen, setFindOpen] = useState(false);
+  const [newPre, setNewPre] = useState<{ circle?: Circle } | undefined>(undefined);
   const [open, setOpen] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const noteT = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -168,6 +170,7 @@ export function Calendar() {
             <Text style={st.sh}>Shared calendars</Text>
             <Pressable style={st.add} onPress={() => (state.myName ? setShareOpen(true) : flash('Add your name first'))}><Text style={st.addT}>{meCal ? 'Edit mine' : 'Share mine'}</Text></Pressable>
           </View>
+          <Pressable style={[st.ghost, { marginBottom: 10 }]} onPress={() => setFindOpen(true)} accessibilityRole="button"><Text style={st.ghostT}>🔎 Find a day</Text></Pressable>
           {meCal ? (
             <View style={[st.trip, { borderStyle: 'solid', borderColor: C.o }]}>
               <Text>🗓️</Text>
@@ -189,11 +192,98 @@ export function Calendar() {
         </View>
       </ScrollView>
       {note ? <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{note}</Text></View> : null}
-      <NewEvent day={newOpen} onClose={() => setNewOpen(null)} onDone={(start, msg) => { const d = new Date(start); setYm({ y: d.getFullYear(), m: d.getMonth() }); setSel(dkey(start)); setNewOpen(null); flash(msg); }} flash={flash} />
+      <NewEvent day={newOpen} pre={newPre} onClose={() => { setNewOpen(null); setNewPre(undefined); }} onDone={(start, msg) => { setNewPre(undefined); const d = new Date(start); setYm({ y: d.getFullYear(), m: d.getMonth() }); setSel(dkey(start)); setNewOpen(null); flash(msg); }} flash={flash} />
       <TripSheet open={tripOpen} start={sel && sel >= tk ? sel : tk} onClose={() => setTripOpen(false)} onDone={() => { setTripOpen(false); flash("Friends will see you're away"); }} />
       <EvSheet e={ev} onClose={() => setOpen(null)} flash={flash} />
+      <FindSheet open={findOpen} start={sel && sel >= tk ? sel : tk} onClose={() => setFindOpen(false)} onShare={() => { setFindOpen(false); if (state.myName) setShareOpen(true); else flash('Add your name first'); }}
+        onPick={(k, c) => { setFindOpen(false); setNewPre({ circle: c }); setNewOpen(k); }} />
       <ShareSheet open={shareOpen} me={meCal || null} onClose={() => setShareOpen(false)} onDone={(m) => { setShareOpen(false); flash(m); }} />
     </View>
+  );
+}
+
+// Find a day (same as web's findSheet): who in a circle is free each day. People = calendars shared with that circle
+// plus anyone with a trip in the range (trips are public). Only names + Busy/away, never what the plan is.
+export function freeDays(cals: Cal[], trips: Trip[], circ: Circle, from: string, n: number) {
+  const days = Array.from({ length: n }, (_, i) => addDays(from, i)), last = days[n - 1];
+  const ppl = new Map<string, Cal | null>();
+  for (const c of cals) if (c.circle === circ && c.name) ppl.set(c.mine ? 'You' : c.name, c);
+  for (const t of trips) if (t.to >= from && t.from <= last && t.name) { const nm = t.mine ? 'You' : t.name; if (!ppl.has(nm)) ppl.set(nm, null); }
+  const rows = days.map((k) => {
+    const busy: string[] = [], away: string[] = [];
+    for (const [nm, c] of ppl) {
+      if (trips.some((t) => (t.mine ? 'You' : t.name) === nm && t.from <= k && k <= t.to)) away.push(nm);
+      else if (c?.busy.includes(k)) busy.push(nm);
+    }
+    return { k, busy, away, free: ppl.size - busy.length - away.length };
+  });
+  return { m: ppl.size, rows: rows.sort((a, b) => b.free - a.free || (a.k < b.k ? -1 : 1)) };
+}
+
+function FindSheet({ open, start, onClose, onShare, onPick }: { open: boolean; start: string; onClose: () => void; onShare: () => void; onPick: (k: string, c: Circle) => void }) {
+  const store = useStore();
+  const tk = dkey(Date.now());
+  const [circ, setCirc] = useState<Circle>(state.aud);
+  const [from, setFrom] = useState(start);
+  const [weeks, setWeeks] = useState(2);
+  const [was, setWas] = useState(open);
+  if (open !== was) { setWas(open); if (open) { setCirc(state.aud); setFrom(start); setWeeks(2); } }
+  const { m, rows } = freeDays(store.cals, store.trips, circ, from, weeks * 7);
+  const top = rows[0]?.free || 0;
+  return (
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={st.sheet} onPress={onClose}>
+        <Pressable style={[st.box, { maxHeight: '92%' }]} onPress={() => {}}>
+          <Text style={st.bh}>🔎 Find a day</Text>
+          <Text style={st.bp}>See which days most of a circle is free, from shared calendars and trips. Tap a day to start an event.</Text>
+          <Text style={st.flab}>Circle</Text>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {(['friends', 'community'] as Circle[]).map((c) => (
+              <Pressable key={c} style={[st.chip, circ === c && { backgroundColor: C.o }]} onPress={() => setCirc(c)} accessibilityRole="radio" accessibilityState={{ checked: circ === c }}>
+                <Text style={[st.chipT, circ === c && { color: '#fff' }]}>{CIRC[c]}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <View style={{ flexDirection: 'row' }}>
+            <Stepper label="Starting" value={fmtDay(from)} onPrev={() => from > tk && setFrom(addDays(from, -1))} onNext={() => setFrom(addDays(from, 1))} />
+          </View>
+          <Text style={st.flab}>For</Text>
+          <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+            {[1, 2, 3, 4].map((w) => (
+              <Pressable key={w} style={[st.chip, weeks === w && { backgroundColor: C.o }]} onPress={() => setWeeks(w)} accessibilityRole="radio" accessibilityState={{ checked: weeks === w }}>
+                <Text style={[st.chipT, weeks === w && { color: '#fff' }]}>{w + (w > 1 ? ' wks' : ' wk')}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {!m ? (
+            <View style={{ marginTop: 12, gap: 8 }}>
+              <Text style={[st.none, { textAlign: 'center' }]}>No one shares a calendar with {CIRC[circ]} yet. Share yours and ask friends to share theirs.</Text>
+              <Pressable style={st.pri} onPress={onShare}><Text style={st.priT}>Share mine</Text></Pressable>
+            </View>
+          ) : (
+            <>
+              <Text style={st.hint} accessibilityLiveRegion="polite">{m} {m > 1 ? 'people' : 'person'} in {CIRC[circ]} · best days first</Text>
+              <ScrollView style={{ marginTop: 10, flexGrow: 0, flexShrink: 1 }}>
+                {rows.map((r) => {
+                  const out = [...r.away.map((n) => n + ' (away)'), ...r.busy];
+                  return (
+                    <Pressable key={r.k} onPress={() => onPick(r.k, circ)} accessibilityRole="button" accessibilityLabel={`${fmtDay(r.k)}, ${r.free} of ${m} free. Start an event`}
+                      style={[st.fday, r.free === top && top > 0 && { borderColor: C.o }]}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={st.et2}><Text style={{ fontFamily: F[700] }}>{fmtDay(r.k)}</Text></Text>
+                        <Text style={st.es} numberOfLines={1}>{out.length ? 'Not free: ' + out.join(', ') : 'Everyone is free'}</Text>
+                        <View style={st.fbar}><View style={[st.fbarI, { width: `${Math.round((r.free / m) * 100)}%` }]} /></View>
+                      </View>
+                      <Text style={st.fn}>{r.free} of {m}{'\n'}free</Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </>
+          )}
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 }
 
@@ -562,6 +652,10 @@ const st = StyleSheet.create({
   elink: { flex: 1, fontFamily: F[400], fontSize: 13, color: C.mut, backgroundColor: C.bg, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 10 },
   outS: { minHeight: 40, paddingHorizontal: 14, borderRadius: 999, borderWidth: 2, borderColor: C.o, justifyContent: 'center' },
   outT: { fontFamily: F[700], fontSize: 14, color: C.o2 },
+  fday: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 10, paddingHorizontal: 12, marginBottom: 6 },
+  fbar: { height: 6, borderRadius: 3, backgroundColor: C.soft, marginTop: 5, overflow: 'hidden' },
+  fbarI: { height: '100%', borderRadius: 3, backgroundColor: C.o },
+  fn: { fontFamily: F[700], fontSize: 13, color: C.o2, textAlign: 'right' },
   toast: { position: 'absolute', bottom: 16, alignSelf: 'center', backgroundColor: C.ink, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
   toastT: { fontFamily: F[600], fontSize: 14, color: C.bg },
 });
