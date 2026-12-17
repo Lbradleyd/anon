@@ -15,6 +15,8 @@ export const roll = () => ({ alias: pick(ADJ) + ' ' + pick(ANI), seed: Math.floo
 // The iOS app also opens anon://join/<code> (src/app/join/[code].tsx).
 export const WEB = 'https://claude.ai/artifact/9S6vo5sqSKc4ayAFgsWoSQ';
 export const linkOf = (code: string) => `${WEB}#join-${code}`;
+// Event links: web opens <artifact>#event-<id>; iOS opens anon://event/<id> (src/app/event/[id].tsx).
+export const evLink = (id: string) => `${WEB}#event-${id}`;
 // Pulls the code out of a pasted invite link (#join-x, ?join=x, /join/x, #c-x) or returns the text as typed.
 export const codeIn = (t: string) => {
   const m = t.trim().match(/(?:#join-|[?&]join=|\/join\/|#c-)([a-z0-9]{4,24})/i);
@@ -39,7 +41,18 @@ export type Reply = { id: string; text: string; ts: number; mode: 'anon' | 'name
 // Calendar events (like Partiful). Hosted as Anon: alias + seed, never a name; hosted as me: name only.
 // RSVPs are counts (going/maybe/cant); a name goes into names[k] only when the person chose "Show my name".
 export type Rsvp = 'going' | 'maybe' | 'cant';
-export type Ev = { id: string; title: string; start: number; place: string; circle: Circle; ts: number; mode: 'anon' | 'named'; alias?: string; seed?: number; name?: string; going: number; maybe: number; cant: number; names: Record<Rsvp, string[]>; mine?: boolean };
+// Partiful-style covers, same keys + colors as web's COVERS. Old events without one show party.
+export type Cover = 'party' | 'outdoors' | 'food' | 'movie' | 'music' | 'chill';
+export const COVERS: Record<Cover, [string, string, string, string]> = {
+  party: ['🎉', 'Party', '#e11d2e', '#3a0610'],
+  outdoors: ['🎿', 'Outdoors', '#ff4d5a', '#16233f'],
+  food: ['🌮', 'Food', '#ff7a45', '#7a0b18'],
+  movie: ['🍿', 'Movie night', '#a50d1c', '#0a0a0a'],
+  music: ['🎶', 'Music', '#ff4d5a', '#4a1450'],
+  chill: ['☕', 'Chill', '#c2410c', '#1c1917'],
+};
+export const cov = (e?: { cover?: Cover } | null) => COVERS[e?.cover || 'party'] || COVERS.party;
+export type Ev = { id: string; title: string; start: number; place: string; circle: Circle; cover?: Cover; ts: number; mode: 'anon' | 'named'; alias?: string; seed?: number; name?: string; going: number; maybe: number; cant: number; names: Record<Rsvp, string[]>; mine?: boolean };
 // "I'm away" trips: always named so friends can plan around each other. from/to are YYYY-MM-DD.
 export type Trip = { id: string; name: string; from: string; to: string; place: string; ts: number; mine?: boolean };
 export const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -49,8 +62,8 @@ const now = Date.now();
 const at = (days: number, h: number) => { const d = new Date(now); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d.getTime(); };
 export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; posts: Post[]; replies: Record<string, Reply[]>; events: Ev[]; trips: Trip[] } = {
   events: [
-    { id: 'e1', title: 'Taco Tuesday', start: at(2, 19), place: 'Los Tacos', circle: 'friends', ts: now - 864e5, mode: 'named', name: 'Maya', going: 4, maybe: 2, cant: 1, names: { going: ['Maya', 'Jake'], maybe: [], cant: [] } },
-    { id: 'e2', title: 'Ski day', start: at(9, 7), place: 'Big Sky', circle: 'community', ts: now - 2 * 864e5, mode: 'anon', alias: 'Lunar Gecko', seed: 6731, going: 6, maybe: 3, cant: 0, names: { going: [], maybe: [], cant: [] } },
+    { id: 'e1', title: 'Taco Tuesday', start: at(2, 19), place: 'Los Tacos', circle: 'friends', cover: 'food', ts: now - 864e5, mode: 'named', name: 'Maya', going: 4, maybe: 2, cant: 1, names: { going: ['Maya', 'Jake'], maybe: [], cant: [] } },
+    { id: 'e2', title: 'Ski day', start: at(9, 7), place: 'Big Sky', circle: 'community', cover: 'outdoors', ts: now - 2 * 864e5, mode: 'anon', alias: 'Lunar Gecko', seed: 6731, going: 6, maybe: 3, cant: 0, names: { going: [], maybe: [], cant: [] } },
   ],
   trips: [{ id: 't1', name: 'Jake', from: dkey(at(4, 12)), to: dkey(at(8, 12)), place: 'Denver', ts: now - 864e5 }],
   replies: {

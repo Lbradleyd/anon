@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from 'react';
-import { store, codeIn, rid, roll, type Chat, type Circle, type Ev, type Msg, type Post, type Reply, type Rsvp, type Trip } from './data';
+import { store, codeIn, rid, roll, type Chat, type Circle, type Cover, type Ev, type Msg, type Post, type Reply, type Rsvp, type Trip } from './data';
 import { preview } from './messages';
 
 // Minimal pub/sub so every screen re-renders when the in-memory store changes.
@@ -41,12 +41,12 @@ export function setAud(c: Circle) {
 }
 
 // Calendar (same as web's newEvent/setRsvp/tripSheet). Events share the post rate limit (3 per minute).
-export function addEvent(mode: 'anon' | 'named', title: string, start: number, place: string, circle: Circle) {
+export function addEvent(mode: 'anon' | 'named', title: string, start: number, place: string, circle: Circle, cover: Cover = 'party') {
   if (postWait()) return null;
   const r = roll();
   const ts = Date.now();
   postLog.push(ts);
-  const base = { id: rid(10), title, start, place, circle, ts, mode, going: 0, maybe: 0, cant: 0, names: { going: [], maybe: [], cant: [] }, mine: true };
+  const base = { id: rid(10), title, start, place, circle, cover, ts, mode, going: 0, maybe: 0, cant: 0, names: { going: [], maybe: [], cant: [] }, mine: true };
   // hosted as Anon: alias + face only; as me: name only. Never both.
   const e: Ev = mode === 'anon' ? { ...base, alias: r.alias, seed: r.seed } : { ...base, name: state.myName };
   store.events = [...store.events, e].sort((a, b) => a.start - b.start);

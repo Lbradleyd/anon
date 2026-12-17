@@ -7,8 +7,8 @@ import { logout, setName, state } from '@/useStore';
 // Profile sheet from the user icon (matches web profile()): initial on orange→pink, masked number, Edit name, Log out.
 export const maskPh = (p: string) => '+1 ••• ••• ' + (p || '').slice(-4);
 
-export function Initial({ size }: { size: number }) {
-  const n = state.user?.name || state.myName || '?';
+export function Initial({ size, name }: { size: number; name?: string }) {
+  const n = name || state.user?.name || state.myName || '?';
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>

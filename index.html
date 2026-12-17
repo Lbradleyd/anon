@@ -148,6 +148,10 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .flab{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:10px 0 4px}.frow{display:flex;gap:8px}.frow>*{flex:1;min-width:0}.fchips{display:flex;gap:6px}.fbtns{display:flex;gap:8px;margin-top:16px}.fbtns button{flex:1}
 .rsvp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 8px}.rsvp button{min-height:54px;padding:0 6px;flex-direction:column;background:var(--soft);color:var(--ink);font-size:14px;border-radius:14px;line-height:1.25}.rsvp button small{font-size:12px;font-weight:600;opacity:.8}.rsvp button[aria-pressed=true]{background:var(--o);color:#fff}
 .ckrow{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);cursor:pointer}.ckrow input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--o)}
+.ecover{position:relative;height:120px;border-radius:18px;margin:-6px -6px 12px;display:grid;place-items:center;overflow:hidden}.ecover .cemo{font-size:58px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}.ecover .cpill{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}.ecover.sm{height:72px}.ecover.sm .cemo{font-size:38px}
+.covs{display:flex;gap:6px;flex-wrap:wrap}.cov{width:44px;height:44px;min-height:0;padding:0;border-radius:12px;font-size:22px;border:2px solid transparent}.cov[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--o2)}
+.guests{margin:12px 0 0;text-align:left}.guests h4{margin:0 0 8px;font-size:15px}.guests h4 small{color:var(--mut);font-weight:600;font-size:12px}.glist{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow:auto}.guest{display:flex;align-items:center;gap:10px;font-size:14px}.guest .nav{width:32px;height:32px;font-size:14px;flex:none}.guest small{display:block;color:var(--mut);font-size:12px}.ganon{background:var(--soft)!important;color:var(--mut)!important}
+.eshare{display:flex;gap:8px;margin-top:12px;align-items:center}.eshare .ilink{flex:1;min-width:0;margin:0;text-align:left}.eshare button{flex:none}
 .edl{margin:6px 0;font-size:15px;display:flex;gap:8px}.edl span:first-child{width:20px;flex:none;text-align:center}.enames{font-size:13px;color:var(--mut);margin:6px 0 0}
 @media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
 </style>
@@ -185,7 +189,7 @@ const roll=()=>({alias:pick(ADJ)+" "+pick(ANI),seed:Math.floor(Math.random()*1e6
 const ago=t=>{if(!t)return'';const s=(Date.now()-t)/1e3;return s<60?'now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':new Date(t).toLocaleDateString([], {month:'short',day:'numeric'})};
 const estate=(icon,title,text,btns=[],err)=>h('div',{className:'estate'+(err?' err':''),role:err?'alert':null},h('div',{className:'ei',ariaHidden:'true'},icon),h('h3',{},title),h('p',{},text),btns.length?h('div',{className:'row'},btns):'');
 const INV_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M19 8v6M16 11h6"/></svg>';
-const toast=m=>{const t=h('div',{className:'toast',role:'status'},m);document.body.append(t);setTimeout(()=>t.remove(),2200)};
+const toast=m=>{document.querySelectorAll('body>.toast').forEach(x=>x.remove());const t=h('div',{className:'toast',role:'status'},m);document.body.append(t);setTimeout(()=>t.remove(),2200)};
 
 // Anon avatar: a seeded face (color, eye style, mouth) drawn in SVG
 const NS="http://www.w3.org/2000/svg";
@@ -210,6 +214,8 @@ const WEB='https://claude.ai/artifact/9S6vo5sqSKc4ayAFgsWoSQ',linkOf=c=>WEB+'#jo
 const codeIn=t=>{t=String(t||'').trim();const m=t.match(/(?:#join-|[?&]join=|\/join\/|#c-)([a-z0-9]{4,24})/i);return (m?m[1]:t).toLowerCase()};
 const hashCode=()=>{const m=location.hash.match(/^#(c|join)-([a-z0-9]{4,24})$/i);if(m)return {code:m[2].toLowerCase(),invited:m[1]==='join'};
  const q=location.search.match(/[?&]join=([a-z0-9]{4,24})/i);return q?{code:q[1].toLowerCase(),invited:true}:null};
+const hashEv=()=>{const m=location.hash.match(/^#event-([A-Za-z0-9_-]{4,40})$/);return m?m[1]:null};
+let pendingEv=hashEv();               // event id this browser arrived at through an event link (#event-<id>)
 let invited=null;                          // chat code this browser arrived at through an invite link
 let reads=ls.get('anon.read',{});         // chatId -> {n,ts} last-read message count + timestamp (this browser only)
 function markRead(id){const c=chats[id];if(!c)return;reads[id]={n:c.count||0,ts:c.lastTs||0};ls.set('anon.read',reads)}
@@ -273,7 +279,7 @@ function gate(){$('.gate')?.remove();let phone='',code='',tries=0,until=0,tick=n
  const s3=()=>{const i=h('input',{id:'nameSet',maxLength:24,value:myName,placeholder:'First name',ariaLabel:'Your name'});const e=h('div',{});
   step('What do friends call you?','Shown only when you tap Send as me. Anon messages never use it.',
    h('form',{on:{submit:ev=>{ev.preventDefault();const n=i.value.trim();if(!n)return e.replaceChildren(err('Add a name'));
-    user={phone:'+1'+phone,name:n,since:Date.now()};ls.set('anon.user',user);myName=n;ls.set('anon.name',n);stop();g.remove();$('#shell').inert=false;drawUser();drawChat();setTab(invited?'msgs':'home');toast(`Welcome, ${n}`)}}},i,e,h('button',{className:'pri',id:'nameGo'},'Start using Anon')))};
+    user={phone:'+1'+phone,name:n,since:Date.now()};ls.set('anon.user',user);myName=n;ls.set('anon.name',n);stop();g.remove();$('#shell').inert=false;drawUser();drawChat();setTab(invited?'msgs':pendingEv?'cal':'home');toast(`Welcome, ${n}`);tryEv()}}},i,e,h('button',{className:'pri',id:'nameGo'},'Start using Anon')))};
  document.body.append(g);s0()}
 function profile(){if(!user)return gate();
  const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
@@ -547,7 +553,7 @@ function evChip(id,rm){const e=events.find(x=>x._id===id),x=rm?h('button',{class
  const p={className:'evchip','data-ev':e._id,on:{click:open,keydown:ev=>{if(!rm&&ev.target===ev.currentTarget&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();openEvent(e._id)}}}};
  if(!rm)Object.assign(p,{role:'link',tabIndex:0,ariaLabel:`Event: ${e.title}, ${fmtWhen(e.start)}. ${n} going. Open on Calendar`});
  return h('div',p,h('span',{className:'edate',ariaHidden:'true'},h('small',{},d.toLocaleDateString([],{month:'short'})),h('b',{},String(d.getDate()))),
-  h('span',{className:'einfo'},h('b',{},e.title),h('span',{},fmtWhen(e.start)+(e.place?' · '+e.place:''))),
+  h('span',{className:'einfo'},h('b',{},cov(e)[0]+' '+e.title),h('span',{},fmtWhen(e.start)+(e.place?' · '+e.place:''))),
   rm?x:h('button',{className:'evgo'+(going?' on':''),type:'button','aria-pressed':String(going),disabled:past,ariaLabel:`Going. ${n} going`,
    on:{click:ev=>{ev.stopPropagation();setRsvp(e,going?null:{k:'going',named:!!myRsvp[e._id]?.named})}}},(going?'✓ Going':mine==='maybe'?'Maybe':mine==='cant'?'Can\'t':'Going')+' · '+n))}
 function openEvent(id){const e=events.find(x=>x._id===id);setTab('cal');if(!e)return toast('That event was deleted');
@@ -559,7 +565,7 @@ function attachSheet(){const tk=dkey(Date.now()),up=events.filter(e=>dkey(e.star
  const box=h('div',{className:'box'},h('h3',{},'Attach an event'),h('p',{},'Your post shows the event with its date and a Going button.'),
   h('div',{className:'atlist',id:'atList'},list.length?list.map(e=>{const d=new Date(e.start);
    return h('button',{className:'ev','data-id':e._id,on:{click:()=>pick(e._id)}},h('span',{className:'edate',ariaHidden:'true'},h('small',{},d.toLocaleDateString([],{month:'short'})),h('b',{},String(d.getDate()))),
-    h('span',{className:'einfo'},h('b',{},e.title),h('span',{},d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(e.place?' · '+e.place:''))),
+    h('span',{className:'einfo'},h('b',{},cov(e)[0]+' '+e.title),h('span',{},d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(e.place?' · '+e.place:''))),
     h('span',{className:'ego'},myEvents.includes(e._id)?'Yours':myRsvp[e._id]?'RSVP\'d':''))}):h('div',{className:'cnone'},'No upcoming events yet. Make one.')),
   h('div',{className:'col'},h('button',{className:'pri',id:'attNew',on:{click:()=>{close();newEvent(null,id=>{attEv=id;drawAtt()})}}},'+ New event'),h('button',{className:'ghost',on:{click:()=>close()}},'Cancel')));
  const close=calSheet('Attach an event',box);(box.querySelector('.ev')||$('#attNew')).focus()}
@@ -663,13 +669,19 @@ async function delPost(p,b){if(!b.dataset.sure){b.dataset.sure='1';b.textContent
 let events=[],trips=[],calErr=false,unsubEv=null,unsubTr=null,calM=null,calSel=null,evOpen=null,closeEv=null;
 let myEvents=ls.get('anon.myevents',[]),myTrips=ls.get('anon.mytrips',[]),myRsvp=ls.get('anon.rsvp',{});
 const RS=[['going','Going'],['maybe','Maybe'],['cant','Can\'t']];
+// Partiful-style covers: events {cover} picks one; old events fall back to party.
+const COVERS={party:['🎉','Party','#e11d2e','#3a0610'],outdoors:['🎿','Outdoors','#ff4d5a','#16233f'],food:['🌮','Food','#ff7a45','#7a0b18'],movie:['🍿','Movie night','#a50d1c','#0a0a0a'],music:['🎶','Music','#ff4d5a','#4a1450'],chill:['☕','Chill','#c2410c','#1c1917']};
+const cov=e=>COVERS[e?.cover]||COVERS.party,covBg=e=>{const c=cov(e);return `background:linear-gradient(135deg,${c[2]},${c[3]})`};
+const evLink=id=>WEB+'#event-'+id;
+function tryEv(){if(!pendingEv||!user||$('.gate')||!db)return;if(!evLoaded)return;const id=pendingEv;pendingEv=null;openEvent(id)}
+let evLoaded=false;
 const pad2=n=>String(n).padStart(2,'0');
 const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
 const fmtDay=k=>new Date(k+'T12:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
 const fmtWhen=t=>new Date(t).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const awayOn=k=>trips.filter(t=>t.from<=k&&k<=t.to);
 function watchCal(){if(!db)return;
- if(!unsubEv)unsubEv=db.collection('events').orderBy('start','asc').limit(300).onSnapshot(s=>{calErr=false;events=s.docs.map(d=>({...d.data(),_id:d.id})).filter(e=>!e.deleted);if(tab==='cal')drawCal();if(tab==='home')drawHome();drawAtt();drawEvSheet()},()=>{calErr=true;unsubEv=null;if(tab==='cal')drawCal()});
+ if(!unsubEv)unsubEv=db.collection('events').orderBy('start','asc').limit(300).onSnapshot(s=>{calErr=false;events=s.docs.map(d=>({...d.data(),_id:d.id})).filter(e=>!e.deleted);evLoaded=true;if(tab==='cal')drawCal();if(tab==='home')drawHome();drawAtt();drawEvSheet();tryEv()},()=>{calErr=true;unsubEv=null;if(tab==='cal')drawCal()});
  if(!unsubTr)unsubTr=db.collection('trips').orderBy('from','asc').limit(200).onSnapshot(s=>{trips=s.docs.map(d=>({...d.data(),_id:d.id})).filter(t=>!t.deleted);if(tab==='cal')drawCal()},()=>{unsubTr=null})}
 function drawCal(){const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now.getMonth()};const {y,m}=calM,tk=dkey(Date.now());
  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),label=new Date(y,m,1).toLocaleDateString([],{month:'long',year:'numeric'});
@@ -698,7 +710,7 @@ function drawCal(){const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now
 function evRow(e){const d=new Date(e.start),mine=myRsvp[e._id]?.k;
  return h('button',{className:'ev','data-id':e._id,on:{click:()=>evSheet(e._id)}},
   h('span',{className:'edate',ariaHidden:'true'},h('small',{},d.toLocaleDateString([],{month:'short'})),h('b',{},String(d.getDate()))),
-  h('span',{className:'einfo'},h('b',{},e.title),h('span',{},d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(e.place?' · '+e.place:'')+' · '+(CIRC[e.circle]||'Friends'))),
+  h('span',{className:'einfo'},h('b',{},cov(e)[0]+' '+e.title),h('span',{},d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(e.place?' · '+e.place:'')+' · '+(CIRC[e.circle]||'Friends'))),
   h('span',{className:'ego'},mine?'You: '+RS.find(r=>r[0]===mine)[1]:`${e.going||0} going`))}
 function tripRow(t){const own=myTrips.includes(t._id);
  return h('div',{className:'trip','data-id':t._id},h('span',{ariaHidden:'true'},'✈️'),h('span',{},h('b',{},t.name),' is away',h('br'),h('small',{},fmtDay(t.from)+(t.to!==t.from?' – '+fmtDay(t.to):'')+(t.place?' · '+t.place:''))),
@@ -706,7 +718,9 @@ function tripRow(t){const own=myTrips.includes(t._id);
 // sheet helper for the calendar forms
 function calSheet(label,box,cls=''){const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
  const sh=h('div',{className:'sheet invite evsh '+cls,role:'dialog',ariaLabel:label,on:{click:close}},box);box.addEventListener('click',e=>e.stopPropagation());document.body.append(sh);document.addEventListener('keydown',esc);return close}
-function newEvent(day,onMade){const tk=dkey(Date.now());let circ=aud;
+function newEvent(day,onMade){const tk=dkey(Date.now());let circ=aud,cover='party';
+ const prev=h('div',{className:'ecover sm',id:'evCovPrev',style:covBg({cover}),ariaHidden:'true'},h('span',{className:'cemo'},cov({cover})[0]));
+ const covs=Object.entries(COVERS).map(([k,[em,l,a,b]])=>h('button',{className:'cov',type:'button','data-cov':k,title:l,ariaLabel:l,'aria-pressed':String(cover===k),style:`background:linear-gradient(135deg,${a},${b})`,on:{click:()=>{cover=k;covs.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.cov===k)));prev.style.cssText=covBg({cover});prev.firstChild.textContent=em}}},em));
  const title=h('input',{id:'evTitle',maxLength:60,placeholder:'Taco night, ski day, birthday…',ariaLabel:'Event title'});
  const date=h('input',{id:'evDate',type:'date',min:tk,value:day||calSel&&calSel>=tk&&calSel||tk,ariaLabel:'Date'}),time=h('input',{id:'evTime',type:'time',value:'19:00',ariaLabel:'Time'});
  const place=h('input',{id:'evPlace',maxLength:60,placeholder:'Where (optional)',ariaLabel:'Place'});
@@ -716,13 +730,14 @@ function newEvent(day,onMade){const tk=dkey(Date.now());let circ=aud;
   if(start<Date.now()-6e4){toast('Pick a time that hasn\'t passed');return time.focus()}
   if(!db)return toast('Still connecting…');if(mode==='named'&&!myName){toast('Add your name first');return profile()}
   const now=Date.now();postLog=postLog.filter(x=>now-x<60000);if(postLog.length>=3)return toast(`Easy there. Try again in ${Math.ceil((postLog[0]+60000-now)/1000)}s.`);
-  const r=roll(),base={title:t,start,place:place.value.trim(),circle:circ,ts:now,mode,going:0,maybe:0,cant:0,names:{going:[],maybe:[],cant:[]}};
+  const r=roll(),base={title:t,start,place:place.value.trim(),circle:circ,cover,ts:now,mode,going:0,maybe:0,cant:0,names:{going:[],maybe:[],cant:[]}};
   // hosted as Anon: one-off alias + face only; as me: name only. Never both.
   const e=mode==='anon'?{...base,alias:r.alias,seed:r.seed}:{...base,name:myName};
   try{const ref=await db.collection('events').add(e);postLog.push(now);if(ref?.id){myEvents=[...myEvents,ref.id].slice(-300);ls.set('anon.myevents',myEvents)}
    const d=new Date(start);calM={y:d.getFullYear(),m:d.getMonth()};calSel=dkey(start);close();drawCal();if(onMade&&ref?.id)onMade(ref.id);toast((mode==='anon'?`Event posted as ${r.alias}`:'Event posted to '+CIRC[circ])+(onMade?' · attached':''))}
   catch(err){toast('Not saved: '+(err.message||err.code||'error'))}};
- const box=h('div',{className:'box'},h('h3',{},'New event'),
+ const box=h('div',{className:'box'},prev,h('h3',{},'New event'),
+  h('span',{className:'flab'},'Cover'),h('div',{className:'covs',role:'group',ariaLabel:'Cover'},covs),
   h('label',{className:'flab',htmlFor:'evTitle'},'What'),title,
   h('div',{className:'frow'},h('div',{},h('label',{className:'flab',htmlFor:'evDate'},'Date'),date),h('div',{},h('label',{className:'flab',htmlFor:'evTime'},'Time'),time)),
   h('label',{className:'flab',htmlFor:'evPlace'},'Where'),place,
@@ -750,16 +765,25 @@ function drawEvSheet(){const box=$('#evBox');if(!box||!evOpen)return;const e=eve
  if(!e)return box.replaceChildren(h('h3',{},'Event not found'),h('p',{},'It may have been deleted.'),done);
  const anon=e.mode==='anon',mine=myRsvp[e._id],own=myEvents.includes(e._id),past=e.start<Date.now()-36e5;
  const ck=h('input',{type:'checkbox',id:'rsvpName',checked:!!mine?.named,on:{change:()=>{if(mine)setRsvp(e,{k:mine.k,named:ck.checked})}}});
- const nm=RS.filter(([k])=>e.names?.[k]?.length).map(([k,l])=>`${l}: ${e.names[k].join(', ')}`);
- box.replaceChildren(h('h3',{},e.title),
+ // guest list: named RSVPs (people who ticked "Show my name") get a face + name; everyone else is one "+N anon" row. Never who.
+ const named=RS.flatMap(([k,l])=>(e.names?.[k]||[]).map(n=>({n,l}))),total=RS.reduce((a,[k])=>a+(e[k]||0),0),anonN=Math.max(0,total-named.length);
+ const url=evLink(e._id),[em]=cov(e);
+ box.replaceChildren(h('div',{className:'ecover',style:covBg(e)},h('span',{className:'cemo',ariaHidden:'true'},em),h('span',{className:'cpill'},CIRC[e.circle]||'Friends')),
+  h('h3',{},e.title),
   h('div',{className:'edl'},h('span',{ariaHidden:'true'},'🕒'),h('span',{},fmtWhen(e.start))),
   e.place?h('div',{className:'edl'},h('span',{ariaHidden:'true'},'📍'),h('span',{},e.place)):'',
   h('div',{className:'edl'},h('span',{ariaHidden:'true'},'👥'),h('span',{},'Open to '+(CIRC[e.circle]||'Friends'))),
   h('div',{className:'edl'},h('span',{ariaHidden:'true'},'🙋'),h('span',{},'Hosted by ',h('b',{},anon?e.alias:e.name),anon?' ':'',anon?h('span',{className:'badge'},'Anon'):'')),
   h('div',{className:'rsvp',role:'group',ariaLabel:'RSVP'},RS.map(([k,l])=>h('button',{'data-k':k,'aria-pressed':String(mine?.k===k),disabled:past,ariaLabel:`${l}. ${e[k]||0}`,on:{click:()=>setRsvp(e,mine?.k===k?null:{k,named:ck.checked})}},l,h('small',{},String(e[k]||0))))),
   h('label',{className:'ckrow'},ck,'Show my name on my RSVP'),
-  h('div',{className:'enames'},nm.length?nm.join(' · '):'Anon RSVPs only add to the count. Nobody sees who.'),
+  h('div',{className:'guests',id:'evGuests'},h('h4',{},'Guests ',h('small',{},`${e.going||0} going · ${e.maybe||0} maybe · ${e.cant||0} can't`)),
+   total?h('div',{className:'glist'},named.map(g=>h('div',{className:'guest'},nameAv(g.n),h('span',{},h('b',{},g.n),h('small',{},g.l)))),
+    anonN?h('div',{className:'guest'},h('div',{className:'nav ganon',ariaHidden:'true'},'?'),h('span',{},h('b',{},`+${anonN} anon`),h('small',{},'Nobody sees who'))):''):h('div',{className:'enames'},'No RSVPs yet. Anon RSVPs only add to the count.')),
+  h('div',{className:'eshare'},h('input',{className:'ilink',id:'evLink',readOnly:true,value:url,ariaLabel:'Event link',on:{focus:x=>x.target.select()}}),h('button',{className:'out',id:'evShare',on:{click:()=>shareEv(e)}},'🔗 Share link')),
   own?h('button',{className:'rdel',id:'evDel',style:'margin-top:10px',on:{click:ev=>delEvent(e,ev.currentTarget)}},'Delete event'):'',done)}
+async function shareEv(e){const url=evLink(e._id);
+ try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:e.title,text:`${e.title} · ${fmtWhen(e.start)}`,url});return}}catch(x){if(x?.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);toast('Event link copied')}catch{$('#evLink')?.select();toast('Copy the link above')}}
 async function setRsvp(e,next){const prev=myRsvp[e._id];
  if(next?.named&&!myName){toast('Add your name first');return profile()}
  if(next?.named)next={...next,name:myName};
@@ -786,9 +810,9 @@ const tb=$('#testBtn');const drawTest=()=>tb.textContent='Test mode: '+(test?'on
 tb.addEventListener('click',()=>{test=!test;ls.set('anon.test',test);drawTest();if(cur)drawChat()});
 $('#userBtn').addEventListener('click',profile);
 document.addEventListener('click',e=>{for(const m of [$('#chatMenu'),$('#plusMenu')])if(m&&!m.contains(e.target))m.hidden=true});
-window.addEventListener('hashchange',()=>{const m=hashCode();if(m&&m.code!==cur){if(m.invited&&!mine[m.code])invited=m.code;go(m.code)}});
+window.addEventListener('hashchange',()=>{const ev=hashEv();if(ev){pendingEv=ev;tryEv();return}const m=hashCode();if(m&&m.code!==cur){if(m.invited&&!mine[m.code])invited=m.code;go(m.code)}});
 for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('click',()=>setTab(b.dataset.tab));
-drawUser();drawFeed();drawChat();setTab(hashCode()?'msgs':tab);if(!user)gate();
+drawUser();drawFeed();drawChat();setTab(hashCode()?'msgs':pendingEv?'cal':tab);if(!user)gate();
 setInterval(()=>{drawFeed()},60000);
 let liveSig='';const liveFeed=()=>{const g=Object.keys(mine).map(id=>liveIn(id)+(typingIn(id)?'t':'')).join();if(g!==liveSig){liveSig=g;drawFeed()}};
 setInterval(()=>{if(room){drawLive();liveFeed()}},2000);

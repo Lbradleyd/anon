@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R } from './theme';
-import { dkey, pad2, type Circle, type Ev, type Rsvp, type Trip } from './data';
+import { COVERS, cov, dkey, evLink, pad2, type Circle, type Cover, type Ev, type Rsvp, type Trip } from './data';
+import { Initial } from './Profile';
 import { addEvent, addTrip, delEvent, delTrip, myRsvp, postWait, setRsvp, state, useStore } from './useStore';
 
 // Calendar page (left tab), like Partiful, matching web's drawCal(): month grid with event dots and "away" days,
@@ -66,7 +68,7 @@ export function Calendar() {
           <Text style={st.eday}>{d.getDate()}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={st.et} numberOfLines={1}>{e.title}</Text>
+          <Text style={st.et} numberOfLines={1}>{cov(e)[0] + ' ' + e.title}</Text>
           <Text style={st.es} numberOfLines={2}>{fmtTime(e.start) + (e.place ? ' · ' + e.place : '') + ' · ' + CIRC[e.circle]}</Text>
         </View>
         <Text style={st.ego}>{mine ? 'You: ' + RS.find((r) => r[0] === mine)![1] : `${e.going} going`}</Text>
@@ -156,6 +158,26 @@ export function Calendar() {
   );
 }
 
+// Cover banner: the event's gradient + big emoji (web's .ecover).
+function CoverArt({ cover, h = 120, pill }: { cover?: Cover; h?: number; pill?: string }) {
+  const [em, , a, b] = cov({ cover });
+  return (
+    <View style={[st.cover, { height: h }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 10 10">
+        <Defs>
+          <LinearGradient id={'cv' + (cover || 'party')} x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={a} />
+            <Stop offset="1" stopColor={b} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="10" height="10" fill={`url(#cv${cover || 'party'})`} />
+      </Svg>
+      <Text style={{ fontSize: h > 90 ? 58 : 38 }}>{em}</Text>
+      {pill ? <View style={st.cpill}><Text style={st.cpillT}>{pill}</Text></View> : null}
+    </View>
+  );
+}
+
 function TwoTap({ label, onDo }: { label: string; onDo: () => void }) {
   const [sure, setSure] = useState(false);
   return (
@@ -184,8 +206,9 @@ export function NewEvent({ day, onClose, onDone, flash }: { day: string | null; 
   const [date, setDate] = useState(day || dkey(Date.now()));
   const [mins, setMins] = useState(19 * 60);
   const [circ, setCirc] = useState<Circle>(state.aud);
+  const [cover, setCover] = useState<Cover>('party');
   const [last, setLast] = useState(day);
-  if (day !== last) { setLast(day); if (day) { setDate(day); setTitle(''); setPlace(''); setMins(19 * 60); setCirc(state.aud); } }
+  if (day !== last) { setLast(day); if (day) { setDate(day); setTitle(''); setPlace(''); setMins(19 * 60); setCirc(state.aud); setCover('party'); } }
   const tk = dkey(Date.now());
   const start = new Date(`${date}T${pad2(Math.floor(mins / 60))}:${pad2(mins % 60)}`).getTime();
   const go = (mode: 'anon' | 'named') => {
@@ -194,14 +217,23 @@ export function NewEvent({ day, onClose, onDone, flash }: { day: string | null; 
     if (start < Date.now() - 6e4) return flash("Pick a time that hasn't passed");
     const wait = postWait();
     if (wait) return flash(`Easy there. Try again in ${wait}s.`);
-    const alias = addEvent(mode, t, start, place.trim(), circ);
+    const alias = addEvent(mode, t, start, place.trim(), circ, cover);
     onDone(start, alias ? `Event posted as ${alias}` : 'Event posted to ' + CIRC[circ]);
   };
   return (
     <Modal visible={!!day} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={st.sheet} onPress={onClose}>
         <Pressable style={st.box} onPress={() => {}}>
+          <CoverArt cover={cover} h={72} />
           <Text style={st.bh}>New event</Text>
+          <Text style={st.flab}>Cover</Text>
+          <View style={st.covs} accessibilityRole="radiogroup">
+            {(Object.keys(COVERS) as Cover[]).map((k) => (
+              <Pressable key={k} onPress={() => setCover(k)} accessibilityRole="radio" accessibilityLabel={COVERS[k][1]} accessibilityState={{ checked: cover === k }} style={[st.cov, { backgroundColor: COVERS[k][2] }, cover === k && st.covOn]}>
+                <Text style={{ fontSize: 22 }}>{COVERS[k][0]}</Text>
+              </Pressable>
+            ))}
+          </View>
           <Text style={st.flab}>What</Text>
           <TextInput style={st.in} value={title} onChangeText={setTitle} maxLength={60} placeholder="Taco night, ski day, birthday…" placeholderTextColor={C.mut} autoFocus />
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -265,7 +297,12 @@ function EvSheet({ e, onClose, flash }: { e: Ev | null; onClose: () => void; fla
   if (e?.id !== id) { setId(e?.id); setNamed(!!(e && myRsvp[e.id]?.named)); }
   if (!e) return null;
   const anon = e.mode === 'anon', past = e.start < Date.now() - 36e5;
-  const nm = RS.filter(([k]) => e.names[k].length).map(([k, l]) => `${l}: ${e.names[k].join(', ')}`);
+  // Guest list: named RSVPs (people who chose "Show my name") get a face + name; the rest is one "+N anon" row. Never who.
+  const guests = RS.flatMap(([k, l]) => e.names[k].map((n) => ({ n, l })));
+  const total = e.going + e.maybe + e.cant, anonN = Math.max(0, total - guests.length);
+  const share = async () => {
+    try { await Share.share({ message: `${e.title} · ${fmtWhen(e.start)}\n${evLink(e.id)}`, url: evLink(e.id) }); } catch { flash('Could not open the share sheet'); }
+  };
   const pick = (k: Rsvp) => {
     if (mine?.k === k) return setRsvp(e.id, null);
     setRsvp(e.id, { k, named });
@@ -274,7 +311,9 @@ function EvSheet({ e, onClose, flash }: { e: Ev | null; onClose: () => void; fla
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={st.sheet} onPress={onClose}>
-        <Pressable style={st.box} onPress={() => {}}>
+        <Pressable style={[st.box, { maxHeight: '92%' }]} onPress={() => {}}>
+          <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
+          <CoverArt cover={e.cover} pill={CIRC[e.circle]} />
           <Text style={[st.bh, { textAlign: 'left' }]}>{e.title}</Text>
           <Text style={st.edl}>🕒  {fmtWhen(e.start)}</Text>
           {e.place ? <Text style={st.edl}>📍  {e.place}</Text> : null}
@@ -295,9 +334,30 @@ function EvSheet({ e, onClose, flash }: { e: Ev | null; onClose: () => void; fla
             <Switch value={named} onValueChange={(v) => { setNamed(v); if (mine) setRsvp(e.id, { k: mine.k, named: v }); }} trackColor={{ true: C.o, false: C.line }} thumbColor="#fff" />
             <Text style={st.ckT}>Show my name on my RSVP</Text>
           </View>
-          <Text style={st.names}>{nm.length ? nm.join(' · ') : 'Anon RSVPs only add to the count. Nobody sees who.'}</Text>
+          <Text style={st.gh}>Guests <Text style={st.ghs}>{`${e.going} going · ${e.maybe} maybe · ${e.cant} can't`}</Text></Text>
+          {total ? (
+            <View style={{ gap: 6 }}>
+              {guests.map((g, i) => (
+                <View key={g.n + i} style={st.guest}>
+                  <Initial name={g.n} size={32} />
+                  <View><Text style={st.gn}>{g.n}</Text><Text style={st.gs}>{g.l}</Text></View>
+                </View>
+              ))}
+              {anonN ? (
+                <View style={st.guest}>
+                  <View style={st.ganon}><Text style={st.ganonT}>?</Text></View>
+                  <View><Text style={st.gn}>+{anonN} anon</Text><Text style={st.gs}>Nobody sees who</Text></View>
+                </View>
+              ) : null}
+            </View>
+          ) : <Text style={st.names}>No RSVPs yet. Anon RSVPs only add to the count.</Text>}
+          <View style={st.eshare}>
+            <Text style={st.elink} numberOfLines={1} selectable>{evLink(e.id)}</Text>
+            <Pressable style={st.outS} onPress={share} accessibilityRole="button" accessibilityLabel="Share event link"><Text style={st.outT}>🔗 Share link</Text></Pressable>
+          </View>
           {e.mine ? <View style={{ marginTop: 10 }}><TwoTap label="Delete event" onDo={() => { delEvent(e.id); onClose(); flash('Event deleted'); }} /></View> : null}
           <Pressable style={[st.ghost, { marginTop: 12, alignItems: 'center' }]} onPress={onClose}><Text style={st.ghostT}>Done</Text></Pressable>
+          </ScrollView>
         </Pressable>
       </Pressable>
     </Modal>
@@ -364,6 +424,23 @@ const st = StyleSheet.create({
   ck: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   ckT: { fontFamily: F[400], fontSize: 14, color: C.mut },
   names: { fontFamily: F[400], fontSize: 13, color: C.mut, marginTop: 6 },
+  cover: { borderRadius: 18, marginBottom: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  cpill: { position: 'absolute', left: 10, top: 10, backgroundColor: 'rgba(0,0,0,.45)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  cpillT: { fontFamily: F[700], fontSize: 12, color: '#fff' },
+  covs: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  cov: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'transparent' },
+  covOn: { borderColor: C.ink },
+  gh: { fontFamily: F[700], fontSize: 15, color: C.ink, marginTop: 12, marginBottom: 8 },
+  ghs: { fontFamily: F[600], fontSize: 12, color: C.mut },
+  guest: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  gn: { fontFamily: F[700], fontSize: 14, color: C.ink },
+  gs: { fontFamily: F[400], fontSize: 12, color: C.mut },
+  ganon: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  ganonT: { fontFamily: F[800], fontSize: 14, color: C.mut },
+  eshare: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
+  elink: { flex: 1, fontFamily: F[400], fontSize: 13, color: C.mut, backgroundColor: C.bg, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 10 },
+  outS: { minHeight: 40, paddingHorizontal: 14, borderRadius: 999, borderWidth: 2, borderColor: C.o, justifyContent: 'center' },
+  outT: { fontFamily: F[700], fontSize: 14, color: C.o2 },
   toast: { position: 'absolute', bottom: 16, alignSelf: 'center', backgroundColor: C.ink, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
   toastT: { fontFamily: F[600], fontSize: 14, color: C.bg },
 });

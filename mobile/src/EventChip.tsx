@@ -1,6 +1,6 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { C, F, R } from './theme';
-import { dkey, store, type Ev } from './data';
+import { cov, dkey, store, type Ev } from './data';
 import { myRsvp, openEvent, setRsvp } from './useStore';
 
 // A post's linked event, matching web's evChip(): date block, title, time · place, a Going toggle with the count.
@@ -32,7 +32,7 @@ export function EventChip({ id, onRemove, flash }: { id: string; onRemove?: () =
         <Text style={st.day}>{d.getDate()}</Text>
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={st.title} numberOfLines={1}>{e.title}</Text>
+        <Text style={st.title} numberOfLines={1}>{cov(e)[0] + ' ' + e.title}</Text>
         <Text style={st.sub} numberOfLines={1}>{fmtShort(e.start)} · {fmtTime(e.start)}{e.place ? ' · ' + e.place : ''}</Text>
       </View>
       {onRemove ? (
@@ -69,7 +69,7 @@ export function AttachSheet({ open, onClose, onPick, onNew }: { open: boolean; o
                     <Text style={st.day}>{d.getDate()}</Text>
                   </View>
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={st.title} numberOfLines={1}>{e.title}</Text>
+                    <Text style={st.title} numberOfLines={1}>{cov(e)[0] + ' ' + e.title}</Text>
                     <Text style={st.sub} numberOfLines={1}>{fmtTime(e.start)}{e.place ? ' · ' + e.place : ''}{yours(e) ? (e.mine ? ' · Yours' : ' · RSVP’d') : ''}</Text>
                   </View>
                 </Pressable>
