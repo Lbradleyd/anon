@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
 import { ago, roll, type Msg } from '@/data';
-import { RX, delMsg, joinChat, markRead, muteAlias, myRx, react, report, send, startLive, state, typing, useStore } from '@/useStore';
+import { RX, delMsg, joinChat, markRead, muteAlias, myRx, react, report, send, sendPoll, startLive, state, typing, useStore } from '@/useStore';
+import { isCard, preview, renderBody } from '@/messages';
 import { qr } from '@/qr';
 
 // Chat screen: header (back, icon, name, member count, Invite), message list, composer
@@ -22,6 +23,9 @@ export default function ChatScreen() {
   const [copied, setCopied] = useState(false);
   const [rep, setRep] = useState<Msg | null>(null);
   const [toast, setToast] = useState('');
+  // + menu and poll composer (question + 2-4 options)
+  const [plus, setPlus] = useState(false);
+  const [poll, setPoll] = useState<{ q: string; opts: string[] } | null>(null);
   // Opening a chat clears its unread pill; leaving it lets the pill count again.
   useEffect(() => {
     markRead(id);
@@ -46,6 +50,14 @@ export default function ChatScreen() {
     if (!t || (mode === 'anon' && !open)) return;
     send(id, mode, t);
     setText('');
+    setTimeout(() => list.current?.scrollToEnd({ animated: true }), 50);
+  };
+
+  const postPoll = (mode: 'anon' | 'named') => {
+    if (!poll || (mode === 'anon' && !open)) return;
+    const err = sendPoll(id, mode, poll.q, poll.opts);
+    if (err) return flash(err);
+    setPoll(null);
     setTimeout(() => list.current?.scrollToEnd({ animated: true }), 50);
   };
 
@@ -110,7 +122,7 @@ export default function ChatScreen() {
             </View>
             <Text style={st.jH}>{own ? 'Message options' : repMine ? 'React' : 'Report message?'}</Text>
             <Text style={st.jP}>{own ? 'You created this chat, so you can remove any message for everyone.' : repMine ? 'Reactions show counts only, never who.' : "The chat creator will review it. The sender won't know it was you."}</Text>
-            <Text style={st.rQuote} numberOfLines={4}>{(rep?.text || '').slice(0, 200) || '(no text)'}</Text>
+            <Text style={st.rQuote} numberOfLines={4}>{(rep ? preview(rep) : '').slice(0, 200) || '(no text)'}</Text>
             {own ? (
               <Pressable
                 style={[st.pri, { alignSelf: 'stretch', flex: 0 }]}
@@ -149,6 +161,54 @@ export default function ChatScreen() {
             </Pressable>
           </Pressable>
         </Pressable>
+      </Modal>
+
+      <Modal visible={!!poll} transparent animationType="fade" onRequestClose={() => setPoll(null)}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <Pressable style={st.iSheet} onPress={() => setPoll(null)}>
+            <Pressable style={[st.iBox, { alignItems: 'stretch' }]} onPress={() => {}} accessibilityLabel="New poll">
+              <Text style={[st.jH, { textAlign: 'left' }]}>New poll</Text>
+              <Text style={[st.jP, { textAlign: 'left' }]}>Votes will show counts only, never who.</Text>
+              <TextInput style={st.pIn} value={poll?.q || ''} onChangeText={(q) => poll && setPoll({ ...poll, q })} placeholder="Ask a question" placeholderTextColor={C.mut} maxLength={140} autoFocus accessibilityLabel="Poll question" />
+              {(poll?.opts || []).map((o, i) => (
+                <View key={i} style={st.pRow}>
+                  <TextInput
+                    style={[st.pIn, { flex: 1 }]}
+                    value={o}
+                    onChangeText={(t) => poll && setPoll({ ...poll, opts: poll.opts.map((x, j) => (j === i ? t : x)) })}
+                    placeholder={'Option ' + (i + 1)}
+                    placeholderTextColor={C.mut}
+                    maxLength={60}
+                    accessibilityLabel={'Option ' + (i + 1)}
+                  />
+                  <Pressable
+                    style={[st.pX, poll!.opts.length <= 2 && { opacity: 0.4 }]}
+                    disabled={poll!.opts.length <= 2}
+                    onPress={() => poll && setPoll({ ...poll, opts: poll.opts.filter((_, j) => j !== i) })}
+                    accessibilityLabel="Remove option">
+                    <Text style={st.ghostT}>×</Text>
+                  </Pressable>
+                </View>
+              ))}
+              {poll && poll.opts.length < 4 ? (
+                <Pressable onPress={() => setPoll({ ...poll, opts: [...poll.opts, ''] })} style={{ alignSelf: 'center', padding: 6 }}>
+                  <Text style={st.linkT}>+ Add option</Text>
+                </Pressable>
+              ) : null}
+              <View style={st.btns}>
+                <Pressable style={[st.pri, !open && { opacity: 0.45 }]} disabled={!open} onPress={() => postPoll('anon')}>
+                  <Text style={st.priT}>Send as Anon</Text>
+                </Pressable>
+                <Pressable style={st.out} onPress={() => postPoll('named')}>
+                  <Text style={st.outT}>Send as me</Text>
+                </Pressable>
+              </View>
+              <Pressable style={[st.jGhost, { flex: 0 }]} onPress={() => setPoll(null)}>
+                <Text style={st.ghostT}>Cancel</Text>
+              </Pressable>
+            </Pressable>
+          </Pressable>
+        </KeyboardAvoidingView>
       </Modal>
 
       {!me ? (
@@ -200,11 +260,11 @@ export default function ChatScreen() {
                   {mu ? <Text style={st.namedTag}> muted </Text> : null} · {ago(m.ts)}
                 </Text>
                 <Pressable
-                  style={[st.b, mine && st.bMe]}
+                  style={isCard(m) ? [st.card, mine && st.cardMe] : [st.b, mine && st.bMe]}
                   onLongPress={() => setRep(m)}
                   delayLongPress={350}
                   accessibilityHint="Long-press to react or for message options">
-                  <Text style={[st.bT, mine && { color: '#fff' }]}>{m.text}</Text>
+                  {renderBody(m, mine)}
                 </Pressable>
                 {RX.some((e) => (m.rx?.[e] || 0) > 0) ? (
                   <View style={[st.rxs, mine && { justifyContent: 'flex-end' }]}>
@@ -235,7 +295,19 @@ export default function ChatScreen() {
             You are <Text style={st.meB}>{me.alias}</Text> here · named as <Text style={st.meB}>{state.myName}</Text>
           </Text>
         </View>
-        <TextInput style={st.input} value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={C.mut} multiline maxLength={1000} />
+        {plus ? (
+          <View style={st.pMenu} accessibilityRole="menu">
+            <Pressable style={st.pItem} onPress={() => (setPlus(false), setPoll({ q: '', opts: ['', ''] }))} accessibilityRole="menuitem">
+              <Text style={st.ghostT}>📊  Poll</Text>
+            </Pressable>
+          </View>
+        ) : null}
+        <View style={st.tRow}>
+        <Pressable style={st.plus} onPress={() => setPlus(!plus)} accessibilityLabel="More: poll" accessibilityState={{ expanded: plus }}>
+          <Text style={st.plusT}>+</Text>
+        </Pressable>
+        <TextInput style={[st.input, { flex: 1 }]} value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={C.mut} multiline maxLength={1000} />
+        </View>
         <View style={st.btns}>
           <Pressable style={[st.pri, !open && { opacity: 0.45 }]} disabled={!open} onPress={() => go('anon')}>
             <Text style={st.priT}>Send as Anon</Text>
@@ -310,5 +382,16 @@ const st = StyleSheet.create({
   rQuote: { alignSelf: 'stretch', fontFamily: F[400], fontSize: 15, color: C.ink, backgroundColor: C.soft, borderRadius: 14, padding: 12, overflow: 'hidden' },
   toast: { position: 'absolute', alignSelf: 'center', backgroundColor: C.ink, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
   toastT: { color: C.bg, fontFamily: F[600], fontSize: 14 },
+  card: { backgroundColor: C.them, borderWidth: 1, borderColor: C.line, borderRadius: 20, borderBottomLeftRadius: 6, paddingHorizontal: 14, paddingVertical: 12 },
+  cardMe: { borderColor: C.o, borderBottomLeftRadius: 20, borderBottomRightRadius: 6 },
+  tRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  plus: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  plusT: { color: C.o2, fontSize: 26, fontFamily: F[700], lineHeight: 28 },
+  pMenu: { alignSelf: 'flex-start', backgroundColor: C.pane, borderWidth: 1, borderColor: C.line, borderRadius: 16, padding: 6 },
+  pItem: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10 },
+  pIn: { backgroundColor: C.bg, borderWidth: 2, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, minHeight: 46, fontFamily: F[400], fontSize: 16, color: C.ink },
+  pRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+  pX: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  linkT: { color: C.o, fontFamily: F[600], fontSize: 14 },
   jGhost: { flex: 1, backgroundColor: C.soft, borderRadius: 999, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
 });

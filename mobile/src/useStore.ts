@@ -1,5 +1,6 @@
 import { useEffect, useReducer } from 'react';
 import { store, rid, roll, type Chat, type Msg } from './data';
+import { preview } from './messages';
 
 // Minimal pub/sub so every screen re-renders when the in-memory store changes.
 const subs = new Set<() => void>();
@@ -106,20 +107,35 @@ export function react(chat: string, mid: string, e: string) {
   emit();
 }
 
-export function send(id: string, mode: 'anon' | 'named', text: string) {
+type Body = Pick<Msg, 'type' | 'text' | 'q' | 'opts'>;
+// One write path for every message type (same as web's post()).
+function post(id: string, mode: 'anon' | 'named', body: Body) {
   const me = store.mine[id];
   const ts = Date.now();
   // anon carries only the per-chat alias; named carries only the name. Never both.
   const m: Msg =
     mode === 'anon'
-      ? { id: rid(10), type: 'text', mode, text, ts, aid: me.mid, alias: me.alias, seed: me.seed }
-      : { id: rid(10), type: 'text', mode, text, ts, name: state.myName, mine: true };
+      ? { id: rid(10), ...body, mode, ts, aid: me.mid, alias: me.alias, seed: me.seed }
+      : { id: rid(10), ...body, mode, ts, name: state.myName, mine: true };
   store.msgs[id] = [...(store.msgs[id] || []), m];
   const c = store.chats[id];
-  Object.assign(c, { lastText: text.slice(0, 80), lastWho: mode === 'anon' ? me.alias : state.myName, lastTs: ts, count: (c.count || 0) + 1 });
+  Object.assign(c, { lastText: preview(m).slice(0, 80), lastWho: mode === 'anon' ? me.alias : state.myName, lastTs: ts, count: (c.count || 0) + 1 });
   if (openChat === id) reads[id] = c.count || 0;
   typing[id] = false;
   emit();
+}
+export function send(id: string, mode: 'anon' | 'named', text: string) {
+  post(id, mode, { type: 'text', text });
+}
+// Poll: question + 2-4 distinct options. Returns an error message, or '' when posted.
+export function sendPoll(id: string, mode: 'anon' | 'named', q: string, raw: string[]) {
+  const opts = raw.map((o) => o.trim()).filter(Boolean);
+  q = q.trim();
+  if (!q) return 'Add a question';
+  if (opts.length < 2) return 'Add at least 2 options';
+  if (new Set(opts.map((o) => o.toLowerCase())).size !== opts.length) return 'Options need to be different';
+  post(id, mode, { type: 'poll', q, opts: opts.slice(0, 4), text: q });
+  return '';
 }
 
 // ---- Live feed (front end only) ----

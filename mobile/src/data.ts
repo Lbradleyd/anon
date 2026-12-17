@@ -4,6 +4,7 @@
 //   member  { mid, alias, seed }            (this device's identity in that chat)
 //   message anon:  { type, mode:'anon',  text, ts, aid, alias, seed }
 //           named: { type, mode:'named', text, ts, name, mine }
+//   type 'text' uses text; type 'poll' adds q + opts (2-4) and keeps text = q as a preview (see src/messages.tsx)
 // Anon messages never carry a name; named ones never carry an alias.
 
 const ADJ = 'Velvet Neon Sunny Cosmic Quiet Spicy Lucky Fuzzy Brave Sly Mellow Zesty Rogue Misty Golden Turbo Witty Bold Chill Wild Lunar Pixel Toasty Swift Jolly Snowy Crispy Breezy Sneaky Dapper'.split(' ');
@@ -15,7 +16,8 @@ export const rid = (n: number) => Array.from({ length: n }, () => 'abcdefghijkmn
 // count = messages ever sent (drives unread pills); here = other people in the chat right now (simulated live presence).
 export type Chat = { id: string; name: string; members: number; lastText?: string; lastWho?: string; lastTs?: number; createdAt: number; owner?: boolean; muted?: string[]; count?: number; here?: number };
 export type Me = { mid: string; alias: string; seed: number };
-export type Msg = { id: string; type: 'text'; mode: 'anon' | 'named'; text: string; ts: number; aid?: string; alias?: string; seed?: number; name?: string; mine?: boolean; deleted?: boolean; rx?: Record<string, number> };
+export type MsgType = 'text' | 'poll' | (string & {});
+export type Msg = { id: string; type: MsgType; q?: string; opts?: string[]; mode: 'anon' | 'named'; text: string; ts: number; aid?: string; alias?: string; seed?: number; name?: string; mine?: boolean; deleted?: boolean; rx?: Record<string, number> };
 
 const now = Date.now();
 export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]> } = {
@@ -23,7 +25,7 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
     ski: { id: 'ski', name: 'Ski trip crew', members: 7, createdAt: now - 864e5, owner: true, count: 3, here: 2, lastText: 'who is actually driving saturday', lastWho: 'Cosmic Walrus', lastTs: now - 4 * 6e4 },
     rm: { id: 'rm', name: 'Roommates', members: 3, createdAt: now - 3 * 864e5, count: 1, lastText: 'dishes. again.', lastWho: 'Jake', lastTs: now - 2 * 36e5 },
     // Not joined yet: try the join card with code "fridaynight".
-    fridaynight: { id: 'fridaynight', name: 'Friday night', members: 6, createdAt: now - 2 * 864e5, count: 1, here: 1, lastText: 'karaoke or bowling', lastWho: 'Neon Badger', lastTs: now - 50 * 6e4 },
+    fridaynight: { id: 'fridaynight', name: 'Friday night', members: 6, createdAt: now - 2 * 864e5, count: 2, here: 1, lastText: '📊 Friday plan?', lastWho: 'Neon Badger', lastTs: now - 50 * 6e4 },
   },
   mine: {
     ski: { mid: 'me1', alias: 'Velvet Otter', seed: 4242 },
@@ -35,7 +37,10 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
       { id: 'b', type: 'text', mode: 'named', text: 'I can drive if someone covers gas', ts: now - 12 * 6e4, name: 'Bradley', mine: true },
       { id: 'c', type: 'text', mode: 'anon', text: 'who is actually driving saturday', ts: now - 4 * 6e4, aid: 'x2', alias: 'Cosmic Walrus', seed: 5120 },
     ],
-    fridaynight: [{ id: 'e', type: 'text', mode: 'anon', text: 'karaoke or bowling', ts: now - 50 * 6e4, aid: 'x3', alias: 'Neon Badger', seed: 3301 }],
+    fridaynight: [
+      { id: 'e', type: 'text', mode: 'anon', text: 'karaoke or bowling', ts: now - 55 * 6e4, aid: 'x3', alias: 'Neon Badger', seed: 3301 },
+      { id: 'f', type: 'poll', mode: 'anon', q: 'Friday plan?', opts: ['Karaoke', 'Bowling', 'Both, obviously'], text: 'Friday plan?', ts: now - 50 * 6e4, aid: 'x3', alias: 'Neon Badger', seed: 3301 },
+    ],
     rm: [{ id: 'd', type: 'text', mode: 'named', text: 'dishes. again.', ts: now - 2 * 36e5, name: 'Jake' }],
   },
 };
