@@ -1,12 +1,30 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { C, HUES, MIN, R, F } from '@/theme';
 import { ago } from '@/data';
 import { Initial, Profile } from '@/Profile';
-import { createChat, openCode, setTest, state, useStore } from '@/useStore';
+import { createChat, markRead, openCode, setTest, startLive, state, typing, unread, useStore } from '@/useStore';
+
+// Unread count pill: orange→pink gradient, matching web's .un.
+function Pill({ n }: { n: number }) {
+  return (
+    <View style={st.un}>
+      <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 10 10">
+        <Defs>
+          <LinearGradient id="un" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#ff5a1f" />
+            <Stop offset="1" stopColor="#ff2e7e" />
+          </LinearGradient>
+        </Defs>
+        <Rect width="10" height="10" fill="url(#un)" />
+      </Svg>
+      <Text style={st.unT}>{n > 99 ? '99+' : n}</Text>
+    </View>
+  );
+}
 
 // Home feed: brand header with a compact compose (pencil) button that opens a new-chat row, join-by-code row, chat list.
 export default function Feed() {
@@ -16,6 +34,11 @@ export default function Feed() {
   const [code, setCode] = useState('');
   const [prof, setProf] = useState(false);
   const [compose, setCompose] = useState(false);
+  // Back on the feed: no chat is open, so pills count again. Start the simulated live activity once.
+  useEffect(() => {
+    markRead(null);
+    startLive();
+  }, []);
   const ids = Object.keys(s.mine)
     .filter((id) => s.chats[id])
     .sort((a, b) => (s.chats[b].lastTs || s.chats[b].createdAt) - (s.chats[a].lastTs || s.chats[a].createdAt));
@@ -92,22 +115,31 @@ export default function Feed() {
           const c = s.chats[id];
           let n = 0;
           for (const ch of id) n += ch.charCodeAt(0);
+          const u = unread(id);
+          const live = (c.here || 0) > 0;
           return (
-            <Pressable style={({ pressed }) => [st.card, pressed && { backgroundColor: C.soft }]} onPress={() => router.push(`/chat/${id}`)}>
-              <View style={[st.gi, { backgroundColor: HUES[n % HUES.length] }]}>
-                <Text style={st.giT}>{c.name.trim()[0].toUpperCase()}</Text>
+            <Pressable
+              style={({ pressed }) => [st.card, pressed && { backgroundColor: C.soft }]}
+              onPress={() => router.push(`/chat/${id}`)}
+              accessibilityLabel={`${c.name}${u ? `, ${u} unread` : ''}${live ? ', live now' : ''}`}>
+              <View>
+                <View style={[st.gi, { backgroundColor: HUES[n % HUES.length] }]}>
+                  <Text style={st.giT}>{c.name.trim()[0].toUpperCase()}</Text>
+                </View>
+                {live ? <View style={st.live} /> : null}
               </View>
               <View style={{ flex: 1 }}>
                 <View style={st.t}>
-                  <Text style={st.cname} numberOfLines={1}>{c.name}</Text>
+                  <Text style={[st.cname, u > 0 && { fontFamily: F[800] }]} numberOfLines={1}>{c.name}</Text>
                   <Text style={st.tm}>{ago(c.lastTs || c.createdAt)}</Text>
                 </View>
-                <Text style={st.p} numberOfLines={1}>
+                <Text style={[st.p, u > 0 && { color: C.ink }]} numberOfLines={1}>
                   {c.members < MIN ? <Text style={st.badge}> {c.members}/{MIN} to unlock </Text> : null}
                   {c.members < MIN ? ' ' : ''}
-                  {c.lastText ? `${c.lastWho}: ${c.lastText}` : 'No messages yet'}
+                  {typing[id] ? 'someone is typing…' : c.lastText ? `${c.lastWho}: ${c.lastText}` : 'No messages yet'}
                 </Text>
               </View>
+              {u > 0 ? <Pill n={u} /> : null}
             </Pressable>
           );
         }}
@@ -141,5 +173,8 @@ const st = StyleSheet.create({
   cname: { fontFamily: F[700], fontSize: 16, color: C.ink, flexShrink: 1 },
   tm: { color: C.mut, fontFamily: F[400], fontSize: 12 },
   p: { color: C.mut, fontFamily: F[400], fontSize: 14, marginTop: 2 },
+  un: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  unT: { color: '#fff', fontFamily: F[700], fontSize: 12 },
+  live: { position: 'absolute', right: -2, bottom: -2, width: 14, height: 14, borderRadius: 7, backgroundColor: C.o2, borderWidth: 2.5, borderColor: C.pane },
   badge: { color: C.o, backgroundColor: C.soft, fontFamily: F[600], fontSize: 12 },
 });

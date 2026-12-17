@@ -12,17 +12,18 @@ const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 export const roll = () => ({ alias: pick(ADJ) + ' ' + pick(ANI), seed: Math.floor(Math.random() * 1e6) });
 export const rid = (n: number) => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
 
-export type Chat = { id: string; name: string; members: number; lastText?: string; lastWho?: string; lastTs?: number; createdAt: number; owner?: boolean; muted?: string[] };
+// count = messages ever sent (drives unread pills); here = other people in the chat right now (simulated live presence).
+export type Chat = { id: string; name: string; members: number; lastText?: string; lastWho?: string; lastTs?: number; createdAt: number; owner?: boolean; muted?: string[]; count?: number; here?: number };
 export type Me = { mid: string; alias: string; seed: number };
 export type Msg = { id: string; type: 'text'; mode: 'anon' | 'named'; text: string; ts: number; aid?: string; alias?: string; seed?: number; name?: string; mine?: boolean; deleted?: boolean; rx?: Record<string, number> };
 
 const now = Date.now();
 export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]> } = {
   chats: {
-    ski: { id: 'ski', name: 'Ski trip crew', members: 7, createdAt: now - 864e5, owner: true, lastText: 'who is actually driving saturday', lastWho: 'Cosmic Walrus', lastTs: now - 4 * 6e4 },
-    rm: { id: 'rm', name: 'Roommates', members: 3, createdAt: now - 3 * 864e5, lastText: 'dishes. again.', lastWho: 'Jake', lastTs: now - 2 * 36e5 },
+    ski: { id: 'ski', name: 'Ski trip crew', members: 7, createdAt: now - 864e5, owner: true, count: 3, here: 2, lastText: 'who is actually driving saturday', lastWho: 'Cosmic Walrus', lastTs: now - 4 * 6e4 },
+    rm: { id: 'rm', name: 'Roommates', members: 3, createdAt: now - 3 * 864e5, count: 1, lastText: 'dishes. again.', lastWho: 'Jake', lastTs: now - 2 * 36e5 },
     // Not joined yet: try the join card with code "fridaynight".
-    fridaynight: { id: 'fridaynight', name: 'Friday night', members: 6, createdAt: now - 2 * 864e5, lastText: 'karaoke or bowling', lastWho: 'Neon Badger', lastTs: now - 50 * 6e4 },
+    fridaynight: { id: 'fridaynight', name: 'Friday night', members: 6, createdAt: now - 2 * 864e5, count: 1, here: 1, lastText: 'karaoke or bowling', lastWho: 'Neon Badger', lastTs: now - 50 * 6e4 },
   },
   mine: {
     ski: { mid: 'me1', alias: 'Velvet Otter', seed: 4242 },

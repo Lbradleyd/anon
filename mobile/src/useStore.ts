@@ -115,6 +115,63 @@ export function send(id: string, mode: 'anon' | 'named', text: string) {
       ? { id: rid(10), type: 'text', mode, text, ts, aid: me.mid, alias: me.alias, seed: me.seed }
       : { id: rid(10), type: 'text', mode, text, ts, name: state.myName, mine: true };
   store.msgs[id] = [...(store.msgs[id] || []), m];
-  Object.assign(store.chats[id], { lastText: text.slice(0, 80), lastWho: mode === 'anon' ? me.alias : state.myName, lastTs: ts });
+  const c = store.chats[id];
+  Object.assign(c, { lastText: text.slice(0, 80), lastWho: mode === 'anon' ? me.alias : state.myName, lastTs: ts, count: (c.count || 0) + 1 });
+  if (openChat === id) reads[id] = c.count || 0;
+  typing[id] = false;
   emit();
+}
+
+// ---- Live feed (front end only) ----
+// Unread: this device keeps the message count it last saw per chat; the pill shows the difference.
+// Sample start: one unread in Ski trip crew, Roommates read.
+export const reads: Record<string, number> = { ski: 2, rm: 1 };
+let openChat: string | null = null;
+export function unread(id: string) {
+  const c = store.chats[id];
+  if (!c || id === openChat) return 0;
+  return Math.max(0, (c.count || 0) - (reads[id] ?? (c.count || 0)));
+}
+export function markRead(id: string | null) {
+  openChat = id;
+  if (id && store.chats[id]) reads[id] = store.chats[id].count || 0;
+  emit();
+}
+
+// "Someone is typing…": who is never known, only that someone in this chat is.
+// Simulated here: people present in a chat (chat.here > 0) type now and then, and
+// sometimes post, which bumps the feed order and unread pills.
+export const typing: Record<string, boolean> = {};
+const SIM = ['ok but hear me out', 'lol no', 'who is bringing snacks', 'this is the best chat', 'not me reading this at work', 'vote: tacos?', 'wait what happened', '👀'];
+let simOn = false;
+export function startLive() {
+  if (simOn) return;
+  simOn = true;
+  let tick = 0;
+  setInterval(() => {
+    tick++;
+    for (const id of Object.keys(store.mine)) {
+      const c = store.chats[id];
+      if (!c?.here) continue;
+      const k = (tick + id.length) % 6;
+      if (k === 0) typing[id] = true;
+      else if (k === 1 && typing[id]) {
+        typing[id] = false;
+        if (tick % 4 === 1) simPost(id);
+      } else typing[id] = false;
+    }
+    emit();
+  }, 2500);
+}
+function simPost(id: string) {
+  const c = store.chats[id];
+  const prev = (store.msgs[id] || []).filter((m) => m.mode === 'anon' && m.aid !== store.mine[id]?.mid);
+  const who = prev.length ? prev[Math.floor(Math.random() * prev.length)] : { aid: rid(12), ...roll() };
+  const ts = Date.now();
+  const text = SIM[Math.floor(Math.random() * SIM.length)];
+  // Anon: alias only, never a name.
+  const m: Msg = { id: rid(10), type: 'text', mode: 'anon', text, ts, aid: who.aid, alias: who.alias, seed: who.seed };
+  store.msgs[id] = [...(store.msgs[id] || []), m];
+  Object.assign(c, { lastText: text, lastWho: who.alias, lastTs: ts, count: (c.count || 0) + 1 });
+  if (openChat === id) reads[id] = c.count || 0;
 }

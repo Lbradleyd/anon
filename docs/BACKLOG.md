@@ -8,7 +8,6 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[both]` **Live feed** (Roadmap 2): iOS unread counts (gradient pill + bold title, cleared on open, matching web); a Live dot on feed cards when someone is in the chat; an anonymous "someone is typing…" line in the chat (web via the room capability, iOS simulated from the sample store); feed sorted by latest activity. Done when: with two browser tabs in one chat, typing in one shows "someone is typing…" in the other with no name, the feed card shows Live, and unread pills behave the same on web and iOS.
 - [ ] `[both]` **Game platform + polls, part 1** (Roadmap 3): a message-type registry (`text`, `poll`, placeholder for unknown types) with the same shape on web and iOS; a + button in the composer with "Poll" that posts a question with 2-4 options; a poll card bubble. Done when: a poll can be posted anonymously or named and renders as a card on both apps.
 - [ ] `[both]` **Polls, part 2** (Roadmap 3): one vote per alias, change your vote, counts and bars only (never who voted), creator can close a poll. Done when: votes from two tabs add up correctly and nothing in the stored vote links to a member id.
 - [ ] `[both]` **Chat info screen** (Roadmap 4): tap the chat title → member count and gate progress, your alias + avatar, Invite, Rename (creator only), Leave chat; iOS gets the ⋯ menu (Test mode + Invite) matching web. Done when: every item works on both apps and leaving removes the chat from your feed.
@@ -25,6 +24,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-16 `[both]` Live feed: Live dot on feed cards, anonymous "someone is typing…" (web via room presence, iOS simulated), "N here now" in the chat header, iOS unread pills + bold titles cleared on open, feed sorted by latest activity.
 - [x] 2026-12-16 `[web]` Unread counts, part 1: chat doc keeps a message `count`; this browser stores last-read count/ts per chat; feed cards show a gradient count pill + bold title, cleared on open.
 - [x] 2026-12-16 `[ios]` Anonymous reactions, part 2: long-press sheet gets the 6-emoji row; count pills under bubbles, tap to toggle, matching web.
 - [x] 2026-12-16 `[web]` Anonymous reactions, part 1: ⋯ / right-click / long-press sheet opens with 6 emoji; count pills under bubbles (counts only, never who), tap to toggle.

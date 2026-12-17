@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
 import { ago, roll, type Msg } from '@/data';
-import { RX, delMsg, joinChat, muteAlias, myRx, react, report, send, state, useStore } from '@/useStore';
+import { RX, delMsg, joinChat, markRead, muteAlias, myRx, react, report, send, startLive, state, typing, useStore } from '@/useStore';
 import { qr } from '@/qr';
 
 // Chat screen: header (back, icon, name, member count, Invite), message list, composer
@@ -22,6 +22,12 @@ export default function ChatScreen() {
   const [copied, setCopied] = useState(false);
   const [rep, setRep] = useState<Msg | null>(null);
   const [toast, setToast] = useState('');
+  // Opening a chat clears its unread pill; leaving it lets the pill count again.
+  useEffect(() => {
+    markRead(id);
+    startLive();
+    return () => markRead(null);
+  }, [id]);
   const flash = (t: string) => (setToast(t), setTimeout(() => setToast(''), 2200));
   const c = s.chats[id];
   const me = s.mine[id];
@@ -56,6 +62,7 @@ export default function ChatScreen() {
           <Text style={st.h2} numberOfLines={1}>{c.name}</Text>
           <Text style={st.sub}>
             {n} member{n === 1 ? '' : 's'} · {n < MIN ? `${MIN - n} more to unlock anon` : 'anon unlocked'}
+            {c.here ? <Text style={{ color: C.o2 }}>{`  ● ${c.here} here now`}</Text> : null}
           </Text>
         </View>
         <Pressable style={st.ghost} onPress={() => (setCopied(false), setInv(true))} accessibilityLabel="Invite friends">
@@ -217,6 +224,10 @@ export default function ChatScreen() {
         }}
       />
 
+      {/* Never says who: only that someone in this chat is typing. */}
+      <Text style={[st.typing, !typing[id] && { opacity: 0 }]} accessibilityLiveRegion="polite">
+        {typing[id] ? 'someone is typing…' : ' '}
+      </Text>
       <View style={[st.comp, { paddingBottom: ins.bottom + 10 }]}>
         <View style={st.meRow}>
           <Avatar seed={me.seed} size={26} />
@@ -258,6 +269,7 @@ const st = StyleSheet.create({
   giT: { color: '#fff', fontFamily: F[800], fontSize: 17 },
   h2: { fontSize: 18, fontFamily: F[800], color: C.ink },
   sub: { fontFamily: F[400], fontSize: 13, color: C.mut },
+  typing: { fontFamily: F[600], fontSize: 13, color: C.mut, fontStyle: 'italic', paddingHorizontal: 18, paddingBottom: 4 },
   ghost: { backgroundColor: C.soft, borderRadius: 999, minHeight: 40, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center' },
   ghostT: { color: C.ink, fontFamily: F[600] },
   sys: { alignSelf: 'center', fontFamily: F[400], fontSize: 13, color: C.mut, backgroundColor: C.soft, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, overflow: 'hidden' },

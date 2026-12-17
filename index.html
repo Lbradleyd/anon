@@ -49,7 +49,10 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .empty{color:var(--mut);font-size:14px;padding:12px 10px;text-align:center}
 .chat{display:flex;flex-direction:column;height:100%;overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
 .chead{display:flex;align-items:center;gap:10px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px 16px;border-bottom:1px solid var(--line);background:var(--pane)}
-.chead h2{font-size:19px}.chead .sub{font-size:13px;color:var(--mut)}
+.chead h2{font-size:19px}.chead .sub{font-size:13px;color:var(--mut)}.chead .here{color:var(--o2,#ff4d5a);font-weight:600}
+.lwrap{position:relative;flex:none}.ldot{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:#ff4d5a;border:2.5px solid var(--pane);animation:lpulse 2s ease-in-out infinite}
+@keyframes lpulse{50%{box-shadow:0 0 0 4px rgba(255,77,90,.25)}}@media (prefers-reduced-motion:reduce){.ldot{animation:none}}
+.typing{font-size:13px;font-style:italic;font-weight:600;color:var(--mut);padding:0 18px 4px;min-height:21px}.card .p.ty{font-style:italic}
 .back{padding:0 12px;background:var(--soft)}
 .mwrap{position:relative}.mbtn{padding:0 12px;font-size:20px;line-height:1}.cmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:190px;background:var(--pane);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column}.cmenu[hidden]{display:none}.cmenu button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;color:inherit;font:inherit;cursor:pointer}.cmenu button:hover{background:var(--soft)}
 .msgs{flex:1;overflow-y:auto;padding:18px max(16px,3vw);display:flex;flex-direction:column;gap:10px}
@@ -148,6 +151,17 @@ let user=ls.get('anon.user',null);         // {phone,name,since} — UI-only log
 let test=ls.get('anon.test',false);
 let reads=ls.get('anon.read',{});         // chatId -> {n,ts} last-read message count + timestamp (this browser only)
 function markRead(id){const c=chats[id];if(!c)return;reads[id]={n:c.count||0,ts:c.lastTs||0};ls.set('anon.read',reads)}
+// ---- live: who is in a chat right now (room presence). Presence carries only a hashed chat tag and a typing flag: never a name, alias or member id. ----
+let room=null,peers=[],typingOff=0,typingAt=0;
+function tagOf(id){let a=0x811c9dc5,b=0x01000193^0x5bd1e995;const t='anon-live:'+id;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,0x5bd1e995)^(b>>>13)}return (a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0')}
+const others=id=>{const t=tagOf(id);return peers.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence?.chat===t)};
+const liveIn=id=>others(id).length;
+const typingIn=id=>others(id).some(p=>p.presence?.typing&&Date.now()-(p.updatedAt||0)<6000);
+function setPresence(patch){room?.presence(patch).catch(()=>{})}
+function typingPing(){const v=$('#msgText')?.value.trim();clearTimeout(typingOff);if(!v){if(typingAt){typingAt=0;setPresence({typing:false})}return}
+ if(Date.now()-typingAt>2000){typingAt=Date.now();setPresence({typing:true,at:typingAt})}typingOff=setTimeout(()=>{typingAt=0;setPresence({typing:false})},4000)}
+function drawLive(){const el=$('#typing');if(el)el.textContent=cur&&typingIn(cur)?'someone is typing…':'';
+ const hr=$('#hereNow');if(hr){const k=cur?liveIn(cur):0;hr.textContent=k?` · ● ${k} here now`:''}}
 function unread(id){const c=chats[id],r=reads[id];if(!c||!r||id===cur)return 0;const n=(c.count||0)-r.n;return n>0?n:(c.lastTs||0)>r.ts?1:0}
 const curChat=()=>chats[cur]||{};
 const anonOpen=()=>test||(curChat().members||0)>=MIN;
@@ -193,10 +207,10 @@ const renderBody=m=>(renderers[m.type]||(()=>h('div',{className:'game'},'Unsuppo
 function drawFeed(){const box=$('#chats');box.replaceChildren();
  const ids=Object.keys(mine).filter(id=>chats[id]).sort((a,b)=>(chats[b].lastTs||chats[b].createdAt||0)-(chats[a].lastTs||chats[a].createdAt||0));
  if(!ids.length){box.append(h('div',{className:'empty'},db?'No chats yet. Tap the pencil to start one, or join with a code.':'Connecting…'));return}
- for(const id of ids){const c=chats[id],n=c.members||0,u=unread(id);
-  box.append(h('button',{className:'card'+(id===cur?' on':'')+(u?' unread':''),ariaLabel:u?`${c.name}, ${u} unread`:null,on:{click:()=>go(id)}},chatIcon(c),
+ for(const id of ids){const c=chats[id],n=c.members||0,u=unread(id),lv=liveIn(id),ty=lv&&typingIn(id);
+  box.append(h('button',{className:'card'+(id===cur?' on':'')+(u?' unread':''),ariaLabel:(u||lv)?`${c.name}${u?`, ${u} unread`:''}${lv?', live now':''}`:null,on:{click:()=>go(id)}},h('span',{className:'lwrap'},chatIcon(c),lv?h('span',{className:'ldot',title:'Live: someone is in this chat now'}):''),
    h('div',{style:'flex:1'},h('div',{className:'t'},h('span',{},c.name),h('span',{className:'tm'},ago(c.lastTs||c.createdAt))),
-    h('div',{className:'p'},n<MIN?h('span',{className:'badge'},`${n}/${MIN} to unlock`):'',' ',c.lastText?(c.lastWho||'')+': '+c.lastText:'No messages yet')),u?h('span',{className:'un'},u>99?'99+':String(u)):''))}}
+    h('div',{className:'p'+(ty?' ty':'')},n<MIN?h('span',{className:'badge'},`${n}/${MIN} to unlock`):'',' ',ty?'someone is typing…':c.lastText?(c.lastWho||'')+': '+c.lastText:'No messages yet')),u?h('span',{className:'un'},u>99?'99+':String(u)):''))}}
 
 // ---- chat pane ----
 function chatMenu(){const pop=h('div',{className:'cmenu',id:'chatMenu',role:'menu',hidden:true},
@@ -208,18 +222,18 @@ function drawChat(){const el=$('#chat');$('#app').classList.toggle('inchat',!!cu
  if(!cur){el.replaceChildren(h('div',{className:'welcome'},h('div',{},welcomeArt(),h('h2',{},'Say what you really think'),h('p',{},'Pick a chat on the left, or start one and share the code with at least 4 friends.'))));return}
  const c=curChat(),me=mine[cur],n=c.members||0;
  const head=h('div',{className:'chead'},h('button',{className:'back',ariaLabel:'Back to chats',on:{click:()=>go(null)}},'←'),chatIcon({id:cur,name:c.name||'…'}),
-  h('div',{style:'flex:1'},h('h2',{},c.name||'Loading…'),h('div',{className:'sub'},`${n} member${n===1?'':'s'}`,n<MIN?` · ${MIN-n} more to unlock anon`:' · anon unlocked')),
+  h('div',{style:'flex:1'},h('h2',{},c.name||'Loading…'),h('div',{className:'sub'},`${n} member${n===1?'':'s'}`,n<MIN?` · ${MIN-n} more to unlock anon`:' · anon unlocked',h('span',{className:'here',id:'hereNow'}))),
   h('button',{className:'ghost',on:{click:()=>invite()}},'Invite'),chatMenu());
  if(!me){el.replaceChildren(head,joinCard());return}
  const list=h('div',{className:'msgs',id:'msgs'});
- const ta=h('textarea',{id:'msgText',placeholder:'Message',maxLength:1000,rows:1,ariaLabel:'Message',on:{keydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(anonOpen()?'anon':'named')}},input:()=>{ta.style.height='46px';ta.style.height=Math.min(ta.scrollHeight,140)+'px'}}});
+ const ta=h('textarea',{id:'msgText',placeholder:'Message',maxLength:1000,rows:1,ariaLabel:'Message',on:{keydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(anonOpen()?'anon':'named')}},input:()=>{ta.style.height='46px';ta.style.height=Math.min(ta.scrollHeight,140)+'px';typingPing()}}});
  const comp=h('div',{className:'comp'},
   h('div',{className:'me-row'},avatar(me.seed,'av'),h('span',{},'You are ',h('b',{},me.alias),' here'),myName?h('span',{},'· named as ',h('b',{},myName)):'',h('button',{className:'linkb',on:{click:setName}},myName?'Change name':'Set your name')),
   h('form',{on:{submit:e=>e.preventDefault()}},ta,
    h('button',{type:'button',className:'pri',id:'sendAnon',disabled:!anonOpen(),title:anonOpen()?'Send under your secret alias':`Unlocks at ${MIN} members`,on:{click:()=>send('anon')}},'Send as Anon'),
    h('button',{type:'button',className:'out',id:'sendMe',on:{click:()=>send('named')}},'Send as me')),
   h('div',{className:'hint'},anonOpen()?(test&&n<MIN?'Test mode is on: anon unlocked early. ':'')+'Enter sends anonymously. Shift+Enter for a new line.':`Anonymous sending unlocks at ${MIN} members (${n} now). You can still send as yourself. `,anonOpen()?'':h('button',{className:'linkb',id:'testIn',on:{click:()=>tb.click()}},'Try it now (test mode)')));
- el.replaceChildren(head,list,comp);drawMsgs(true)}
+ el.replaceChildren(head,list,h('div',{className:'typing',id:'typing',ariaLive:'polite'}),comp);drawMsgs(true);drawLive()}
 
 function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=stick||box.scrollHeight-box.scrollTop-box.clientHeight<80;
  const me=mine[cur],owner=isOwner(),muted=chats[cur]?.muted||[];box.replaceChildren();
@@ -255,7 +269,7 @@ async function send(mode){const ta=$('#msgText');const text=ta.value.trim();if(!
  const me=mine[cur],ts=Date.now();
  // anon messages carry only the per-chat alias; named ones only the name. Never both.
  const m=mode==='anon'?{type:'text',mode,text,ts,aid:me.mid,alias:me.alias,seed:me.seed}:{type:'text',mode,text,ts,name:myName,local:dev()};
- ta.value='';ta.style.height='46px';
+ ta.value='';ta.style.height='46px';clearTimeout(typingOff);typingAt=0;setPresence({typing:false});
  try{await db.collection(`chats/${cur}/messages`).add(m);
   await db.doc('chats/'+cur).update({lastText:text.slice(0,80),lastWho:mode==='anon'?me.alias:myName,lastTs:ts,count:(curChat().count||0)+1})}
  catch(e){ta.value=text;toast(e.code==='quota_exceeded'?'Chat storage is full':'Not sent: '+(e.message||e.code||'error'))}}
@@ -292,7 +306,7 @@ function report(m,isMe){const own=isOwner();const close=()=>{sh.remove();documen
   h('div',{className:'col'},own?h('button',{className:'pri',id:'delBtn',on:{click:()=>{close();delMsg(m)}}},'Delete for everyone'):'',own&&!isMe&&m.mode==='anon'&&m.aid?(mt=>h('button',{className:'out',id:'muteBtn',on:{click:()=>{close();muteAlias(m,!mt)}}},(mt?'Unmute ':'Mute ')+m.alias))((chats[cur]?.muted||[]).includes(m.aid)):'',isMe?'':h('button',{className:own?'out':'pri',id:'reportBtn',on:{click:send}},'Report'),h('button',{className:'ghost',on:{click:close}},'Cancel')));
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Message options',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 function go(id){cur=id;try{history.replaceState(null,'',id?'#c-'+id:location.pathname+location.search)}catch{}
- unsubMsgs?.();unsubChat?.();unsubMsgs=unsubChat=null;curMsgs=[];if(id)markRead(id);drawFeed();drawChat();if(!id||!db)return;
+ unsubMsgs?.();unsubChat?.();unsubMsgs=unsubChat=null;curMsgs=[];if(id)markRead(id);clearTimeout(typingOff);typingAt=0;setPresence({chat:id?tagOf(id):null,typing:false});drawFeed();drawChat();if(!id||!db)return;
  unsubChat=db.doc('chats/'+id).onSnapshot(s=>{if(!s.exists){if(!s.metadata?.fromCache){toast('No chat with that code');go(null)}return}
   const before=chats[id]?.members;chats[id]={id,...s.data()};if(id===cur)markRead(id);drawFeed();
   if(before!==chats[id].members||!$('#msgs'))drawChat();else{drawMsgs();const h2=$('.chead h2');if(h2)h2.textContent=chats[id].name}});
@@ -319,6 +333,11 @@ document.addEventListener('click',e=>{const m=$('#chatMenu');if(m&&!m.contains(e
 window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#c-([a-z0-9]+)$/);if(m&&m[1]!==cur)go(m[1])});
 drawUser();drawFeed();drawChat();if(!user)gate();
 setInterval(()=>{drawFeed()},60000);
+let liveSig='';const liveFeed=()=>{const g=Object.keys(mine).map(id=>liveIn(id)+(typingIn(id)?'t':'')).join();if(g!==liveSig){liveSig=g;drawFeed()}};
+setInterval(()=>{if(room){drawLive();liveFeed()}},2000);
+(async()=>{const r=await window.claude?.use?.('room');if(!r)return;room=r;
+ room.onPeers(ch=>{peers=ch.peers;liveFeed();drawLive()},()=>{room=null;peers=[];drawFeed();drawLive()});
+ setPresence({chat:cur?tagOf(cur):null,typing:false})})();
 
 (async()=>{db=await window.claude?.use?.('db');
  if(!db){$('#chats').replaceChildren(h('div',{className:'empty'},'Chat storage is unavailable here. Open Anon on claude.ai while signed in.'));return}
