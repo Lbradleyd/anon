@@ -2,13 +2,14 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R } from './theme';
-import { ago, dkey, store, type Circle, type Post } from './data';
+import { ago, dkey, store, type Circle, type Ev, type Post } from './data';
 import { Avatar } from './Avatar';
 import { Empty } from './Empty';
 import { Initial, Profile } from './Profile';
 import { addPost, delPost, likePost, liked, postWait, reportPost, reportedPosts, setAud, setCircle, state, useStore } from './useStore';
 import { Thread } from './Thread';
-import { AttachSheet, EventChip } from './EventChip';
+import { AttachSheet, EventCard, EventChip } from './EventChip';
+import { IdeaBox, IdeaSheet } from './Idea';
 import { NewEvent } from './Calendar';
 import * as S from './useStore';
 
@@ -16,7 +17,7 @@ import * as S from './useStore';
 const CIRC: Record<Circle, string> = { friends: 'Friends', community: 'Community' };
 const MAX = 500;
 
-function PostRow({ p, onOpen, onReport, flash }: { p: Post; onOpen: () => void; onReport: () => void; flash: (m: string) => void }) {
+function PostRow({ p, onOpen, onReport, onMake, flash }: { p: Post; onOpen: () => void; onReport: () => void; onMake: () => void; flash: (m: string) => void }) {
   const [sure, setSure] = useState(false);
   const anon = p.mode === 'anon';
   const lk = !!liked[p.id];
@@ -38,7 +39,8 @@ function PostRow({ p, onOpen, onReport, flash }: { p: Post; onOpen: () => void; 
           <Text style={st.ctag}> {CIRC[p.circle]} </Text>
           <Text style={st.tm}>· {ago(p.ts)}</Text>
         </View>
-        <Text style={st.txt}>{p.text}</Text>
+        {p.text ? <Text style={st.txt}>{p.text}</Text> : null}
+        {p.kind === 'idea' ? <IdeaBox p={p} onMake={onMake} flash={flash} /> : null}
         {p.event ? <EventChip id={p.event} flash={flash} /> : null}
         <View style={st.acts}>
           <Pressable style={st.act} onPress={() => likePost(p.id)} accessibilityRole="button" accessibilityState={{ selected: lk }} accessibilityLabel={`Like. ${p.likes} like${p.likes === 1 ? '' : 's'}`}>
@@ -71,6 +73,20 @@ function PostRow({ p, onOpen, onReport, flash }: { p: Post; onOpen: () => void; 
     </Pressable>
   );
 }
+
+// An upcoming event in the Home feed (web's homeEv()): who it's open to + host (alias for Anon, name otherwise), then the event card.
+function HomeEvent({ e, flash }: { e: Ev; flash: (m: string) => void }) {
+  const host = e.mode === 'anon' ? e.alias || 'Anon' : e.name || 'a friend';
+  return (
+    <View style={st.hev}>
+      <Text style={st.hevk} numberOfLines={1}>📅 Coming up · {CIRC[e.circle]} · hosted by {host}</Text>
+      <View style={st.hevc}>
+        <EventCard id={e.id} onOpen={S.openEvent} flash={flash} wide />
+      </View>
+    </View>
+  );
+}
+type Item = { t: 'p'; p: Post } | { t: 'e'; e: Ev };
 
 const CDESC: Record<Circle, string> = { friends: 'Your close people. The default for most posts.', community: 'Friends of friends and your wider groups.' };
 
@@ -109,7 +125,7 @@ function ReportSheet({ p, onClose, onDone }: { p: Post | null; onClose: () => vo
         <Pressable style={st.box} onPress={() => {}}>
           <Text style={st.sh}>Report post?</Text>
           <Text style={st.sp}>It gets flagged for review. Whoever posted it won't know it was you.</Text>
-          <Text style={st.quote} numberOfLines={4}>{p?.text}</Text>
+          <Text style={st.quote} numberOfLines={4}>{p?.text || p?.idea?.title}</Text>
           <Pressable style={[st.pri, { alignItems: 'center' }]} onPress={() => { if (p) reportPost(p.id); onDone(); }} accessibilityRole="button"><Text style={st.priT}>Report</Text></Pressable>
           <Pressable style={[st.ghost, { marginTop: 8, alignItems: 'center' }]} onPress={onClose} accessibilityRole="button"><Text style={st.ghostT}>Cancel</Text></Pressable>
         </Pressable>
@@ -130,6 +146,8 @@ export function Home() {
   const [ev, setEv] = useState<string | null>(null);
   const [attach, setAttach] = useState(false);
   const [newEv, setNewEv] = useState<string | null>(null);
+  const [ideaOpen, setIdeaOpen] = useState(false);
+  const [fromIdea, setFromIdea] = useState<Post | null>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const noteT = useRef<ReturnType<typeof setTimeout>>(undefined);
   const flash = (m: string) => {
@@ -150,6 +168,16 @@ export function Home() {
     flash(mode === 'anon' ? `Posted as ${alias}` : `Posted to ${CIRC[state.aud]}`);
   };
   const list = store.posts.filter((p) => state.circle === 'all' || p.circle === state.circle);
+  // Upcoming events open to this circle sit between posts: one after every second post, the rest at the end (max 4).
+  const soon = Date.now() - 36e5;
+  const evs = store.events.filter((e) => e.start >= soon && (state.circle === 'all' || e.circle === state.circle)).slice(0, 4);
+  const items: Item[] = [];
+  list.forEach((p, i) => {
+    items.push({ t: 'p', p });
+    const e = i % 2 === 1 ? evs.shift() : undefined;
+    if (e) items.push({ t: 'e', e });
+  });
+  evs.forEach((e) => items.push({ t: 'e', e }));
   const chips: [Circle | 'all', string][] = [['all', 'Everyone'], ['friends', 'Friends'], ['community', 'Community']];
 
   const header = (
@@ -190,6 +218,9 @@ export function Home() {
           <Pressable style={st.aud} onPress={() => setAttach(true)} accessibilityRole="button" accessibilityLabel={ev ? 'Change attached event' : 'Attach event'}>
             <Text style={st.audT}>📅 {ev ? 'Change' : 'Event'}</Text>
           </Pressable>
+          <Pressable style={st.aud} onPress={() => setIdeaOpen(true)} accessibilityRole="button" accessibilityLabel="Ask Would you go?">
+            <Text style={st.audT}>🙋 Would you go?</Text>
+          </Pressable>
           {text.length > 400 ? <Text style={[st.cnt, text.length > 480 && { color: C.o2 }]}>{MAX - text.length} left</Text> : null}
           <View style={st.btns}>
             <Pressable style={st.ghost} onPress={() => share('anon')} accessibilityRole="button">
@@ -210,15 +241,38 @@ export function Home() {
       <Profile open={prof} onClose={() => setProf(false)} />
       <AudSheet open={audOpen} onClose={() => setAudOpen(false)} />
       <AttachSheet open={attach} onClose={() => setAttach(false)} onPick={(id) => { setEv(id); setAttach(false); }} onNew={() => { setAttach(false); setNewEv(dkey(Date.now())); }} />
-      <NewEvent day={newEv} onClose={() => setNewEv(null)} onDone={(_start, msg) => { setNewEv(null); setEv(S.lastEv); flash(msg + ' · attached'); }} flash={flash} />
+      <NewEvent
+        day={newEv}
+        pre={fromIdea ? { title: fromIdea.idea?.title, place: fromIdea.idea?.place, circle: fromIdea.circle } : undefined}
+        onClose={() => { setNewEv(null); setFromIdea(null); }}
+        onDone={(_start, msg) => {
+          setNewEv(null);
+          if (fromIdea) {
+            S.ideaMade(fromIdea.id, S.lastEv);
+            setFromIdea(null);
+            flash(msg + ' · linked to your idea');
+          } else {
+            setEv(S.lastEv);
+            flash(msg + ' · attached');
+          }
+        }}
+        flash={flash}
+      />
+      <IdeaSheet open={ideaOpen} onClose={() => setIdeaOpen(false)} onDone={(m) => { setIdeaOpen(false); flash(m); }} flash={flash} />
       <ReportSheet p={rep} onClose={() => setRep(null)} onDone={() => { setRep(null); flash('Reported. Thanks for keeping it kind.'); }} />
       {thread ? <Thread pid={thread} onBack={() => setThread(null)} onProfile={() => setProf(true)} /> : <FlatList
-        data={list}
-        keyExtractor={(p) => p.id}
+        data={items}
+        keyExtractor={(x) => (x.t === 'p' ? 'p' + x.p.id : 'e' + x.e.id)}
         ListHeaderComponent={header}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 24 }}
-        renderItem={({ item }) => <PostRow p={item} onOpen={() => setThread(item.id)} onReport={() => setRep(item)} flash={flash} />}
+        renderItem={({ item }) =>
+          item.t === 'e' ? (
+            <HomeEvent e={item.e} flash={flash} />
+          ) : (
+            <PostRow p={item.p} onOpen={() => setThread(item.p.id)} onReport={() => setRep(item.p)} onMake={() => { setFromIdea(item.p); setNewEv(dkey(Date.now())); }} flash={flash} />
+          )
+        }
         ListEmptyComponent={
           <Empty
             icon="📝"
@@ -271,5 +325,8 @@ const st = StyleSheet.create({
   opt: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 12, marginBottom: 8 },
   optT: { fontFamily: F[700], fontSize: 16, color: C.ink },
   optD: { fontFamily: F[400], fontSize: 13, color: C.mut, marginTop: 2 },
+  hev: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, borderTopWidth: 1, borderTopColor: C.line },
+  hevk: { fontFamily: F[700], fontSize: 12, color: C.mut, marginBottom: 8 },
+  hevc: { borderRadius: 20, borderWidth: 1, borderColor: C.line, backgroundColor: C.them, overflow: 'hidden' },
   quote: { fontFamily: F[400], fontSize: 14, color: C.ink, backgroundColor: C.soft, borderRadius: 14, padding: 12, marginBottom: 14 },
 });

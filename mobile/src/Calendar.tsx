@@ -200,7 +200,7 @@ function Stepper({ label, value, onPrev, onNext }: { label: string; value: strin
   );
 }
 
-export function NewEvent({ day, onClose, onDone, flash }: { day: string | null; onClose: () => void; onDone: (start: number, msg: string) => void; flash: (m: string) => void }) {
+export function NewEvent({ day, pre, onClose, onDone, flash }: { day: string | null; pre?: { title?: string; place?: string; circle?: Circle }; onClose: () => void; onDone: (start: number, msg: string) => void; flash: (m: string) => void }) {
   const [title, setTitle] = useState('');
   const [place, setPlace] = useState('');
   const [date, setDate] = useState(day || dkey(Date.now()));
@@ -208,7 +208,7 @@ export function NewEvent({ day, onClose, onDone, flash }: { day: string | null; 
   const [circ, setCirc] = useState<Circle>(state.aud);
   const [cover, setCover] = useState<Cover>('party');
   const [last, setLast] = useState(day);
-  if (day !== last) { setLast(day); if (day) { setDate(day); setTitle(''); setPlace(''); setMins(19 * 60); setCirc(state.aud); setCover('party'); } }
+  if (day !== last) { setLast(day); if (day) { setDate(day); setTitle(pre?.title || ''); setPlace(pre?.place || ''); setMins(19 * 60); setCirc(pre?.circle || state.aud); setCover('party'); } }
   const tk = dkey(Date.now());
   const start = new Date(`${date}T${pad2(Math.floor(mins / 60))}:${pad2(mins % 60)}`).getTime();
   const go = (mode: 'anon' | 'named') => {

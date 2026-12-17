@@ -127,7 +127,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .circ{display:flex;gap:6px;padding:0 16px 12px;overflow-x:auto}.chip{min-height:36px;padding:0 14px;background:var(--soft);color:var(--ink);font-size:14px;flex:none}.chip[aria-pressed=true]{background:var(--o);color:#fff}
 .pcomp{margin:0 16px 14px;background:var(--pane);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 10px}.pcomp textarea{border:0;padding:4px 4px;resize:none;min-height:70px;background:transparent}.pcomp textarea:focus-visible{outline:0}.pcomp:focus-within{border-color:var(--o)}
 .pcrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}.aud{min-height:34px;padding:0 12px;font-size:13px;background:var(--soft);color:var(--o2)}.cnt{font-size:12px;color:var(--mut)}.evchip{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 4px;padding:8px 10px 8px 8px;border-radius:16px;border:1px solid var(--line);background:var(--pane);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:0}.evchip:hover{border-color:var(--o)}.evchip .edate{flex:none}.evchip .einfo span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.evgo{flex:none;min-height:34px;padding:0 12px;font-size:13px;font-weight:700;background:var(--soft);color:var(--ink)}.evgo.on{background:var(--o);color:#fff}.evchip.gone{cursor:default;color:var(--mut);font-weight:600}.evx{flex:none;background:none;color:var(--mut);font-size:22px;min-height:34px;padding:0 8px}.pcomp .evchip{margin:4px 0 2px}.atlist{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;margin:0 0 12px;text-align:left}.atlist .ev{width:100%}.cnt.over{color:var(--o2);font-weight:700}.pbtns{display:flex;gap:8px;margin-left:auto}.pbtns button{min-height:40px;padding:0 16px}
-.posts{display:flex;flex-direction:column}.post{display:flex;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}.post .av,.nav{width:42px;height:42px;flex:none}.nav{border-radius:50%;background:linear-gradient(135deg,var(--o),var(--pk));color:#fff;display:grid;place-items:center;font:800 17px Figtree,sans-serif}
+.posts{display:flex;flex-direction:column}.hev{padding:12px 16px 14px;border-top:1px solid var(--line)}.hev .evcard{width:100%;border-radius:20px}.hevk{font-size:12px;font-weight:700;color:var(--mut);margin-bottom:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.idea{margin:6px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--pane);cursor:default}.idea .pk{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--o2)}.idea .pq{font-weight:800;font-size:17px;margin:2px 0 2px;overflow-wrap:anywhere}.iopts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}.idea .pf{font-size:12px;color:var(--mut)}.imade{font-weight:700;color:var(--o2);margin:8px 0 0;font-size:14px}.post{display:flex;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}.post .av,.nav{width:42px;height:42px;flex:none}.nav{border-radius:50%;background:linear-gradient(135deg,var(--o),var(--pk));color:#fff;display:grid;place-items:center;font:800 17px Figtree,sans-serif}
 .pbody{flex:1;min-width:0}.pmeta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px}.pmeta b{font-weight:700}.pmeta .tm{color:var(--mut);font-size:13px}.ctag{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;border:1px solid var(--line);color:var(--mut)}
 .ptxt{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 4px;font-size:16px}.pacts{display:flex;gap:2px;margin-left:-10px}.pacts button{min-height:36px;padding:0 10px;background:none;color:var(--mut);font-size:14px;font-weight:600;gap:6px}.pacts button:hover{color:var(--ink)}.pacts button.on{color:var(--o2)}.pacts .lk{font-size:18px;line-height:1}
 .post{cursor:pointer}.post:hover{background:color-mix(in srgb,var(--pane) 55%,transparent)}.pacts .rep{font-size:16px;line-height:1}
@@ -565,11 +565,12 @@ function buildHome(){
  const audB=h('button',{className:'aud',id:'audBtn',type:'button',ariaHaspopup:'dialog',on:{click:()=>audSheet(drawAud)}});
  const drawAud=()=>{audB.textContent='To: '+CIRC[aud]+' ▾';audB.setAttribute('aria-label',`Posting to ${CIRC[aud]}. Tap to choose circle`)};drawAud();
  const attB=h('button',{className:'aud',id:'attBtn',type:'button',ariaHaspopup:'dialog',on:{click:attachSheet}});
+ const ivB=h('button',{className:'aud',id:'ideaBtn',type:'button',ariaHaspopup:'dialog',ariaLabel:'Ask Would you go?',on:{click:ideaSheet}},'🙋 Would you go?');
  $('#home').replaceChildren(h('div',{className:'ptop'},h('div',{className:'hhead'},h('div',{className:'brand'},'anon'),h('button',{className:'uicon',id:'userBtn2',ariaLabel:'Your profile',on:{click:profile}},'?'))),
   h('div',{className:'pscroll',id:'homeScroll'},h('div',{className:'hcol'},
   h('div',{className:'circ',role:'group',ariaLabel:'Show posts from'},[['all','Everyone'],['friends','Friends'],['community','Community']].map(([k,l])=>
    h('button',{className:'chip','data-c':k,'aria-pressed':String(circle===k),on:{click:()=>setCircle(k)}},l))),
-  h('div',{className:'pcomp'},ta,h('div',{id:'postEv'}),h('div',{className:'pcrow'},audB,attB,cnt,h('div',{className:'pbtns'},
+  h('div',{className:'pcomp'},ta,h('div',{id:'postEv'}),h('div',{className:'pcrow'},audB,attB,ivB,cnt,h('div',{className:'pbtns'},
    h('button',{className:'ghost',id:'postAnon',on:{click:()=>sharePost('anon')}},'Post as Anon'),h('button',{className:'pri',id:'postMe',on:{click:()=>sharePost('named')}},'Post as me'))),
    h('div',{className:'hint'},'Anon posts get a fresh secret name and never show yours.')),
   h('div',{className:'posts',id:'posts'}))));drawAtt();drawUser()}
@@ -609,17 +610,60 @@ function drawPosts(){const box=$('#posts');if(!box)return;box.replaceChildren();
  if(!db){box.append(!dbDone?h('div',{className:'empty'},'Connecting…'):estate('⚠️','Can\'t reach the feed','Storage is unavailable here. Open Anon on claude.ai while signed in, then try again.',[h('button',{className:'pri',on:{click:()=>location.reload()}},'Try again')],true));return}
  if(postErr){box.append(estate('⚠️','Posts didn\'t load','Check your connection and try again.',[h('button',{className:'pri',id:'retryPosts',on:{click:()=>{postErr=false;watchPosts();drawPosts()}}},'Try again')],true));return}
  const list=posts.filter(p=>!p.deleted&&(circle==='all'||(p.circle||'friends')===circle));
- if(!list.length){box.append(estate('📝',circle==='all'?'Nothing posted yet':`Nothing in ${CIRC[circle]} yet`,'Say something to your people. Post as yourself or as Anon.',[h('button',{className:'pri',on:{click:()=>$('#postText').focus()}},'Write a post')]));return}
- for(const p of list){const anon=p.mode==='anon',own=myPosts.includes(p._id),lk=!!liked[p._id],n=p.likes||0;
+ const evs=homeEvs();
+ if(!list.length){box.append(estate('📝',circle==='all'?'Nothing posted yet':`Nothing in ${CIRC[circle]} yet`,'Say something to your people. Post as yourself or as Anon.',[h('button',{className:'pri',on:{click:()=>$('#postText').focus()}},'Write a post')]),...evs.map(homeEv));return}
+ // upcoming events open to this circle sit between posts: one after every second post, the rest at the end
+ list.forEach((p,i)=>{drawPost(box,p);if(i%2===1&&evs.length)box.append(homeEv(evs.shift()))});evs.forEach(e=>box.append(homeEv(e)))}
+function drawPost(box,p){{const anon=p.mode==='anon',own=myPosts.includes(p._id),lk=!!liked[p._id],n=p.likes||0;
   const rn=p.replies||0,rep=pReported.includes(p._id);
   box.append(h('article',{className:'post','data-id':p._id,on:{click:e=>{if(!e.target.closest('button'))openThread(p._id)}}},anon?avatar(p.seed||0):nameAv(p.name),
    h('div',{className:'pbody'},
     h('div',{className:'pmeta'},h('b',{},anon?p.alias:p.name),anon?h('span',{className:'badge'},'Anon'):'',h('span',{className:'ctag'},CIRC[p.circle]||'Friends'),h('span',{className:'tm'},'· '+ago(p.ts))),
-    h('div',{className:'ptxt'},p.text),p.event?evChip(p.event):'',
+    p.text?h('div',{className:'ptxt'},p.text):'',p.kind==='idea'?ideaBox(p):'',p.event?evChip(p.event):'',
     h('div',{className:'pacts'},
      h('button',{className:'like'+(lk?' on':''),'aria-pressed':String(lk),ariaLabel:`Like. ${n} like${n===1?'':'s'}`,on:{click:()=>likePost(p)}},h('span',{className:'lk',ariaHidden:'true'},lk?'♥':'♡'),String(n)),
      h('button',{className:'rbtn',ariaLabel:`Reply. ${rn} repl${rn===1?'y':'ies'}`,on:{click:()=>openThread(p._id)}},h('span',{className:'rep',ariaHidden:'true'},'💬'),String(rn)),
      own?h('button',{className:'pdel',on:{click:e=>delPost(p,e.currentTarget)}},'Delete'):h('button',{className:'prep',disabled:rep,on:{click:()=>reportPost(p)}},rep?'Reported':'Report')))))}}
+// ---- Events on Home ----
+// Upcoming events (not yet an hour past start) open to the circle you're viewing, soonest first, max 4.
+const homeEvs=()=>{const t=Date.now()-36e5;return events.filter(e=>e.start>=t&&(circle==='all'||(e.circle||'friends')===circle)).slice(0,4)};
+// hosted as Anon shows the event's alias only; hosted as me the name only.
+const homeEv=e=>h('div',{className:'hev','data-ev':e._id},h('div',{className:'hevk'},'📅 Coming up · '+(CIRC[e.circle]||'Friends')+' · hosted by '+(e.mode==='anon'?(e.alias||'Anon'):(e.name||'a friend'))),evCard({ev:e._id}));
+// ---- "Would you go?" interest checks ----
+// A post {kind:'idea', idea:{title,when,place}, yes, no}: counts only; which way you answered stays in this browser (anon.iv).
+// Whoever asked can turn it into an event; the post then keeps {made:<event id>} and shows that event's chip.
+let myIv=ls.get('anon.iv',{});
+function ideaBox(p){const i=p.idea||{},y=p.yes||0,n=p.no||0,tot=y+n,pick=myIv[p._id],own=myPosts.includes(p._id),made=p.made;
+ const btn=(k,l,c)=>{const on=pick===k,pct=tot?Math.round(c*100/tot):0;
+  return h('button',{type:'button',className:'popt'+(on?' on':''),'data-k':k,'aria-pressed':String(on),ariaLabel:`${l}: ${c}${on?', your answer':''}`,on:{click:()=>ideaVote(p,k)}},h('i',{className:'pbar',style:`width:${pct}%`}),h('span',{},(on?'✓ ':'')+l),h('span',{},String(c)))};
+ return h('div',{className:'idea','data-id':p._id},h('div',{className:'pk'},'🙋 Would you go?'),h('div',{className:'pq'},i.title||''),
+  i.when||i.place?h('div',{className:'ecw'},[i.when?'🗓 '+i.when:'',i.place?'📍 '+i.place:''].filter(Boolean).join(' · ')):'',
+  made?h('div',{},h('div',{className:'imade'},`🎉 It's happening · ${y} said they'd go`),evChip(made)):
+  [h('div',{className:'iopts',role:'group',ariaLabel:'Would you go?'},btn('yes','I\'d go',y),btn('no','Not for me',n)),
+   h('div',{className:'pf'},h('span',{},`${y} would go · counts only, never who`),own?h('button',{type:'button',className:'linkb imake',on:{click:()=>ideaToEvent(p)}},'Make it an event'):'')])}
+async function ideaVote(p,k){if(p.made||!db)return;const prev=myIv[p._id],next=prev===k?null:k;
+ const apply=x=>{const o={yes:Math.max(0,x.yes||0),no:Math.max(0,x.no||0)};if(prev)o[prev]=Math.max(0,o[prev]-1);if(next)o[next]++;return o};
+ Object.assign(p,apply(p));if(next)myIv[p._id]=next;else delete myIv[p._id];ls.set('anon.iv',myIv);drawHome();
+ if(next==='yes')toast('Counted. Nobody sees who.');
+ try{const ref=db.doc('posts/'+p._id),s=await ref.get();if(s.exists)await ref.update(apply(s.data()))}catch{toast('Could not save that')}}
+function ideaToEvent(p){const i=p.idea||{};
+ newEvent(null,async id=>{p.made=id;drawHome();try{await db.doc('posts/'+p._id).update({made:id})}catch{toast('Could not link the event')}},{title:i.title,place:i.place,circle:p.circle})}
+function ideaSheet(){const title=h('input',{id:'ivTitle',maxLength:60,placeholder:'Cabin weekend, karaoke, pottery class…',ariaLabel:'Idea'});
+ const when=h('input',{id:'ivWhen',maxLength:40,placeholder:'When, roughly (optional)',ariaLabel:'When'}),place=h('input',{id:'ivPlace',maxLength:60,placeholder:'Where (optional)',ariaLabel:'Where'});
+ const go=async mode=>{const t=title.value.trim();if(!t)return title.focus();if(!db)return toast('Still connecting…');
+  if(mode==='named'&&!myName){toast('Add your name first');return profile()}
+  const now=Date.now();postLog=postLog.filter(x=>now-x<60000);if(postLog.length>=3)return toast(`Easy there. You can post again in ${Math.ceil((postLog[0]+60000-now)/1000)}s.`);
+  const r=roll(),base={kind:'idea',text:'',idea:{title:t,when:when.value.trim(),place:place.value.trim()},yes:0,no:0,ts:now,mode,circle:aud,likes:0};
+  // asked as Anon: one-off alias + face only; as me: name only. Never both.
+  const p=mode==='anon'?{...base,alias:r.alias,seed:r.seed}:{...base,name:myName};
+  try{const ref=await db.collection('posts').add(p);postLog.push(now);if(ref?.id){myPosts=[...myPosts,ref.id].slice(-300);ls.set('anon.myposts',myPosts)}
+   close();if(circle!=='all'&&circle!==aud)setCircle('all');else drawPosts();toast(mode==='anon'?`Asked as ${r.alias}`:'Asked '+CIRC[aud])}
+  catch(e){toast('Not posted: '+(e.message||e.code||'error'))}};
+ const box=h('div',{className:'box'},h('h3',{},'Would you go?'),h('p',{},`Float an idea to ${CIRC[aud]}. People tap I'd go or Not for me and see counts, never who. If enough say yes, make it an event.`),
+  h('label',{className:'flab',htmlFor:'ivTitle'},'Idea'),title,h('label',{className:'flab',htmlFor:'ivWhen'},'When'),when,h('label',{className:'flab',htmlFor:'ivPlace'},'Where'),place,
+  h('div',{className:'fbtns'},h('button',{className:'ghost',id:'ivAnon',on:{click:()=>go('anon')}},'Ask as Anon'),h('button',{className:'pri',id:'ivMe',on:{click:()=>go('named')}},'Ask as me')),
+  h('div',{className:'hint',style:'white-space:normal;text-align:center;margin-top:10px'},'Asking as Anon shows a secret name, never yours.'));
+ const close=calSheet('Would you go?',box);title.focus()}
 const CDESC={friends:'Your close people. The default for most posts.',community:'Friends of friends and your wider groups.'};
 // "Posting to" picker: Friends or Community, remembered in this browser for the next post.
 function audSheet(after){const close=()=>{sh.remove();document.removeEventListener('keydown',esc);$('#audBtn')?.focus()};const esc=e=>{if(e.key==='Escape')close()};
@@ -631,7 +675,7 @@ function reportPost(p){const close=()=>{sh.remove();document.removeEventListener
  const send=async()=>{close();if(!pReported.includes(p._id)){pReported=[...pReported,p._id].slice(-300);ls.set('anon.preported',pReported);p.reports=(p.reports||0)+1;drawHome();
    try{const ref=db.doc('posts/'+p._id),s=await ref.get();await ref.update({reports:(s.exists?s.data().reports||0:0)+1})}catch{}}
   toast('Reported. Thanks for keeping it kind.')};
- const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('h3',{},'Report post?'),h('p',{},'It gets flagged for review. Whoever posted it won\'t know it was you.'),h('div',{className:'rquote'},(p.text||'').slice(0,200)),
+ const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('h3',{},'Report post?'),h('p',{},'It gets flagged for review. Whoever posted it won\'t know it was you.'),h('div',{className:'rquote'},(p.text||p.idea?.title||'').slice(0,200)),
   h('div',{className:'col'},h('button',{className:'pri',id:'reportPostBtn',on:{click:send}},'Report'),h('button',{className:'ghost',on:{click:close}},'Cancel')));
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Report post',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 // ---- reply thread on a post ----
@@ -652,7 +696,7 @@ function drawThread(){const op=$('#op'),box=$('#replies');if(!op||!thread)return
  if(!p){op.replaceChildren(estate('🫥','Post not found','It may have been deleted.',[h('button',{className:'pri',on:{click:closeThread}},'Back to Home')]));box.replaceChildren();return}
  const anon=p.mode==='anon',rn=Math.max(p.replies||0,replies.length);
  op.replaceChildren(h('div',{className:'op'},h('div',{className:'ophead'},anon?avatar(p.seed||0):nameAv(p.name),h('div',{},h('b',{},anon?p.alias:p.name),h('div',{className:'tm'},(anon?'Anon · ':'')+(CIRC[p.circle]||'Friends')+' · '+ago(p.ts)))),
-  h('div',{className:'optxt'},p.text),p.event?evChip(p.event):'',h('div',{className:'opcnt',id:'opCnt'},`${p.likes||0} like${p.likes===1?'':'s'} · ${rn} repl${rn===1?'y':'ies'}`)));
+  p.text?h('div',{className:'optxt'},p.text):'',p.kind==='idea'?ideaBox(p):'',p.event?evChip(p.event):'',h('div',{className:'opcnt',id:'opCnt'},`${p.likes||0} like${p.likes===1?'':'s'} · ${rn} repl${rn===1?'y':'ies'}`)));
  const a=ls.get('anon.ralias',{})[thread];$('#replyHint').textContent=a?`Anon replies here show as ${a.alias}`:'Anon replies get their own secret name';
  if(repErr)return box.replaceChildren(estate('⚠️','Replies didn\'t load','Check your connection and try again.',[h('button',{className:'pri',on:{click:()=>openThread(thread)}},'Try again')],true));
  if(!replies.length)return box.replaceChildren(h('div',{className:'rnone'},'No replies yet. Be the first.'));
@@ -751,12 +795,12 @@ function tripRow(t){const own=myTrips.includes(t._id);
 // sheet helper for the calendar forms
 function calSheet(label,box,cls=''){const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
  const sh=h('div',{className:'sheet invite evsh '+cls,role:'dialog',ariaLabel:label,on:{click:close}},box);box.addEventListener('click',e=>e.stopPropagation());document.body.append(sh);document.addEventListener('keydown',esc);return close}
-function newEvent(day,onMade){const tk=dkey(Date.now());let circ=aud,cover='party';
+function newEvent(day,onMade,pre={}){const tk=dkey(Date.now());let circ=pre.circle||aud,cover='party';
  const prev=h('div',{className:'ecover sm',id:'evCovPrev',style:covBg({cover}),ariaHidden:'true'},h('span',{className:'cemo'},cov({cover})[0]));
  const covs=Object.entries(COVERS).map(([k,[em,l,a,b]])=>h('button',{className:'cov',type:'button','data-cov':k,title:l,ariaLabel:l,'aria-pressed':String(cover===k),style:`background:linear-gradient(135deg,${a},${b})`,on:{click:()=>{cover=k;covs.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.cov===k)));prev.style.cssText=covBg({cover});prev.firstChild.textContent=em}}},em));
- const title=h('input',{id:'evTitle',maxLength:60,placeholder:'Taco night, ski day, birthday…',ariaLabel:'Event title'});
+ const title=h('input',{id:'evTitle',maxLength:60,value:pre.title||'',placeholder:'Taco night, ski day, birthday…',ariaLabel:'Event title'});
  const date=h('input',{id:'evDate',type:'date',min:tk,value:day||calSel&&calSel>=tk&&calSel||tk,ariaLabel:'Date'}),time=h('input',{id:'evTime',type:'time',value:'19:00',ariaLabel:'Time'});
- const place=h('input',{id:'evPlace',maxLength:60,placeholder:'Where (optional)',ariaLabel:'Place'});
+ const place=h('input',{id:'evPlace',maxLength:60,value:pre.place||'',placeholder:'Where (optional)',ariaLabel:'Place'});
  const chips=['friends','community'].map(c=>h('button',{className:'chip',type:'button','data-c':c,'aria-pressed':String(circ===c),on:{click:()=>{circ=c;chips.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===c)))}}},CIRC[c]));
  const go=async mode=>{const t=title.value.trim();if(!t)return title.focus();
   const start=new Date(date.value+'T'+(time.value||'19:00')).getTime();if(!date.value||isNaN(start))return date.focus();
@@ -767,7 +811,7 @@ function newEvent(day,onMade){const tk=dkey(Date.now());let circ=aud,cover='part
   // hosted as Anon: one-off alias + face only; as me: name only. Never both.
   const e=mode==='anon'?{...base,alias:r.alias,seed:r.seed}:{...base,name:myName};
   try{const ref=await db.collection('events').add(e);postLog.push(now);if(ref?.id){myEvents=[...myEvents,ref.id].slice(-300);ls.set('anon.myevents',myEvents)}
-   const d=new Date(start);calM={y:d.getFullYear(),m:d.getMonth()};calSel=dkey(start);close();drawCal();if(onMade&&ref?.id)onMade(ref.id);toast((mode==='anon'?`Event posted as ${r.alias}`:'Event posted to '+CIRC[circ])+(onMade?' · attached':''))}
+   const d=new Date(start);calM={y:d.getFullYear(),m:d.getMonth()};calSel=dkey(start);close();drawCal();if(onMade&&ref?.id)onMade(ref.id);toast((mode==='anon'?`Event posted as ${r.alias}`:'Event posted to '+CIRC[circ])+(onMade?pre.title?' · linked to your idea':' · attached':''))}
   catch(err){toast('Not saved: '+(err.message||err.code||'error'))}};
  const box=h('div',{className:'box'},prev,h('h3',{},'New event'),
   h('span',{className:'flab'},'Cover'),h('div',{className:'covs',role:'group',ariaLabel:'Cover'},covs),

@@ -33,7 +33,9 @@ export type Msg = { id: string; type: MsgType; q?: string; opts?: string[]; ev?:
 // Home feed posts (Twitter-like, text only). Anon posts carry a one-off alias + seed and never a name;
 // named posts carry only the name. likes is a count only, never who.
 export type Circle = 'friends' | 'community';
-export type Post = { id: string; text: string; ts: number; mode: 'anon' | 'named'; circle: Circle; likes: number; alias?: string; seed?: number; name?: string; mine?: boolean; replies?: number; reports?: number; event?: string };
+export type Post = { id: string; text: string; ts: number; mode: 'anon' | 'named'; circle: Circle; likes: number; alias?: string; seed?: number; name?: string; mine?: boolean; replies?: number; reports?: number; event?: string; kind?: 'idea'; idea?: Idea; yes?: number; no?: number; made?: string };
+// "Would you go?" interest check (web's ideaBox): counts only; `made` is the event it turned into.
+export type Idea = { title: string; when: string; place: string };
 // Replies on a post: anon replies carry their own alias + seed (one per post per device, never a name);
 // named replies carry only the name.
 export type Reply = { id: string; text: string; ts: number; mode: 'anon' | 'named'; alias?: string; seed?: number; name?: string; mine?: boolean };
@@ -73,6 +75,7 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
     ],
   },
   posts: [
+    { id: 'p0', kind: 'idea', mode: 'anon', circle: 'friends', text: '', idea: { title: 'Pottery class', when: 'a weeknight in January', place: '' }, yes: 3, no: 1, ts: now - 40 * 6e4, likes: 1, alias: 'Velvet Panda', seed: 3307 },
     { id: 'p1', mode: 'anon', circle: 'friends', text: 'whoever left the last slice of pizza in the fridge: thank you, you are a hero', ts: now - 18 * 6e4, likes: 4, alias: 'Sunny Quokka', seed: 2210 },
     { id: 'p2', mode: 'named', circle: 'community', text: 'Anyone at the office want to do a lunch run to the taco place Friday?', ts: now - 2 * 36e5, likes: 2, name: 'Maya', event: 'e1' },
     { id: 'p3', mode: 'anon', circle: 'friends', text: 'hot take: we should do a cabin trip in February instead of another bar night', ts: now - 5 * 36e5, likes: 7, alias: 'Lunar Gecko', seed: 6731, replies: 2 },

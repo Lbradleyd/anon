@@ -89,14 +89,14 @@ export function AttachSheet({ open, onClose, onPick, onNew }: { open: boolean; o
 // Event card in a chat, matching web's evCard(): cover, title, date, place and Going / Maybe / Can't
 // with the same counts as Calendar (counts only; a name shows only if you ticked "Show my name" there).
 const RS: [Rsvp, string][] = [['going', 'Going'], ['maybe', 'Maybe'], ['cant', "Can't"]];
-export function EventCard({ id, title, onOpen, flash }: { id: string; title?: string; onOpen: (id: string) => void; flash?: (m: string) => void }) {
+export function EventCard({ id, title, onOpen, flash, wide }: { id: string; title?: string; onOpen: (id: string) => void; flash?: (m: string) => void; wide?: boolean }) {
   const e = store.events.find((x) => x.id === id);
   if (!e) return <Text style={[st.gone, { padding: 12, minWidth: 200 }]}>📅 {title ? `"${title}" was deleted` : 'This event was deleted'}</Text>;
   const mine = myRsvp[e.id];
   const past = e.start < Date.now() - 36e5;
   const label = `Event: ${e.title}, ${fmtShort(e.start)} ${fmtTime(e.start)}. Open on Calendar`;
   return (
-    <View style={{ width: 260 }}>
+    <View style={wide ? { width: '100%' } : { width: 260 }}>
       <Pressable onPress={() => onOpen(e.id)} accessibilityRole="button" accessibilityLabel={label}>
         <CoverArt cover={e.cover} h={96} pill="📅 Event" flat />
       </Pressable>

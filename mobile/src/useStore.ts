@@ -114,6 +114,40 @@ export function addPost(mode: 'anon' | 'named', text: string, event?: string) {
   emit();
   return mode === 'anon' ? r.alias : '';
 }
+// "Would you go?" (web's ideaSheet/ideaVote/ideaToEvent). Asked as Anon: alias + face only; as me: name only.
+export function addIdea(mode: 'anon' | 'named', title: string, when: string, place: string) {
+  if (postWait()) return null;
+  const r = roll();
+  const ts = Date.now();
+  postLog.push(ts);
+  const base = { id: rid(10), kind: 'idea' as const, text: '', idea: { title, when, place }, yes: 0, no: 0, ts, mode, circle: state.aud, likes: 0, mine: true };
+  const p: Post = mode === 'anon' ? { ...base, alias: r.alias, seed: r.seed } : { ...base, name: state.myName };
+  store.posts = [p, ...store.posts];
+  if (state.circle !== 'all' && state.circle !== state.aud) state.circle = 'all';
+  emit();
+  return mode === 'anon' ? r.alias : '';
+}
+// Which way this device answered; the post only keeps counts, never who.
+export const myIv: Record<string, 'yes' | 'no'> = {};
+export function ideaVote(id: string, k: 'yes' | 'no') {
+  const prev = myIv[id];
+  const next = prev === k ? null : k;
+  store.posts = store.posts.map((p) => {
+    if (p.id !== id || p.made) return p;
+    const o = { yes: p.yes || 0, no: p.no || 0 };
+    if (prev) o[prev] = Math.max(0, o[prev] - 1);
+    if (next) o[next]++;
+    return { ...p, ...o };
+  });
+  if (next) myIv[id] = next;
+  else delete myIv[id];
+  emit();
+  return next;
+}
+export function ideaMade(id: string, ev: string) {
+  store.posts = store.posts.map((p) => (p.id === id ? { ...p, made: ev } : p));
+  emit();
+}
 export const liked: Record<string, boolean> = {};
 export function likePost(id: string) {
   const on = !liked[id];
