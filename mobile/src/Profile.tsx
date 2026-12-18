@@ -6,7 +6,7 @@ import { ME } from '@/data';
 import { logout, myFriends, noAnon, reqsIn, setName, setNoAnon, state, useStore } from '@/useStore';
 import { AddFriends, FriendsList } from '@/Friends';
 
-// Profile sheet from the user icon (matches web profile()): initial on orange→pink, masked number, Edit name, Log out.
+// Profile sheet from the user icon (matches web profile()): initial on the red gradient, masked number, Edit name, Log out.
 export const maskPh = (p: string) => '+1 ••• ••• ' + (p || '').slice(-4);
 
 export function Initial({ size, name }: { size: number; name?: string }) {

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
 import { ME, ago, chatMsgs, dayLabel, dkey, docCount, linkOf, roll, type Msg } from '@/data';
-import { RX, closePoll, delMsg, dismissReport, joinChat, noAnon, setNoAnon, lastEv, leaveChat, markRead, myRsvp, muteAlias, myRx, myVote, openEvent, rateWait, react, renameChat, report, reportedMsgs, send, sendEvent, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
+import { RX, setName, closePoll, delMsg, dismissReport, joinChat, noAnon, setNoAnon, lastEv, leaveChat, markRead, myRsvp, muteAlias, myRx, myVote, openEvent, rateWait, react, renameChat, report, reportedMsgs, send, sendEvent, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
 import { isCard, preview, renderBody } from '@/messages';
 import { ChatEventSheet, EventCard, LinkCard } from '@/EventChip';
 import { NewEvent } from '@/Calendar';
@@ -38,6 +38,8 @@ function ChatScreen() {
   const [copied, setCopied] = useState('');
   const [rep, setRep] = useState<Msg | null>(null);
   const [toast, setToast] = useState('');
+  // "Change name" / "Set your name" in the composer (matches web setName()): the name Send as me uses.
+  const [nameEd, setNameEd] = useState<string | null>(null);
   // + menu and poll composer (question + 2-4 options)
   const [plus, setPlus] = useState(false);
   const [poll, setPoll] = useState<{ q: string; opts: string[] } | null>(null);
@@ -629,16 +631,14 @@ function ChatScreen() {
               {m.mode === 'anon' ? (
                 <Avatar seed={m.seed || 0} />
               ) : (
-                <View style={st.named0}>
-                  <Text style={st.named0T}>{(m.name || '?')[0].toUpperCase()}</Text>
-                </View>
+                <Initial size={34} name={m.name || '?'} />
               )}
               <View style={{ flexShrink: 1 }}>
                 <Text style={[st.who, mine && { textAlign: 'right' }]}>
                   {mine ? 'You' + (m.mode === 'anon' ? ` (${who})` : '') : who}
                   {m.mode === 'named' ? '  ' : ''}
                   {m.mode === 'named' ? <Text style={st.namedTag}> named </Text> : null}
-                  {mu ? <Text style={st.namedTag}> muted </Text> : null} · {ago(m.ts)}
+                  {mu ? <Text style={st.mutedTag}> muted </Text> : null} · {ago(m.ts)}
                 </Text>
                 <Pressable
                   style={isCard(m) ? [st.card, mine && st.cardMe, m.type === 'event' && st.evCard] : [st.b, mine && st.bMe]}
@@ -696,16 +696,19 @@ function ChatScreen() {
           {off ? (
             <>
               <Initial size={26} name={state.myName || '?'} />
-              <Text style={st.meT} numberOfLines={1}>Sending as <Text style={st.meB}>{state.myName}</Text></Text>
+              <Text style={st.meT} numberOfLines={1}>{state.myName ? <>Sending as <Text style={st.meB}>{state.myName}</Text></> : 'Add your name to send'}</Text>
             </>
           ) : (
             <>
               <Avatar seed={me.seed} size={26} />
               <Text style={st.meT} numberOfLines={1}>
-                You are <Text style={st.meB}>{me.alias}</Text> here · named as <Text style={st.meB}>{state.myName}</Text>
+                You are <Text style={st.meB}>{me.alias}</Text> here{state.myName ? <> · named as <Text style={st.meB}>{state.myName}</Text></> : null}
               </Text>
             </>
           )}
+          <Pressable onPress={() => setNameEd(state.myName)} accessibilityRole="button" hitSlop={8} style={{ marginLeft: 'auto' }}>
+            <Text style={[st.linkT, { fontSize: 13 }]}>{state.myName ? 'Change name' : 'Set your name'}</Text>
+          </Pressable>
         </View>
         {plus ? (
           <View style={st.pMenu} accessibilityRole="menu">
@@ -753,6 +756,25 @@ function ChatScreen() {
       </View>
       </>
       )}
+      <Modal visible={nameEd !== null} transparent animationType="fade" onRequestClose={() => setNameEd(null)}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <Pressable style={st.iSheet} onPress={() => setNameEd(null)}>
+            <Pressable style={[st.iBox, { alignItems: 'stretch' }]} onPress={() => {}} accessibilityLabel="Your name">
+              <Text style={[st.h2, { textAlign: 'center' }]}>{state.myName ? 'Change your name' : 'Set your name'}</Text>
+              <Text style={[st.hint, { fontSize: 13, textAlign: 'center' }]}>Shown only on messages you send as yourself. Anon messages never show it.</Text>
+              <TextInput style={st.pIn} value={nameEd || ''} onChangeText={setNameEd} maxLength={24} autoFocus placeholder="First name" placeholderTextColor={C.mut} accessibilityLabel="First name" returnKeyType="done"
+                onSubmitEditing={() => { const v = (nameEd || '').trim(); if (v) (setName(v), setNameEd(null), flash('Name saved')); }} />
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Pressable style={st.out} onPress={() => setNameEd(null)}><Text style={st.outT}>Cancel</Text></Pressable>
+                <Pressable style={[st.pri, !(nameEd || '').trim() && { opacity: 0.45 }]} disabled={!(nameEd || '').trim()}
+                  onPress={() => { setName((nameEd || '').trim()); setNameEd(null); flash('Name saved'); }}>
+                  <Text style={st.priT}>Save</Text>
+                </Pressable>
+              </View>
+            </Pressable>
+          </Pressable>
+        </KeyboardAvoidingView>
+      </Modal>
       {toast ? (
         <View style={[st.toast, { top: ins.top + 70 }]} pointerEvents="none" accessibilityLiveRegion="polite">
           <Text style={st.toastT}>{toast}</Text>
@@ -787,8 +809,7 @@ const st = StyleSheet.create({
   b: { backgroundColor: C.them, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderBottomRightRadius: 20, borderBottomLeftRadius: 6, paddingHorizontal: 14, paddingVertical: 9 },
   bMe: { backgroundColor: C.o, borderBottomLeftRadius: 20, borderBottomRightRadius: 6 },
   bT: { fontFamily: F[400], fontSize: 16, color: C.ink, lineHeight: 22 },
-  named0: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' },
-  named0T: { color: '#fff', fontFamily: F[800], fontSize: 14 },
+  mutedTag: { fontSize: 11, color: C.ink, backgroundColor: C.soft, fontFamily: F[600] },
   comp: { backgroundColor: C.pane, borderTopWidth: 1, borderTopColor: C.line, paddingHorizontal: 16, paddingTop: 10, gap: 8 },
   meRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   meT: { fontFamily: F[400], fontSize: 13, color: C.mut, flexShrink: 1 },

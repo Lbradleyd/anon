@@ -52,7 +52,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .card .p{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .tm{color:var(--mut);font-size:12px;font-weight:400;flex:none}
 .card.unread .t>span:first-child{font-weight:800}.card.unread .p{color:var(--ink)}
-.card .un{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:linear-gradient(135deg,#ff5a1f,#ff2e7e);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.card .un{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:linear-gradient(135deg,var(--o2),var(--pk));color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .gi{width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;font:800 18px Figtree,sans-serif}
 .badge{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--soft);color:var(--o)}
 .empty{color:var(--mut);font-size:14px;padding:12px 10px;text-align:center}
@@ -83,7 +83,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .earlier{align-self:center;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 13px Figtree,sans-serif;cursor:pointer}
 .earlier:disabled{opacity:.6;cursor:default}
 .jump{position:sticky;bottom:4px;align-self:center;margin-top:auto;border:0;border-radius:999px;padding:8px 14px;background:var(--o);color:#fff;font:700 13px Figtree,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:2}
-.jump[hidden]{display:none}.m.muted{opacity:.45}.mtag{font-size:11px;background:var(--soft);border-radius:999px;padding:1px 7px;margin-left:4px}
+.jump[hidden]{display:none}.m .mnav{width:34px;height:34px;flex:none;font-size:14px}.m.muted{opacity:.45}.mtag{font-size:11px;background:var(--soft);border-radius:999px;padding:1px 7px;margin-left:4px}
 .game{border:2px dashed var(--o);border-radius:16px;padding:10px 14px;color:var(--mut)}
 .poll{background:var(--them);border:1px solid var(--line);border-radius:20px 20px 20px 6px;padding:12px 14px;min-width:min(240px,60vw)}.me .poll{border-color:var(--o);border-radius:20px 20px 6px 20px}.poll .pk{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--o2)}.poll .pq{font-weight:700;margin:2px 0 8px;overflow-wrap:anywhere}.popt{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--soft);border:1px solid transparent;border-radius:12px;padding:8px 12px;margin-top:6px;font-size:15px;font-weight:400;overflow-wrap:anywhere;min-height:0}.popt:disabled{cursor:default;opacity:1}.popt span{position:relative}.popt .pbar{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--o) 28%,transparent);transition:width .3s}.popt.on{border-color:var(--o2)}.popt.on span:first-child{font-weight:700}.poll.closed .pbar{background:color-mix(in srgb,var(--mut) 25%,transparent)}.pf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.pclose{font-size:12px}.popt span:last-child{color:var(--mut);font-size:13px;flex:none}.poll .pf{font-size:12px;color:var(--mut);margin-top:8px}
 .trow{display:flex;gap:8px;align-items:end}.trow textarea{flex:1}.plus{width:46px;min-height:46px;padding:0;flex:none;background:var(--soft);color:var(--o2);font-size:24px;font-weight:700;line-height:1}
@@ -428,7 +428,7 @@ function chatMenu(){const pop=h('div',{className:'cmenu',id:'chatMenu',role:'men
  const b=h('button',{className:'ghost mbtn',id:'chatMenuBtn',ariaLabel:'Chat options',ariaHasPopup:'menu',on:{click:e=>{e.stopPropagation();pop.hidden=!pop.hidden}}},'⋯');
  return h('div',{className:'mwrap'},b,pop)}
 function drawChat(){const el=$('#chat');$('#app').classList.toggle('inchat',!!cur);$('#shell').classList.toggle('inchat',!!cur);
- if(!cur){el.replaceChildren(h('div',{className:'welcome'},h('div',{},welcomeArt(),h('h2',{},'Say what you really think'),h('p',{},'Pick a chat on the left, or start one and share the code with at least 4 friends.'))));return}
+ if(!cur){el.replaceChildren(h('div',{className:'welcome'},h('div',{},welcomeArt(),h('h2',{},'Say what you really think'),h('p',{},'Pick a chat on the left, or start one with a few friends. Anonymous sending unlocks at '+MIN+' members.'))));return}
  const c=curChat(),me=mine[cur],n=c.members||0,off=c.anon===false;
  const head=h('div',{className:'chead'},h('button',{className:'back',ariaLabel:'Back to chats',on:{click:()=>go(null)}},'←'),chatIcon({id:cur,name:c.name||'…'}),
   h('button',{className:'ctitle',id:'chatTitle',title:'Chat info',ariaLabel:'Chat info: '+(c.name||''),on:{click:()=>chatInfo()}},h('h2',{},c.name||'Loading…'),h('div',{className:'sub'},`${n} member${n===1?'':'s'}`,c.anon===false?' · anon off':n<MIN?` · ${MIN-n} more to unlock anon`:' · anon unlocked',h('span',{className:'here',id:'hereNow'}))),
@@ -445,7 +445,7 @@ function drawChat(){const el=$('#chat');$('#app').classList.toggle('inchat',!!cu
    h('button',{type:'button',className:'pri',id:'sendAnon',disabled:!anonOpen(),title:anonOpen()?'Send under your secret alias':`Unlocks at ${MIN} members`,ariaLabel:'Send as Anon',on:{click:()=>send('anon')}},h('span',{className:'lg'},'Send as Anon'),h('span',{className:'sm'},'Anon')),
    h('button',{type:'button',className:'out',id:'sendMe',ariaLabel:'Send as me',on:{click:()=>send('named')}},h('span',{className:'lg'},'Send as me'),h('span',{className:'sm'},'Me'))),
   off?h('div',{className:'hint',id:'offHint'},h('span',{className:'lg'},'Anonymous messages are off in this chat. Everyone sends as themselves; poll votes stay anonymous.'),h('span',{className:'sm'},'Anon is off here. Poll votes stay anonymous.')):
-  h('div',{className:'hint'},anonOpen()?[test&&n<MIN?'Test mode is on: anon unlocked early. ':'',h('span',{className:'lg'},'Enter sends anonymously. Shift+Enter for a new line.')]:h('span',{},h('span',{className:'lg'},`Anonymous sending unlocks at ${MIN} members (${n} now). You can still send as yourself. `),h('span',{className:'sm'},`Anon unlocks at ${MIN} (${n} now). `)),anonOpen()?'':h('button',{className:'linkb',id:'testIn',on:{click:()=>tb.click()}},'Try it now (test mode)')));
+  h('div',{className:'hint'},anonOpen()?[test&&n<MIN?'Test mode is on: anon unlocked early. ':'',h('span',{className:'lg'},'Enter sends anonymously. Shift+Enter for a new line.'),test&&n<MIN?'':h('span',{className:'sm'},'Anon shows only your secret name.')]:h('span',{},h('span',{className:'lg'},`Anonymous sending unlocks at ${MIN} members (${n} now). You can still send as yourself. `),h('span',{className:'sm'},`Anon unlocks at ${MIN} (${n} now). `)),anonOpen()?'':h('button',{className:'linkb',id:'testIn',on:{click:()=>tb.click()}},'Try it now (test mode)')));
  el.replaceChildren(head,list,h('div',{className:'typing',id:'typing',ariaLive:'polite'}),h('div',{className:'rate',id:'rateNote',role:'status',hidden:true}),comp);drawMsgs(true);drawLive()}
 
 // Message paging (Roadmap 11): a chat opens on its newest PAGE messages (one extra is asked for to know if older ones exist).
@@ -505,7 +505,7 @@ function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=!msgAnch
   if(m.deleted){box.append(h('div',{className:'sys del'},'Message removed by the chat creator'));continue}
   const mu=m.mode==='anon'&&muted.includes(m.aid);if(mu&&!owner)continue;
   const who=m.mode==='anon'?m.alias:m.name,tools=true;
-  box.append(h('div',{className:'m'+(isMe?' me':'')+(mu?' muted':''),on:tools?{contextmenu:e=>{e.preventDefault();report(m,isMe)}}:{}},m.mode==='anon'?avatar(m.seed):h('div',{className:'av gi',style:'width:34px;height:34px;border-radius:50%;font-size:14px;background:#1b1210'},(m.name||'?')[0].toUpperCase()),
+  box.append(h('div',{className:'m'+(isMe?' me':'')+(mu?' muted':''),on:tools?{contextmenu:e=>{e.preventDefault();report(m,isMe)}}:{}},m.mode==='anon'?avatar(m.seed):h('div',{className:'nav mnav',ariaHidden:'true'},(m.name||'?').trim()[0].toUpperCase()),
    h('div',{},h('div',{className:'who'},isMe?'You'+(m.mode==='anon'?' ('+who+')':''):who,m.mode==='named'?h('span',{className:'named'},'named'):'',mu?h('span',{className:'mtag'},'muted'):'',' · ',ago(m.ts),h('button',{className:'rep',title:'React or report',ariaLabel:'Message options',on:{click:()=>report(m,isMe)}},'⋯')),renderBody(m,isMe),rxRow(m))))}
  box.append(h('button',{className:'jump',id:'jumpLatest',hidden:true,on:{click:()=>{newBelow=0;box.scrollTo({top:box.scrollHeight,behavior:'smooth'});updJump()}}}));
  if(msgAnchor&&!msgAnchor.wait){box.scrollTop=box.scrollHeight-msgAnchor.h+msgAnchor.t;msgAnchor=null}

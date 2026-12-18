@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
@@ -14,15 +14,38 @@ import { Fab } from '@/Fab';
 import { NewChat } from '@/NewChat';
 import { feedIds, markRead, setTest, startLive, state, typing, unread, useStore, want } from '@/useStore';
 
-// Unread count pill: orange→pink gradient, matching web's .un.
+// Live dot: pulses a soft red ring like web's .ldot (still when Reduce Motion is on).
+function LiveDot() {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    let loop: Animated.CompositeAnimation | null = null;
+    AccessibilityInfo.isReduceMotionEnabled().then((still) => {
+      if (still) return;
+      loop = Animated.loop(Animated.sequence([
+        Animated.timing(a, { toValue: 1, duration: 1000, useNativeDriver: true }),
+        Animated.timing(a, { toValue: 0, duration: 1000, useNativeDriver: true }),
+      ]));
+      loop.start();
+    });
+    return () => loop?.stop();
+  }, [a]);
+  return (
+    <View style={st.liveW} pointerEvents="none">
+      <Animated.View style={[st.ring, { opacity: a.interpolate({ inputRange: [0, 1], outputRange: [0, 0.25] }), transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] }) }] }]} />
+      <View style={st.live} />
+    </View>
+  );
+}
+
+// Unread count pill: red gradient, matching web's .un.
 function Pill({ n }: { n: number }) {
   return (
     <View style={st.un}>
       <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 10 10">
         <Defs>
           <LinearGradient id="un" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#ff5a1f" />
-            <Stop offset="1" stopColor="#ff2e7e" />
+            <Stop offset="0" stopColor={C.o2} />
+            <Stop offset="1" stopColor={C.pk} />
           </LinearGradient>
         </Defs>
         <Rect width="10" height="10" fill="url(#un)" />
@@ -130,7 +153,7 @@ function Feed() {
                 <View style={[st.gi, { backgroundColor: HUES[n % HUES.length] }]}>
                   <Text style={st.giT}>{c.name.trim()[0].toUpperCase()}</Text>
                 </View>
-                {live ? <View style={st.live} /> : null}
+                {live ? <LiveDot /> : null}
               </View>
               <View style={{ flex: 1 }}>
                 <View style={st.t}>
@@ -139,7 +162,7 @@ function Feed() {
                 </View>
                 {!s.mine[id] ? (
                   <Text style={st.p} numberOfLines={1}><Text style={st.newT}>New</Text> · {s.people[c.addedBy || '']?.name || 'A friend'} added you · tap to join</Text>
-                ) : <Text style={[st.p, u > 0 && { color: C.ink }]} numberOfLines={1}>
+                ) : <Text style={[st.p, u > 0 && { color: C.ink }, !!typing[id] && st.ty]} numberOfLines={1}>
                   {c.members < MIN && c.anon !== false ? <Text style={st.badge}> {c.members}/{MIN} to unlock </Text> : null}
                   {c.members < MIN && c.anon !== false ? ' ' : ''}
                   {typing[id] ? 'someone is typing…' : c.lastText ? `${c.lastWho}: ${c.lastText}` : 'No messages yet'}
@@ -173,15 +196,18 @@ const st = StyleSheet.create({
   lt: { fontSize: 13, color: C.mut, fontFamily: F[600], paddingHorizontal: 18, paddingVertical: 6 },
   empty: { color: C.mut, fontFamily: F[400], fontSize: 14, padding: 12, textAlign: 'center' },
   card: { flexDirection: 'row', gap: 12, alignItems: 'center', borderRadius: 16, padding: 10, minHeight: 68 },
-  gi: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  giT: { color: '#fff', fontFamily: F[800], fontSize: 19 },
+  gi: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  giT: { color: '#fff', fontFamily: F[800], fontSize: 18 },
+  ty: { fontStyle: 'italic' },
   t: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
   cname: { fontFamily: F[700], fontSize: 16, color: C.ink, flexShrink: 1 },
   tm: { color: C.mut, fontFamily: F[400], fontSize: 12 },
   p: { color: C.mut, fontFamily: F[400], fontSize: 14, marginTop: 2 },
   un: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   unT: { color: '#fff', fontFamily: F[700], fontSize: 12 },
-  live: { position: 'absolute', right: -2, bottom: -2, width: 14, height: 14, borderRadius: 7, backgroundColor: C.o2, borderWidth: 2.5, borderColor: C.pane },
+  liveW: { position: 'absolute', right: -2, bottom: -2, width: 14, height: 14 },
+  ring: { position: 'absolute', left: -4, top: -4, width: 22, height: 22, borderRadius: 11, backgroundColor: C.o2 },
+  live: { width: 14, height: 14, borderRadius: 7, backgroundColor: C.o2, borderWidth: 2.5, borderColor: C.pane },
   newT: { color: C.o2, fontFamily: F[700] },
   back: { flex: 1, backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'center', justifyContent: 'center', padding: 16 },
   box: { width: '100%', maxWidth: 420, backgroundColor: C.pane, borderRadius: 24, padding: 20 },
