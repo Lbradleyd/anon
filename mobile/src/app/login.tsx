@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, R, F, themed } from '@/theme';
@@ -30,6 +30,14 @@ export default function Login() {
   const [until, setUntil] = useState(0);
   const [now, setNow] = useState(Date.now());
   const [ok, setOk] = useState('');
+  // Wrong code: red border + a quick shake, like web's .code.bad.
+  const [bad, setBad] = useState(false);
+  const shake = useRef(new Animated.Value(0)).current;
+  const doShake = () => {
+    setBad(true);
+    shake.setValue(0);
+    Animated.sequence([-6, 6, -3, 0].map((v) => Animated.timing(shake, { toValue: v, duration: 70, useNativeDriver: true }))).start();
+  };
   const left = Math.max(0, Math.ceil((until - now) / 1000));
   const locked = tries >= TRIES;
   useEffect(() => {
@@ -54,6 +62,7 @@ export default function Login() {
     }
     const t = tries + 1;
     setTries(t);
+    doShake();
     setCode('');
     if (t >= TRIES) {
       setUntil(0);
@@ -90,7 +99,7 @@ export default function Login() {
   }[step];
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[st.wrap, { paddingTop: ins.top + 40 }]}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[st.wrap, { paddingTop: ins.top + 24, paddingBottom: ins.bottom + 16 }]}>
       <View style={st.box}>
         <Text style={st.brand}>anon</Text>
         <Text style={st.h}>{copy[0]}</Text>
@@ -115,9 +124,11 @@ export default function Login() {
         )}
         {step === 1 && (
           <View style={st.ph}>
-            <Text style={st.cc}>+1</Text>
+            <View style={st.cc}>
+              <Text style={st.ccT}>+1</Text>
+            </View>
             <TextInput
-              style={st.phIn}
+              style={[st.in, { flex: 1 }]}
               value={fmtPh(phone)}
               onChangeText={(v) => setPhone(digits(v).slice(0, 10))}
               placeholder="(801) 555-0123"
@@ -131,14 +142,16 @@ export default function Login() {
           </View>
         )}
         {step === 2 && (
+          <Animated.View style={{ transform: [{ translateX: shake }] }}>
           <TextInput
-            style={[st.in, st.code]}
+            style={[st.in, st.code, bad && { borderColor: C.o2 }, locked && { opacity: 0.45 }]}
             value={code}
             editable={!locked}
             onChangeText={(v) => {
               const c = v.replace(/\D/g, '').slice(0, 6);
               setCode(c);
               setErr('');
+              setBad(false);
               if (c.length === 6) verify(c);
             }}
             placeholder="••••••"
@@ -149,6 +162,7 @@ export default function Login() {
             onSubmitEditing={next}
             accessibilityLabel="6-digit code"
           />
+          </Animated.View>
         )}
         {step === 3 && (
           <TextInput
@@ -180,13 +194,14 @@ export default function Login() {
               onPress={() => {
                 sendCode();
                 setErr('');
+                setBad(false);
                 setOk(`New code sent to ${fmtPh(phone)}`);
               }}>
               <Text style={st.link}>Resend code</Text>
             </Pressable>
           ))}
         {step === 2 && (
-          <Pressable onPress={() => { setCode(''); setErr(''); setOk(''); setStep(1); }}>
+          <Pressable onPress={() => { setCode(''); setErr(''); setOk(''); setBad(false); setStep(1); }}>
             <Text style={st.link}>Change number</Text>
           </Pressable>
         )}
@@ -207,27 +222,28 @@ export default function Login() {
   );
 }
 
+// Same sizes as web's .gate: no card, 46px brand, 26px title, 2px inputs on the pane color, plain footer text.
 const st = themed(() => StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 20 },
-  box: { backgroundColor: C.pane, borderRadius: R, padding: 24, gap: 12, borderWidth: 1, borderColor: C.line },
-  brand: { fontSize: 28, fontFamily: F[800], color: C.o, letterSpacing: -1, textAlign: 'center' },
-  h: { fontSize: 22, fontFamily: F[800], color: C.ink, textAlign: 'center' },
-  p: { fontFamily: F[400], fontSize: 14, color: C.mut, textAlign: 'center', marginBottom: 4 },
-  ph: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, backgroundColor: C.bg },
-  cc: { fontSize: 17, fontFamily: F[700], color: C.ink, marginRight: 8 },
-  phIn: { flex: 1, fontFamily: F[400], fontSize: 17, paddingVertical: 14, color: C.ink },
-  in: { borderWidth: 1, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 14, fontFamily: F[400], fontSize: 17, color: C.ink, backgroundColor: C.bg },
-  code: { textAlign: 'center', letterSpacing: 10, fontSize: 22, fontFamily: F[700] },
+  wrap: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 16, justifyContent: 'center' },
+  box: { width: '100%', maxWidth: 380, alignSelf: 'center', gap: 10 },
+  brand: { fontSize: 46, lineHeight: 50, fontFamily: F[800], color: C.o, letterSpacing: -0.9, textAlign: 'center' },
+  h: { fontSize: 26, fontFamily: F[800], color: C.ink, textAlign: 'center', marginTop: 8 },
+  p: { fontFamily: F[400], fontSize: 14, color: C.mut, textAlign: 'center', marginBottom: 6 },
+  ph: { flexDirection: 'row', gap: 8 },
+  cc: { justifyContent: 'center', paddingHorizontal: 14, borderWidth: 2, borderColor: C.line, borderRadius: 14, backgroundColor: C.pane },
+  ccT: { fontSize: 16, fontFamily: F[600], color: C.ink },
+  in: { borderWidth: 2, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, minHeight: 44, fontFamily: F[400], fontSize: 16, color: C.ink, backgroundColor: C.pane },
+  code: { textAlign: 'center', letterSpacing: 10, fontSize: 22, fontFamily: F[600] },
   ok: { color: C.mut, fontFamily: F[400], fontSize: 13, textAlign: 'center' },
-  wait: { color: C.mut, fontFamily: F[400], fontSize: 13, textAlign: 'center', paddingVertical: 4 },
+  wait: { color: C.mut, fontFamily: F[400], fontSize: 13, textAlign: 'center', paddingVertical: 8 },
   inv: { fontFamily: F[600], fontSize: 14, color: C.ink, backgroundColor: C.soft, borderRadius: 14, padding: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.soft, borderRadius: 14, padding: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.soft, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12 },
   ic: { fontSize: 22, width: 36, height: 36, lineHeight: 36, textAlign: 'center', borderRadius: 12, overflow: 'hidden', backgroundColor: C.pane },
   rowT: { fontFamily: F[700], fontSize: 15, color: C.ink },
   rowD: { fontFamily: F[400], fontSize: 13, color: C.mut },
-  err: { color: C.o2, fontFamily: F[400], fontSize: 13, textAlign: 'center' },
-  pri: { backgroundColor: C.o, borderRadius: 999, paddingVertical: 14, alignItems: 'center', justifyContent: 'center' },
-  priT: { color: '#fff', fontFamily: F[800], fontSize: 16 },
-  link: { color: C.o, fontFamily: F[700], textAlign: 'center', paddingVertical: 4, alignSelf: 'center' },
-  demo: { fontFamily: F[400], fontSize: 12, color: C.mut, textAlign: 'center', backgroundColor: C.soft, borderRadius: 12, padding: 10 },
+  err: { color: C.o2, fontFamily: F[600], fontSize: 13, textAlign: 'center' },
+  pri: { backgroundColor: C.o, borderRadius: 999, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  priT: { color: '#fff', fontFamily: F[600], fontSize: 16 },
+  link: { color: C.o, fontFamily: F[600], fontSize: 13, textAlign: 'center', paddingVertical: 8, paddingHorizontal: 6, alignSelf: 'center' },
+  demo: { fontFamily: F[400], fontSize: 12, color: C.mut, textAlign: 'center', marginTop: 6 },
 }));

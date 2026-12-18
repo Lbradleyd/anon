@@ -31,12 +31,21 @@ export function Initial({ size, name }: { size: number; name?: string }) {
 export function Profile({ open, onClose }: { open: boolean; onClose: () => void }) {
   useStore();
   const [edit, setEdit] = useState<string | null>(null);
+  const [nameErr, setNameErr] = useState('');
   const [view, setView] = useState<null | 'list' | 'add'>(null);
   const u = state.user;
   const close = () => {
     setEdit(null);
+    setNameErr('');
     setView(null);
     onClose();
+  };
+  // Same as web: empty → "Add a name"; saved names show on Send as me only.
+  const saveName = () => {
+    const n = (edit || '').trim();
+    if (!n) return setNameErr('Add a name');
+    setName(n);
+    close();
   };
   if (!u) return null;
   return (
@@ -44,7 +53,7 @@ export function Profile({ open, onClose }: { open: boolean; onClose: () => void 
       <Pressable style={st.sheet} onPress={close}>
         <Pressable style={[st.box, view && st.wide]} onPress={() => {}}>
           {view === 'list' ? <FriendsList onClose={close} onAdd={() => setView('add')} /> : view === 'add' ? <AddFriends onClose={close} onList={() => setView('list')} /> : <>
-          <Initial size={64} />
+          <Initial size={68} />
           <Text style={st.h}>{u.name}</Text>
           <Text style={st.p}>{maskPh(u.phone)} · stays private</Text>
           {edit === null ? (
@@ -80,15 +89,27 @@ export function Profile({ open, onClose }: { open: boolean; onClose: () => void 
             </View>
           ) : (
             <View style={st.col}>
-              <TextInput style={st.in} value={edit} onChangeText={setEdit} maxLength={24} autoFocus accessibilityLabel="Your name" />
-              <Pressable
-                style={st.pri}
-                onPress={() => {
-                  const n = edit.trim();
-                  if (n) (setName(n), close());
-                }}>
-                <Text style={st.priT}>Save</Text>
-              </Pressable>
+              <TextInput
+                style={st.in}
+                value={edit}
+                onChangeText={(v) => (setEdit(v), setNameErr(''))}
+                maxLength={24}
+                autoFocus
+                placeholder="First name"
+                placeholderTextColor={C.mut}
+                onSubmitEditing={() => saveName()}
+                accessibilityLabel="Your name"
+              />
+              {!!nameErr && <Text style={st.err} accessibilityRole="alert">{nameErr}</Text>}
+              <Text style={st.hint}>Shown only when you tap Send as me. Anon messages never use it.</Text>
+              <View style={st.row2}>
+                <Pressable style={[st.ghost, { flex: 1 }]} onPress={() => (setEdit(null), setNameErr(''))}>
+                  <Text style={st.ghostT}>Cancel</Text>
+                </Pressable>
+                <Pressable style={[st.pri, { flex: 1 }]} onPress={() => saveName()}>
+                  <Text style={st.priT}>Save</Text>
+                </Pressable>
+              </View>
             </View>
           )}
           </>}
@@ -107,8 +128,11 @@ const st = themed(() => StyleSheet.create({
   col: { alignSelf: 'stretch', gap: 8 },
   ghost: { backgroundColor: C.soft, borderRadius: 999, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   ghostT: { color: C.ink, fontFamily: F[600], fontSize: 15 },
-  out: { borderRadius: 999, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line },
-  outT: { color: C.pk, fontFamily: F[700], fontSize: 15 },
+  out: { borderRadius: 999, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: C.o },
+  outT: { color: C.o, fontFamily: F[600], fontSize: 15 },
+  err: { color: C.o2, fontFamily: F[600], fontSize: 13, textAlign: 'center' },
+  hint: { color: C.mut, fontFamily: F[400], fontSize: 12, textAlign: 'center' },
+  row2: { flexDirection: 'row', gap: 8 },
   tog: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 12 },
   togT: { color: C.ink, fontFamily: F[700], fontSize: 14 },
   togS: { color: C.mut, fontFamily: F[400], fontSize: 12, marginTop: 2 },
@@ -116,7 +140,7 @@ const st = themed(() => StyleSheet.create({
   swOn: { backgroundColor: C.o },
   knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#fff' },
   knobOn: { transform: [{ translateX: 18 }] },
-  in: { borderWidth: 1, borderColor: C.line, borderRadius: 14, minHeight: 44, paddingHorizontal: 14, fontFamily: F[400], fontSize: 16, color: C.ink },
+  in: { borderWidth: 2, borderColor: C.line, backgroundColor: C.pane, borderRadius: 14, minHeight: 44, paddingHorizontal: 14, fontFamily: F[400], fontSize: 16, color: C.ink },
   pri: { backgroundColor: C.o, borderRadius: 999, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  priT: { color: '#fff', fontFamily: F[700], fontSize: 15 },
+  priT: { color: '#fff', fontFamily: F[600], fontSize: 15 },
 }));

@@ -180,6 +180,7 @@ body:has(> .sheet) #fab{visibility:hidden}
 .eshare{display:flex;gap:8px;margin-top:12px;align-items:center}.eshare .ilink{flex:1;min-width:0;margin:0;text-align:left}.eshare button{flex:none}
 .edl{margin:6px 0;font-size:15px;display:flex;gap:8px}.edl span:first-child{width:20px;flex:none;text-align:center}.enames{font-size:13px;color:var(--mut);margin:6px 0 0}
 .tabs .fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:30;flex:none;width:58px;height:58px;min-height:0;max-width:none;padding:0;border-radius:50%;background:linear-gradient(135deg,var(--o),var(--pk));color:#fff;box-shadow:0 8px 22px rgba(225,29,46,.38),0 2px 6px rgba(0,0,0,.35)}.tabs .fab svg{width:28px;height:28px;transition:transform .15s}.tabs .fab:hover{color:#fff;filter:brightness(1.08)}.tabs .fab[aria-expanded=true] svg{transform:rotate(45deg)}
+body:has(.gate) .fab{display:none}
 .shell:has(#thread) .fab{display:none}
 @media(min-width:820px){.tabs .fab{position:static;margin:14px auto 0;width:54px;height:54px}}
 @media(max-width:819px){.shell:not([data-tab=msgs].inchat)~.toast{bottom:calc(144px + env(safe-area-inset-bottom,0px))}}
@@ -206,7 +207,8 @@ body:has(> .sheet) #fab{visibility:hidden}
 button.frow.pkrow{width:100%;background:none;border-radius:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:56px}.pkrow:hover{background:var(--soft)}
 .pkchk{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:#fff;font-weight:800}.pkrow[aria-checked=true] .pkchk{background:var(--o);border-color:var(--o)}
 .pkout{opacity:.45;cursor:not-allowed}.pkwarn{font-size:13px;color:var(--mut);margin-top:10px}.copt:disabled{opacity:.45;cursor:not-allowed}
-.tog{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);font:inherit;cursor:pointer}.tog span{flex:1;min-width:0}.tog b{display:block;font-size:14px}.tog small{display:block;color:var(--mut);font-size:12px;margin-top:2px;font-weight:400}
+.tog{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);font:inherit;cursor:pointer}.tog span{flex:1;min-width:0}.tog b{display:block;font-size:14px}.nhint{display:block;color:var(--mut);font-size:12px;text-align:center}.nrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tog small{display:block;color:var(--mut);font-size:12px;margin-top:2px;font-weight:400}
 .tog .sw{flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .15s}.tog .sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}.tog[aria-checked=true] .sw{background:var(--o)}.tog[aria-checked=true] .sw::after{transform:translateX(18px)}
 .pkseg{display:grid;gap:8px;margin-top:6px}.pkseg .copt{margin:0}.pkseg .copt small{display:block;color:var(--mut);font-size:13px;font-weight:400}.pkseg .copt[aria-checked=true]{border-color:var(--o);background:var(--soft)}
 .pkwho{font-size:13px;color:var(--mut);margin-top:10px}.newadd{color:var(--o2);font-weight:700}
@@ -353,12 +355,18 @@ function gate(){$('.gate')?.remove();let phone='',code='',tries=0,until=0,tick=n
 function profile(){if(!user)return gate();
  const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
  const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('div',{className:'uicon big'},user.name[0].toUpperCase()),h('h3',{},user.name),h('p',{},maskPh(user.phone)+' · stays private'),
-  h('div',{className:'col'},h('button',{className:'ghost',on:{click:()=>{const i=h('input',{maxLength:24,value:user.name,ariaLabel:'Your name'});
-    box.querySelector('.col').replaceChildren(i,h('button',{className:'pri',on:{click:()=>{const n=i.value.trim();if(!n)return;user.name=myName=n;ls.set('anon.user',user);ls.set('anon.name',n);setMine({name:n});close();drawUser();if(cur)drawChat()}}},'Save'));i.focus()}}},'Edit name'),
+  h('div',{className:'col'},h('button',{className:'ghost',id:'editNameBtn',on:{click:()=>{const col=box.querySelector('.col'),keep=[...col.children],e=h('div',{});
+    // Edit name (same as iOS): hint, Cancel puts the menu back, empty name → "Add a name", Enter saves.
+    const save=()=>{const n=i.value.trim();if(!n){e.replaceChildren(h('div',{className:'gerr',role:'alert'},'Add a name'));return i.focus()}user.name=myName=n;ls.set('anon.user',user);ls.set('anon.name',n);setMine({name:n});close();drawUser();if(cur)drawChat()};
+    const i=h('input',{maxLength:24,value:user.name,placeholder:'First name',ariaLabel:'Your name',on:{input:()=>e.replaceChildren(),keydown:ev=>{if(ev.key==='Enter')save()}}});
+    col.replaceChildren(i,e,h('small',{className:'nhint'},'Shown only when you tap Send as me. Anon messages never use it.'),
+     h('div',{className:'nrow'},h('button',{className:'ghost',id:'nameCancel',on:{click:()=>col.replaceChildren(...keep)}},'Cancel'),h('button',{className:'pri',id:'nameSave',on:{click:save}},'Save')));i.focus()}}},'Edit name'),
    h('button',{className:'ghost',id:'profFriends',on:{click:()=>{close();friendsList()}}},'Friends · '+myFriends().length+(reqsIn().length?` · ${reqsIn().length} new`:'')),
    h('button',{className:'tog',id:'noAnonBtn',role:'switch',ariaChecked:String(meNoAnon()),on:{click:e=>{const v=!meNoAnon(),b=e.currentTarget;setMine({noAnon:v});b.ariaChecked=String(v);b.querySelector('small').textContent=v?'Friends can\'t add you to chats with anonymous messages On, and you can\'t join one.':'Off: friends can add you to any chat.';toast(v?'You\'re left out of anonymous chats':'You can join anonymous chats again');if(cur&&!mine[cur])drawChat()}}},
     h('span',{},h('b',{},'Leave me out of anonymous chats'),h('small',{},meNoAnon()?'Friends can\'t add you to chats with anonymous messages On, and you can\'t join one.':'Off: friends can add you to any chat.')),h('i',{className:'sw',ariaHidden:'true'})),
-   h('button',{className:'ghost',id:'themeBtn',ariaPressed:String(document.documentElement.dataset.theme==='light'),on:{click:e=>{const l=document.documentElement.dataset.theme!=='light';setTheme(l?'light':'dark');e.currentTarget.textContent=l?'Dark mode':'Light mode';e.currentTarget.ariaPressed=String(l)}}},document.documentElement.dataset.theme==='light'?'Dark mode':'Light mode'),
+   // Light mode as a switch row, same as iOS (remembered in localStorage 'anon.theme').
+   h('button',{className:'tog',id:'themeBtn',role:'switch',ariaChecked:String(document.documentElement.dataset.theme==='light'),on:{click:e=>{const l=document.documentElement.dataset.theme!=='light',b=e.currentTarget;setTheme(l?'light':'dark');b.ariaChecked=String(l);b.querySelector('small').textContent=l?'On: white pages, red accents.':'Off: black pages (the default).'}}},
+    h('span',{},h('b',{},'Light mode'),h('small',{},document.documentElement.dataset.theme==='light'?'On: white pages, red accents.':'Off: black pages (the default).')),h('i',{className:'sw',ariaHidden:'true'})),
    h('button',{className:'out',on:{click:()=>{user=null;try{localStorage.removeItem('anon.user')}catch{}close();drawUser();gate()}}},'Log out')));
  const sh=h('div',{className:'sheet',role:'dialog',ariaLabel:'Your profile',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 

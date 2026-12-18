@@ -14,6 +14,7 @@ const DARK = {
   dim: 'rgba(0,0,0,.6)', // sheet backdrop
   glass: 'rgba(20,20,20,.96)', // floating bars / pills
 };
+import AsyncStorage from '@react-native-async-storage/async-storage';
 // Same values as web's light-dark() first arguments.
 const LIGHT: typeof DARK = {
   ...DARK,
@@ -33,12 +34,22 @@ let mode: Mode = 'dark';
 let gen = 0;
 const subs = new Set<() => void>();
 export const getMode = () => mode;
-export function setMode(m: Mode) {
+export function setMode(m: Mode, save = true) {
+  if (save) AsyncStorage.setItem(KEY, m).catch(() => {});
   if (m === mode) return;
   mode = m;
   gen++;
   Object.assign(C, m === 'light' ? LIGHT : DARK);
   subs.forEach((f) => f());
+}
+// Remembered like web's localStorage 'anon.theme': the root layout waits for this before the first paint,
+// so login and every screen open in the saved mode (no dark flash for Light users).
+const KEY = 'anon.theme';
+export async function loadMode() {
+  try {
+    const m = await AsyncStorage.getItem(KEY);
+    if (m === 'light' || m === 'dark') setMode(m, false);
+  } catch {}
 }
 export function onMode(f: () => void) {
   subs.add(f);

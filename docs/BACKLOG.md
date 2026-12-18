@@ -9,8 +9,6 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 
 ## Up next
 <!-- From the 2026-12-18 am check-in email ("Next 11 hours"); the check-in couldn't push, so the 9:44am build wrote them here. -->
-- [ ] 11:44am `[ios]` Light mode on iOS, part 2: Home, thread, Calendar, event sheets, speed dial, login, Profile/Friends. Done when every iOS screen reads well in Light. (R13)
-- [ ] 12:44pm `[both]` Polish: login + Profile: same copy, sizes, error/resend states. Done when each step matches side by side. (R13)
 - [ ] 1:44pm `[both]` Polish: Friends + Add friends: search, requests, suggestions, Friends list. Done when the request flow matches end to end. (R13)
 - [ ] 2:44pm `[both]` Polish: New chat + Chat info: picker, On/Off step, members list, gate bar. Done when both match for an On and an Off chat. (R13)
 - [ ] 3:44pm `[both]` Polish: in-chat sheets: join card, poll, event, reactions/report, name sheet, creator tools. Done when each sheet matches. (R13)
@@ -28,6 +26,8 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-18 `[both]` Polish: login + Profile (R13): iOS login drops the card for web's layout (46px brand, 26px titles, separate +1 box, 2px inputs, plain footer), wrong code shakes with a red border, locked input dims; Profile on both: Light mode switch row (web was a plain button), red-outline Log out, 68px initial, Edit name with hint, Cancel and "Add a name" (Enter saves); web hides the + button behind the login.
+- [x] 2026-12-18 `[ios]` Light mode on iOS, part 2 (R13): Light / Dark is remembered (AsyncStorage `anon.theme`, like web's localStorage) and loaded before the first paint, so login and every screen open in the saved mode; checked Home, thread, Calendar, event sheet, speed dial, Messages, chat, join, New chat, Profile, Friends and login in Light.
 - [x] 2026-12-18 `[ios]` Light mode on iOS, part 1 (R13): Profile "Light mode" switch (white pages, red accents, same values as web light-dark()); Messages, chat, tab bar, Profile and sheet backdrops follow it, status bar flips; Initial / NameAv avatars use a per-instance gradient id + solid red fallback.
 - [x] 2026-12-18 `[both]` Members straight in (R13): everyone picked for a chat counts as a member at once (count = people list, or joined aliases for older chats), so a new chat with 3 friends says "4 members" and the anon gate counts them; added people open the chat straight in with a secret name picked for them (no join card, left-out people still get their card); chat header Invite → Add people (also ⋯ menu, Chat info, empty state); invite link sheet and QR removed from chats; leaving takes you off the people list.
 - [x] 2026-12-18 `[both]` Polish: Calendar + event sheets (R13): host can ✏️ Edit event (title, cover, date/time, place, Open to; keeps how it was hosted and every RSVP; "· edited" after the time), past events show "This event has ended. RSVPs are closed." and no Edit; month nav gets a Today pill when you're on another month; legend under the grid (Event · Someone away · Friends busy · You're busy); delete asks "Tap again to delete" on both. iOS: Open to chip text white when picked, Host as me needs a name. Web: the + button hides while a sheet is open (it covered Delete).
