@@ -33,4 +33,4 @@ This repo is the source of truth for the Anon app's code. The Claude Doc (https:
 - Keep the look: black main (`#0a0a0a`/`#141414`) with red accents (`#e11d2e`/`#ff4d5a`/`#a50d1c`), dark by default with a light mode, Figtree type, rounded bubbles. The check-in run keeps this line in step with the doc.
 - Anonymous messages never carry a name; named messages never carry an alias.
 - No secrets, keys or phone numbers in the repo.
-- Front end only until Bradley asks for the backend.
+- Backend started 2026-12-18 (Bradley asked to go live, web first). The web app's backend is the artifact's `db` + `user` capabilities: `users/{uid}` is keyed on the viewer's Claude account id (`user.id()`), never a random local id. iOS stays on sample data until Bradley says otherwise.

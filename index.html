@@ -368,10 +368,10 @@ const anonOpen=()=>!anonOff()&&(test||memN(curChat())>=MIN);
 // ---- account: phone login (UI only; no SMS yet) + user icon ----
 const digits=v=>v.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');
 const fmtPh=d=>d.length<4?d:d.length<7?`(${d.slice(0,3)}) ${d.slice(3)}`:`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6,10)}`;
-const maskPh=p=>'+1 ••• ••• '+(p||'').slice(-4);
+const maskPh=p=>p?'+1 ••• ••• '+p.slice(-4):'Signed in with Claude';
 function drawUser(){const n=user?.uid?reqsIn().length:0;for(const b of [$('#userBtn'),$('#userBtn2')])if(b){b.textContent=user?.name?user.name.trim()[0].toUpperCase():'?';if(n)b.dataset.req=n;else delete b.dataset.req}}
 // Logged-out users see only this: intro (what Anon is + the three pages) → +1 number → 6-digit code → first name → Home.
-// Preview build: no SMS yet, so the code is shown on screen; wrong codes, tries and resend behave like the real thing will.
+// Accounts are the viewer's Claude sign-in (user.id()). The phone number is asked only for friend search (stored as a hash); the SMS code step (s2) is unused until a real SMS backend exists.
 const CODE_TRIES=5,RESEND_S=30;
 function gate(){$('.gate')?.remove();let phone='',code='',tries=0,until=0,tick=null;
  const box=h('div',{className:'box'});const g=h('div',{className:'gate',role:'dialog',ariaModal:'true',ariaLabel:'Log in to Anon'},box);
@@ -384,14 +384,14 @@ function gate(){$('.gate')?.remove();let phone='',code='',tries=0,until=0,tick=n
    h('div',{className:'gintro'},
     invited?h('div',{className:'invban',id:'gateInv'},'You\'re invited to a chat. ',h('span',{},'Log in and it opens next.')):'',
     h('div',{className:'grows'},row('💬','Chats','Group chats where everyone gets an alias'),row('👥','Friends','Posts from people you added, as Anon or as you'),row('🌐','Community','Friends of friends and people near you'),row('📅','Calendar','Plans, events and who\'s away')),
-    h('button',{className:'pri',id:'gateStart',on:{click:s1}},'Continue with phone')),
+    h('button',{className:'pri',id:'gateStart',on:{click:s1}},'Get started')),
    h('div',{className:'demo'},'Anon messages never carry your name. Your number stays private.'))};
  const newCode=()=>{code=String(Math.floor(100000+Math.random()*900000));tries=0;until=Date.now()+RESEND_S*1e3};
  const s1=()=>{const i=h('input',{id:'phoneIn',type:'tel',inputMode:'numeric',autocomplete:'tel-national',placeholder:'(801) 555-0123',maxLength:14,ariaLabel:'Phone number',value:phone?fmtPh(phone):'',
    on:{input:()=>{i.value=fmtPh(digits(i.value).slice(0,10));e.replaceChildren()}}});const e=h('div',{});
-  step('Log in with your phone','We text you a 6-digit code. Your number is never shown in chats.',
-   h('form',{on:{submit:ev=>{ev.preventDefault();const d=digits(i.value);if(d.length!==10)return e.replaceChildren(err('Enter a 10-digit number'));phone=d;newCode();s2()}}},h('div',{className:'ph'},h('span',{},'+1'),i),e,h('button',{className:'pri'},'Send code'),h('button',{type:'button',className:'linkb',id:'gateBack',on:{click:s0}},'Back')),
-   h('div',{className:'demo'},'Preview build: no text is sent yet. Your code shows on the next screen.'))};
+  step('Your phone number','Only used so friends can find you. It is never shown or stored, just a scrambled match key.',
+   h('form',{on:{submit:ev=>{ev.preventDefault();const d=digits(i.value);if(d.length!==10)return e.replaceChildren(err('Enter a 10-digit number'));phone=d;s3()}}},h('div',{className:'ph'},h('span',{},'+1'),i),e,h('button',{className:'pri'},'Next'),h('button',{type:'button',className:'linkb',id:'gateBack',on:{click:s0}},'Back')),
+   h('div',{className:'demo'},'Your Anon account is your Claude sign-in, so it follows you to any device.'))};
  const s2=()=>{const i=h('input',{id:'codeIn',className:'code',inputMode:'numeric',autocomplete:'one-time-code',maxLength:6,placeholder:'••••••',ariaLabel:'6-digit code',
    on:{input:()=>{i.value=i.value.replace(/\D/g,'');i.classList.remove('bad');if(i.value.length===6)check()}}});
   const e=h('div',{id:'codeErr'}),demo=h('div',{className:'demo',id:'codeDemo'}),rs=h('div',{className:'gresend'}),btn=h('button',{className:'pri',id:'verifyBtn'},'Verify');
@@ -1397,7 +1397,21 @@ const suggest=()=>{const d=meDoc(),seen=new Set([myUid(),...(d.friends||[]),...(
  for(const f of myFriends())for(const g of friendsOf(f))if(!seen.has(g))n[g]=(n[g]||0)+1;
  return Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0])};
 async function phHash(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('anon:'+digits(String(p||'')).slice(-10)));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('').slice(0,24)}catch{return''}}
-async function syncMe(){if(!db||!user)return;if(!user.uid){user.uid=rid(12);ls.set('anon.user',user)}
+// Real accounts: the uid is the viewer's Claude account id (same on every device). Older browsers had a random local uid: their data moves over once.
+let realUid=null;
+async function acctId(){if(realUid)return realUid;try{const U=await window.claude?.use?.('user');realUid=U?await U.id():null}catch{realUid=null}return realUid}
+async function moveMe(old,nu){try{
+ const o=await db.doc('users/'+old).get(),n=await db.doc('users/'+nu).get();
+ if(o.exists){const od=o.data(),nd=n.exists?n.data():{};const u=(a,b)=>[...new Set([...(a||[]),...(b||[])])].filter(x=>x!==old&&x!==nu);
+  await db.doc('users/'+nu).set({...od,...nd,friends:u(od.friends,nd.friends),hidden:u(od.hidden,nd.hidden),ts:Date.now()});
+  await db.doc('users/'+old).delete()}
+ const ad=await db.collection(`users/${old}/chats`).get();for(const d of ad.docs){await db.doc(`users/${nu}/chats/${d.id}`).set(d.data());await db.doc(`users/${old}/chats/${d.id}`).delete()}
+ for(const id of new Set([...Object.keys(mine),...Object.keys(chats)])){const c=chats[id];if(c?.people?.includes(old))await db.doc('chats/'+id).update({people:c.people.map(x=>x===old?nu:x)})}
+ for(const t of myTrips||[])try{const r=db.doc('trips/'+t),x=await r.get();if(x.exists&&x.data().uid===old)await r.update({uid:nu})}catch{}
+}catch(e){console.warn('account move',e)}}
+async function syncMe(){if(!db||!user)return;const real=await acctId();
+ if(real&&user.uid!==real){const old=user.uid;user.uid=real;ls.set('anon.user',user);if(old)await moveMe(old,real)}
+ else if(!user.uid){user.uid=rid(12);ls.set('anon.user',user)}
  const ref=db.doc('users/'+user.uid);let d={};try{const s=await ref.get();if(s.exists)d=s.data()}catch{}
  const ph=d.ph||await phHash(user.phone);
  try{await ref.set({friends:[],hidden:[],...d,name:user.name,ph,ts:Date.now()})}catch{}
@@ -1506,7 +1520,9 @@ setInterval(()=>{if(room){drawLive();liveFeed()}},2000);
  if(!db){drawPosts();$('#chats').replaceChildren(estate('⚠️','Can\'t reach your chats','Chat storage is unavailable here. Open Anon on claude.ai while signed in, then try again.',[h('button',{className:'pri',id:'retryFeed',on:{click:()=>location.reload()}},'Try again')],true));return}
  const ids=Object.keys(mine);
  for(const id of ids){try{const s=await db.doc('chats/'+id).get();if(s.exists)chats[id]={id,...s.data()};else if(!s.metadata?.fromCache){delete mine[id]}}catch{}}
- ls.set('anon.mine',mine);watchPosts();watchCal();drawPosts();syncMe();
+ ls.set('anon.mine',mine);watchPosts();watchCal();drawPosts();
+ if(!user){const real=await acctId();if(real)try{const s=await db.doc('users/'+real).get();if(s.exists&&s.data().name){const d=s.data();user={uid:real,name:d.name,phone:'',since:d.since||Date.now()};ls.set('anon.user',user);myName=myName||d.name;ls.set('anon.name',myName);$('.gate')?.remove();$('#shell').inert=false;drawUser();drawChat();toast('Welcome back, '+d.name)}}catch{}}
+ syncMe();
  const m=hashCode();if(m?.invited&&!mine[m.code])invited=m.code;go(m?m.code:null)})();
 }
 </script>

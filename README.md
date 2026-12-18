@@ -27,7 +27,7 @@ chats/{chatId}/messages/{msgId}    anon:  { type, mode:"anon",  text, ts, aid, a
                                    named: { type, mode:"named", text, ts, name, local }
 ```
 
-An anonymous message never carries the sender's name, and a named one never carries the alias. Login (phone + code) is UI only for now and is kept in `localStorage`, never in `db`.
+An anonymous message never carries the sender's name, and a named one never carries the alias. Accounts are the viewer's Claude sign-in (`user.id()`), so they work on any device. The phone number is used only for friend search and is stored as a hash; there is no SMS code step.
 
 Opened outside claude.ai, the page loads but shows "Chat storage is unavailable", because `db` exists only inside Claude.
 
