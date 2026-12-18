@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F, themed } from '@/theme';
 import { ME, ago, chatMsgs, dayLabel, dkey, docCount, roll, type Msg } from '@/data';
@@ -224,30 +225,29 @@ function ChatScreen() {
               </View>
               <Text style={[st.jH, { fontSize: 20 }]}>{c.name}</Text>
               <Text style={st.jP}>{n} member{n === 1 ? '' : 's'}{own ? ' · you created it' : ''}</Text>
+              <View style={[st.mPill, !off && st.mPillOn]} accessibilityLabel={'Anonymous messages ' + (off ? 'Off' : 'On')}>
+                <Text style={{ fontSize: 13 }}>{off ? '👤' : '🎭'}</Text>
+                <Text style={[st.mPillT, !off && { color: C.o2 }]}>Anonymous messages {off ? 'Off' : 'On'}</Text>
+              </View>
               {off ? (
-                <Text style={[st.hint, { fontSize: 13 }]}>Anonymous messages: Off · everyone sends as themselves. Poll votes stay anonymous.</Text>
+                <Text style={[st.hint, { fontSize: 13 }]}>Everyone sends as themselves. Poll votes stay anonymous.</Text>
               ) : (<>
               <View style={st.gBar} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: MIN, now: Math.min(n, MIN) }} accessibilityLabel="Members toward anon unlock">
-                <View style={[st.gFill, { width: `${Math.min(100, (n / MIN) * 100)}%` }]} />
+                <View style={[st.gFill, { width: `${Math.min(100, (n / MIN) * 100)}%` }]}>
+                  <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} preserveAspectRatio="none">
+                    <Defs>
+                      <LinearGradient id={'gb' + id.replace(/\W/g, '')} x1="0" y1="0" x2="1" y2="0">
+                        <Stop offset="0" stopColor={C.pk} />
+                        <Stop offset="0.5" stopColor={C.o} />
+                        <Stop offset="1" stopColor={C.o2} />
+                      </LinearGradient>
+                    </Defs>
+                    <Rect width="100%" height="100%" fill={`url(#gb${id.replace(/\W/g, '')})`} />
+                  </Svg>
+                </View>
               </View>
-              <Text style={[st.hint, { fontSize: 13 }]}>{n >= MIN ? 'Anon unlocked' : `${n}/${MIN} members · ${MIN - n} more to unlock anon${state.test ? ' (test mode on)' : ''}`}</Text>
+              <Text style={[st.hint, { fontSize: 13 }]}>{n >= MIN ? `Anon unlocked · ${n}/${MIN}+ members` : `${n}/${MIN} members · ${MIN - n} more to unlock anon${state.test ? ' (test mode on)' : ''}`}</Text>
               </>)}
-              <Text style={[st.hint, { fontSize: 12 }]} accessibilityLabel="Storage">{`${all.length} message${all.length === 1 ? '' : 's'} · stored in ${docCount(id)} doc${docCount(id) === 1 ? '' : 's'}`}</Text>
-              <View style={st.mList} accessibilityLabel="Members">
-                <Text style={st.mH}>{ppl.length ? `Members · ${ppl.length}` : 'Members'}</Text>
-                {ppl.length ? (
-                  <ScrollView style={{ maxHeight: 180 }}>
-                    {ppl.map((u) => (
-                      <View key={u} style={st.mRow}>
-                        <Initial size={30} name={pn(u)} />
-                        <Text style={st.mName} numberOfLines={1}>{pn(u)}</Text>
-                        {u === maker ? <Text style={[st.hint, { fontSize: 12 }]}>created it</Text> : null}
-                      </View>
-                    ))}
-                  </ScrollView>
-                ) : null}
-                <Text style={[st.hint, { fontSize: 12, textAlign: 'left' }]}>{ppl.length ? "Secret names aren't linked to these names." : 'People you add show here by name.'}</Text>
-              </View>
               {me && !off ? (
                 <View style={st.iMe}>
                   <Avatar seed={me.seed} size={38} />
@@ -256,7 +256,35 @@ function ChatScreen() {
                     <Text style={[st.hint, { fontSize: 12 }]}>Only this chat knows this name.</Text>
                   </View>
                 </View>
+              ) : me || ppl.includes(ME) ? (
+                <View style={st.iMe}>
+                  <Initial size={38} name={state.user?.name || state.myName} />
+                  <View style={{ flexShrink: 1 }}>
+                    <Text style={st.meT}>You send as <Text style={st.meB}>{state.user?.name || state.myName}</Text> here</Text>
+                    <Text style={[st.hint, { fontSize: 12 }]}>Everyone in this chat sees your name.</Text>
+                  </View>
+                </View>
               ) : null}
+              <Text style={[st.hint, { fontSize: 12 }]} accessibilityLabel="Storage">{`${all.length} message${all.length === 1 ? '' : 's'} · stored in ${docCount(id)} doc${docCount(id) === 1 ? '' : 's'}`}</Text>
+              <View style={st.mList} accessibilityLabel="Members">
+                <Text style={st.mH}>{ppl.length ? `Members · ${ppl.length}` : 'Members'}</Text>
+                <Pressable style={({ pressed }) => [st.mRow, pressed && { backgroundColor: C.soft }]} onPress={() => (setInfo(false), setAdding(true))} accessibilityRole="button" accessibilityLabel="Add people">
+                  <View style={st.mAdd}><Text style={st.mAddT}>+</Text></View>
+                  <Text style={[st.mName, { color: C.o2, fontFamily: F[700] }]}>Add people</Text>
+                </Pressable>
+                {ppl.length ? (
+                  <ScrollView style={{ maxHeight: 180 }}>
+                    {ppl.map((u) => (
+                      <View key={u} style={st.mRow}>
+                        <Initial size={32} name={pn(u)} />
+                        <Text style={st.mName} numberOfLines={1}>{pn(u)}</Text>
+                        {u === maker ? <Text style={st.mTag}>created it</Text> : null}
+                      </View>
+                    ))}
+                  </ScrollView>
+                ) : null}
+                {ppl.length && off ? null : <Text style={[st.hint, { fontSize: 12, textAlign: 'left' }]}>{ppl.length ? "Secret names aren't linked to these names." : 'People you add show here by name.'}</Text>}
+              </View>
               {ren !== null ? (
                 <View style={[st.pRow, { alignSelf: 'stretch' }]}>
                   <TextInput style={[st.pIn, { flex: 1 }]} value={ren} onChangeText={setRen} maxLength={40} autoFocus accessibilityLabel="Chat name" placeholderTextColor={C.mut} />
@@ -304,7 +332,7 @@ function ChatScreen() {
                 </>
               ) : leaving && me ? (
                 <>
-                  <Text style={st.jP}>{own ? `You created this chat. If you leave, nobody can rename it or remove messages, and ${me.alias} is gone for good.` : `${me.alias} is gone for good. If you rejoin you get a new secret name.`}</Text>
+                  <Text style={st.jP}>{own ? 'You created this chat. If you leave, nobody can rename it or remove messages' + (off ? '.' : `, and ${me.alias} is gone for good.`) : off ? 'You can be added back by anyone in the chat.' : `${me.alias} is gone for good. If you rejoin you get a new secret name.`}</Text>
                   <Pressable style={[st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={doLeave}>
                     <Text style={st.priT}>Leave {c.name}</Text>
                   </Pressable>
@@ -314,9 +342,6 @@ function ChatScreen() {
                 </>
               ) : (
                 <>
-                  <Pressable style={[st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setInfo(false), setAdding(true))}>
-                    <Text style={st.priT}>Add people</Text>
-                  </Pressable>
                   {own ? (
                     <Pressable style={[st.out, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setRen(null), setReps(true))} accessibilityLabel={`Reports, ${reported.length} open`}>
                       <Text style={st.outT}>Reports{reported.length ? ` (${reported.length})` : ''}</Text>
@@ -826,7 +851,13 @@ const st = themed(() => StyleSheet.create({
   linkT: { color: C.o, fontFamily: F[600], fontSize: 14 },
   cMenu: { position: 'absolute', right: 14, zIndex: 20, elevation: 6 },
   gBar: { alignSelf: 'stretch', height: 8, borderRadius: 99, backgroundColor: C.line, overflow: 'hidden' },
-  gFill: { height: '100%', borderRadius: 99, backgroundColor: C.o },
+  gFill: { height: '100%', borderRadius: 99, backgroundColor: C.o, overflow: 'hidden' },
+  mPill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 99, paddingVertical: 5, paddingHorizontal: 12, backgroundColor: C.them },
+  mPillOn: { backgroundColor: C.soft },
+  mPillT: { fontFamily: F[700], fontSize: 13, color: C.ink },
+  mAdd: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  mAddT: { fontFamily: F[800], fontSize: 20, color: C.o2, marginTop: -2 },
+  mTag: { fontFamily: F[700], fontSize: 11, color: C.o2, backgroundColor: C.soft, borderRadius: 99, paddingVertical: 2, paddingHorizontal: 8, overflow: 'hidden' },
   mList: { alignSelf: 'stretch', gap: 2 },
   mH: { fontFamily: F[700], fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: C.mut, marginBottom: 2 },
   mRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: C.line },

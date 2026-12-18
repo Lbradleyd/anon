@@ -32,16 +32,29 @@ export function NewChat({ onClose, onMade, addTo }: { onClose: () => void; onMad
   if (step === 2)
     return (
       <>
+        <Text style={st.step}>Step 2 of 2</Text>
         <Text style={st.h}>Name your chat</Text>
-        <Text style={st.p}>With {sel.map((id) => pn(id) + (out.includes(id) ? ' (left out)' : '')).join(', ')}</Text>
+        <View style={st.who} accessibilityLabel={'With ' + sel.map(pn).join(', ')}>
+          <View style={st.stack}>
+            {sel.filter((id) => !out.includes(id)).slice(0, 5).map((id, i) => (
+              <View key={id} style={[st.stackI, i > 0 && { marginLeft: -8 }]}><Initial size={26} name={pn(id)} /></View>
+            ))}
+            {sel.length - out.length > 5 ? <View style={[st.stackI, st.more, { marginLeft: -8 }]}><Text style={st.moreT}>+{sel.length - out.length - 5}</Text></View> : null}
+          </View>
+          <Text style={[st.p, { flex: 1, marginBottom: 0 }]}>With {sel.map((id) => pn(id) + (out.includes(id) ? ' (left out)' : '')).join(', ')}</Text>
+        </View>
         <Text style={st.lab}>Name</Text>
         <TextInput style={st.in} value={name} onChangeText={setName} placeholder="Chat name, e.g. Ski trip crew" placeholderTextColor={C.mut} maxLength={40} autoFocus={!name} onSubmitEditing={make} returnKeyType="go" accessibilityLabel="Chat name" />
         <Text style={st.lab}>Allow anonymous messages</Text>
         <View accessibilityRole="radiogroup" style={{ gap: 8, alignSelf: 'stretch' }}>
           {([[true, 'On', meOut ? "You're left out of anonymous chats. Change it in your profile." : `People can send under their secret name. Unlocks at ${MIN} members.`], [false, 'Off', 'Everyone sends as themselves. Polls stay anonymous.']] as const).map(([v, t, sub]) => (
             <Pressable key={t} style={[st.opt, anon === v && st.optOn, v && meOut && { opacity: 0.45 }]} disabled={v && meOut} onPress={() => setAnon(v)} accessibilityRole="radio" accessibilityState={{ checked: anon === v, disabled: v && meOut }} accessibilityLabel={`Anonymous messages ${t}. ${sub}`}>
-              <Text style={st.optT}>{t}</Text>
-              <Text style={st.sub}>{sub}</Text>
+              <Text style={st.coi}>{v ? '🎭' : '👤'}</Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={st.optT}>{t}</Text>
+                <Text style={st.sub}>{sub}</Text>
+              </View>
+              <View style={[st.rad, anon === v && st.radOn]} />
             </Pressable>
           ))}
         </View>
@@ -82,8 +95,9 @@ export function NewChat({ onClose, onMade, addTo }: { onClose: () => void; onMad
   };
   return (
     <>
+      {addTo ? null : <Text style={st.step}>Step 1 of 2</Text>}
       <Text style={st.h}>{addTo ? 'Add people' : 'New chat'}</Text>
-      <Text style={st.p}>{addTo ? `Add friends to ${s.chats[addTo]?.name || 'this chat'}. They pick their own secret name when they join.` : "Pick who's in it. Everyone gets a secret name in this chat."}</Text>
+      <Text style={st.p}>{addTo ? `Add friends to ${s.chats[addTo]?.name || 'this chat'}. They're members right away and get their own secret name.` : "Pick who's in it. Everyone gets a secret name in this chat."}</Text>
       <TextInput style={st.in} value={q} onChangeText={setQ} placeholder="Search friends and friends of friends" placeholderTextColor={C.mut} autoCorrect={false} accessibilityLabel="Search people" />
       {sel.length ? (
         <View style={st.chips}>
@@ -124,7 +138,16 @@ const st = themed(() => StyleSheet.create({
   chk: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
   chkOn: { backgroundColor: C.o, borderColor: C.o },
   chkT: { color: '#fff', fontFamily: F[800], fontSize: 13 },
-  opt: { borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 12 },
+  opt: { borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  coi: { fontSize: 22 },
+  rad: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: C.line },
+  radOn: { borderWidth: 7, borderColor: C.o },
+  step: { fontFamily: F[700], fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: C.o2, marginBottom: 2, alignSelf: 'stretch' },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6, marginBottom: 12, alignSelf: 'stretch' },
+  stack: { flexDirection: 'row' },
+  stackI: { borderWidth: 2, borderColor: C.pane, borderRadius: 15 },
+  more: { width: 30, height: 30, backgroundColor: C.them, alignItems: 'center', justifyContent: 'center' },
+  moreT: { fontFamily: F[700], fontSize: 11, color: C.ink },
   optOn: { borderColor: C.o, backgroundColor: C.soft },
   optT: { fontFamily: F[700], fontSize: 16, color: C.ink },
   warn: { fontFamily: F[400], fontSize: 13, color: C.mut, marginTop: 10, alignSelf: 'stretch' },

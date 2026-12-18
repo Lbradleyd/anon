@@ -197,6 +197,10 @@ body:has(.gate) .fab{display:none}
 .frsh .box{width:min(420px,100%)}.frsh h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 4px}
 .frow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.frow:last-child{border-bottom:0}
 .mlist{align-self:stretch;width:100%;text-align:left;margin:10px 0 12px;max-height:34vh;overflow:auto}.mlist h4{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);margin:0 0 4px}.mrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-weight:600}.mrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow small{color:var(--mut);font-weight:400;font-size:12px}.mnone{color:var(--mut);font-size:12px;padding:6px 0 0}
+.mtag{background:var(--soft);color:var(--o2)!important;border-radius:99px;padding:2px 8px;font-weight:700!important;font-size:11px!important;flex:none}
+button.mrow.madd{width:100%;background:none;border-radius:0;color:var(--o2);font:inherit;font-weight:700;text-align:left;cursor:pointer;min-height:44px}button.mrow.madd:hover{background:var(--soft)}.madd .nav{background:var(--soft);color:var(--o2);font-size:20px;font-weight:800}
+.mpill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;background:var(--them);color:var(--ink);margin:0 auto 8px}.mpill.on{background:var(--soft);color:var(--o2)}
+.ime .nav{width:38px;height:38px;min-width:38px;flex:none}
 .frow .frt{flex:1;min-width:0}.frow .frt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frow .frt small{color:var(--mut);font-size:13px}
 .frow button{min-height:36px;padding:0 14px;font-size:14px;flex:none}.frow .frx{width:36px;padding:0;background:var(--soft);color:var(--mut)}
 .frow .nav{width:38px;height:38px;min-width:38px;flex:none;padding:0;font-size:15px}
@@ -211,7 +215,11 @@ button.frow.pkrow{width:100%;background:none;border-radius:0;color:var(--ink);fo
 .tog small{display:block;color:var(--mut);font-size:12px;margin-top:2px;font-weight:400}
 .tog .sw{flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .15s}.tog .sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}.tog[aria-checked=true] .sw{background:var(--o)}.tog[aria-checked=true] .sw::after{transform:translateX(18px)}
 .pkseg{display:grid;gap:8px;margin-top:6px}.pkseg .copt{margin:0}.pkseg .copt small{display:block;color:var(--mut);font-size:13px;font-weight:400}.pkseg .copt[aria-checked=true]{border-color:var(--o);background:var(--soft)}
-.pkwho{font-size:13px;color:var(--mut);margin-top:10px}.newadd{color:var(--o2);font-weight:700}
+.pkwho{font-size:13px;color:var(--mut);margin-top:10px;display:flex;align-items:center;gap:10px}.pkwho>span:last-child{flex:1;min-width:0}
+.pkstack{display:flex;flex:none}.pkstack .nav{width:30px;height:30px;font-size:13px;border:2px solid var(--pane);margin-left:-8px}.pkstack .nav:first-child{margin-left:0}.pkmore{background:var(--them)!important;color:var(--ink)!important;font-size:11px!important}
+.pkstep{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--o2);margin-bottom:2px}
+.coi{font-size:22px;flex:none}.crad{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;box-sizing:border-box}.copt[aria-checked=true] .crad{border:7px solid var(--o)}
+.mrow .nav{width:32px;height:32px;font-size:14px}.newadd{color:var(--o2);font-weight:700}
 .frnone{color:var(--mut);font-size:14px;text-align:center;padding:14px 4px}.frinv{display:block;margin:2px auto 6px;min-height:40px;padding:0 18px;font-size:14px}.frsh input[type=search]{width:100%}.frsh input[hidden]{display:none}.frow .frt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #frQ{margin-top:4px}
 .uicon[data-req]{position:relative}.uicon[data-req]::after{content:'';position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:var(--o);border:2px solid var(--bg)}
@@ -620,34 +628,39 @@ function chatInfo(){const c=curChat(),me=mine[cur],n=memN(c),own=isOwner(),id=cu
   try{await db.doc('chats/'+id).update({name:v});chats[id]={...chats[id],name:v};nameEl.textContent=v;renRow.hidden=true;drawFeed();const t=$('.chead h2');if(t&&cur===id)t.textContent=v;toast('Chat renamed')}catch(x){toast('Could not rename')}}}},ri,h('button',{className:'pri'},'Save'));
  const btns=h('div',{className:'col'});
  const main=()=>btns.replaceChildren(
-  myUid()?h('button',{className:'pri',id:'infoAdd',on:{click:()=>{close();pickPeople({addTo:id})}}},'Add people'):'',
   own?(k=>h('button',{className:'out',id:'reportsBtn',on:{click:()=>reportsView(btns,main)}},'Reports'+(k?` (${k})`:'')))(reportedMsgs().length):'',
   own?h('button',{className:'out',id:'renameBtn',on:{click:()=>{renRow.hidden=!renRow.hidden;if(!renRow.hidden){ri.focus();ri.select()}}}},'Rename chat'):'',
   me?h('button',{className:'ghost danger',id:'leaveBtn',on:{click:confirmLeave}},'Leave chat'):'',
   h('button',{className:'ghost',on:{click:close}},'Done'));
- const confirmLeave=()=>btns.replaceChildren(h('p',{className:'lwarn'},own?`You created this chat. If you leave, nobody can rename it or remove messages, and ${me.alias} is gone for good.`:c.anon===false?'You can be added back by anyone in the chat.':`${me.alias} is gone for good. If you rejoin you get a new secret name.`),
+ const confirmLeave=()=>btns.replaceChildren(h('p',{className:'lwarn'},own?'You created this chat. If you leave, nobody can rename it or remove messages'+(c.anon===false?'.':`, and ${me.alias} is gone for good.`):c.anon===false?'You can be added back by anyone in the chat.':`${me.alias} is gone for good. If you rejoin you get a new secret name.`),
   h('button',{className:'pri',id:'leaveYes',on:{click:async e=>{e.target.disabled=true;close();await leave(id)}}},'Leave '+(c.name||'chat')),
   h('button',{className:'ghost',on:{click:main}},'Cancel'));
  main();
  const box=h('div',{className:'box info',on:{click:e=>e.stopPropagation()}},chatIcon({id,name:c.name||'?'}),nameEl,
-  h('p',{style:'margin-bottom:6px'},`${n} member${n===1?'':'s'}`+(own?' · you created it':'')),
-  c.anon===false?h('div',{className:'gtxt',id:'gateTxt'},'Anonymous messages: Off · everyone sends as themselves. Poll votes stay anonymous.'):
+  h('p',{style:'margin-bottom:8px'},`${n} member${n===1?'':'s'}`+(own?' · you created it':'')),
+  modePill(c.anon!==false),
+  c.anon===false?h('div',{className:'gtxt',id:'gateTxt'},'Everyone sends as themselves. Poll votes stay anonymous.'):
   h('div',{className:'gbar',role:'progressbar',ariaValueMin:'0',ariaValueMax:String(MIN),ariaValueNow:String(Math.min(n,MIN)),ariaLabel:'Members toward anon unlock'},h('i',{style:`width:${Math.min(100,n/MIN*100)}%`})),
-  c.anon===false?'':h('div',{className:'gtxt',id:'gateTxt'},n>=MIN?'Anon unlocked':`${n}/${MIN} members · ${MIN-n} more to unlock anon`+(test?' (test mode on)':'')),
+  c.anon===false?'':h('div',{className:'gtxt',id:'gateTxt'},n>=MIN?`Anon unlocked · ${n}/${MIN}+ members`:`${n}/${MIN} members · ${MIN-n} more to unlock anon`+(test?' (test mode on)':'')),
+  me&&c.anon!==false?h('div',{className:'ime',id:'infoMe'},avatar(me.seed,'av'),h('div',{},'You are ',h('b',{},me.alias),' here',h('small',{},'Only this chat knows this name.'))):
+  me||inPeople(id)?h('div',{className:'ime',id:'infoMe'},nameAv(user?.name),h('div',{},'You send as ',h('b',{},user?.name||'yourself'),' here',h('small',{},'Everyone in this chat sees your name.'))):'',
   (()=>{const lg=(msgSrc.lg||[]).length,docs=(c.pg!=null?c.pg+1:0)+lg,cnt=Math.max(c.count||0,curMsgs.length);return h('div',{className:'gtxt',id:'storeTxt',style:'opacity:.7;font-size:12px'},`${cnt} message${cnt===1?'':'s'} · stored in ${docs}${msgSrc.lgMore?'+':''} doc${docs===1?'':'s'}`)})(),
-  memberList(c),
-  me&&c.anon!==false?h('div',{className:'ime'},avatar(me.seed,'av'),h('div',{},'You are ',h('b',{},me.alias),' here',h('small',{},'Only this chat knows this name.'))):'',
+  memberList(c,myUid()?()=>{close();pickPeople({addTo:id})}:null),
   renRow,btns);
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Chat info',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
+// Anonymous messages On / Off pill (Chat info and New chat step 2 use the same words and icons as iOS).
+const modePill=on=>h('div',{className:'mpill'+(on?' on':''),id:'modePill'},h('span',{ariaHidden:'true'},on?'🎭':'👤'),'Anonymous messages '+(on?'On':'Off'));
 // Members by name (Roadmap 10): chats/{id}.people is who was added (by the creator or Add people). Names only, in
 // alphabetical order, so the list never hints which secret name is whose. Chats made before people lists show the count.
-function memberList(c){const ppl=[...new Set(c.people||[])];
- if(!ppl.length)return h('div',{className:'mlist',id:'memberList'},h('h4',{},'Members'),h('div',{className:'mnone'},'People you add show here by name.'));
+// The first row is "+ Add people" (WhatsApp-style), so adding sits with the list it changes.
+function memberList(c,onAdd){const ppl=[...new Set(c.people||[])];
+ const addRow=onAdd?h('button',{type:'button',className:'mrow madd',id:'infoAdd',on:{click:onAdd}},h('div',{className:'nav',ariaHidden:'true'},'+'),h('span',{},'Add people')):'';
+ if(!ppl.length)return h('div',{className:'mlist',id:'memberList'},h('h4',{},'Members'),addRow,h('div',{className:'mnone'},'People you add show here by name.'));
  const me=myUid(),nm=id=>id===me?'You':people[id]?.name||'Someone';
  const ids=ppl.sort((a,b)=>a===me?-1:b===me?1:nm(a).localeCompare(nm(b)));
- return h('div',{className:'mlist',id:'memberList'},h('h4',{},`Members · ${ids.length}`),
-  ids.map(id=>h('div',{className:'mrow','data-uid':id},nameAv(nm(id)),h('span',{},nm(id)),id===c.owner?h('small',{},'created it'):'')),
-  h('div',{className:'mnone'},'Secret names aren\'t linked to these names.'))}
+ return h('div',{className:'mlist',id:'memberList'},h('h4',{},`Members · ${ids.length}`),addRow,
+  ids.map(id=>h('div',{className:'mrow','data-uid':id},nameAv(nm(id)),h('span',{},nm(id)),id===c.owner?h('small',{className:'mtag'},'created it'):'')),
+  c.anon===false?'':h('div',{className:'mnone'},'Secret names aren\'t linked to these names.'))}
 // Add people to an existing chat: union into chats/{id}.people and a users/{uid}/chats/{id} doc so it shows in their Messages.
 async function addPeople(id,ppl){const c=chats[id]||{},now=Date.now();if(c.anon!==false)ppl=ppl.filter(u=>!noAnon(u));if(!ppl.length)return;const cur0=c.people?.length?c.people:(myUid()?[myUid()]:[]);
  const nx=[...new Set([...cur0,...ppl])];await db.doc('chats/'+id).update({people:nx});chats[id]={...chats[id],people:nx};
@@ -1227,17 +1240,20 @@ function pickPeople(o={}){if(!user)return gate();if(!db)return toast('Still conn
     ffl.length?[h('h4',{},'Friends of friends'),...ffl.map(x=>row(x.id,'Friend of '+x.via.map(pname).slice(0,2).join(' and ')+(x.via.length>2?` +${x.via.length-2}`:'')))]:'',
     !fl.length&&!ffl.length?h('div',{className:'frnone',id:'pkNone'},t?`No friend or friend of a friend named "${q.value.trim()}".`:add?'All your friends and friends of friends are already in this chat.':'Add friends first, then start a chat with them.'):'');
    const addGo=async b=>{b.disabled=true;try{await addPeople(add,[...sel]);close();toast(`Added ${sel.map(pname).join(', ')}`);if(cur===add)drawChat()}catch(err){b.disabled=false;toast('Could not add: '+(err.message||err.code||'error'))}};
-   box.replaceChildren(h('h3',{},add?'Add people':'New chat'),h('p',{},add?`Add friends to ${chats[add]?.name||'this chat'}. They're members right away and get their own secret name.`:'Pick who\'s in it. Everyone gets a secret name in this chat.'),q,
+   box.replaceChildren(add?'':h('div',{className:'pkstep'},'Step 1 of 2'),h('h3',{},add?'Add people':'New chat'),h('p',{},add?`Add friends to ${chats[add]?.name||'this chat'}. They're members right away and get their own secret name.`:'Pick who\'s in it. Everyone gets a secret name in this chat.'),q,
     h('div',{className:'pkchips',id:'pkChips'},sel.map(id=>h('button',{type:'button',className:'pkchip',ariaLabel:'Remove '+pname(id),on:{click:()=>{sel.splice(sel.indexOf(id),1);draw(true)}}},pname(id),h('span',{ariaHidden:'true'},'✕')))),
     list,h('div',{className:'fbtns'},h('button',{type:'button',className:'ghost',on:{click:()=>close()}},'Cancel'),
      add?h('button',{type:'button',className:'pri',id:'pkAdd',disabled:!sel.length,on:{click:e=>addGo(e.currentTarget)}},sel.length?`Add · ${sel.length}`:'Add'):
      h('button',{type:'button',className:'pri',id:'pkNext',disabled:!sel.length,on:{click:()=>{step=2;draw()}}},sel.length?`Next · ${sel.length}`:'Next')));
    if(keep){box.querySelector('.pklist').scrollTop=pos;q.focus()}else q.focus();return}
   const ni=h('input',{id:'pkName',maxLength:40,value:nm,placeholder:'Chat name, e.g. Ski trip crew',ariaLabel:'Chat name',on:{input:e=>{nm=e.target.value;go2.disabled=bad()},keydown:e=>{if(e.key==='Enter'&&!go2.disabled)go2.click()}}});
-  const opt=(v,id,t,sub)=>h('button',{type:'button',className:'copt',role:'radio',id,ariaChecked:String(anon===v),disabled:v&&meOut,on:{click:()=>{anon=v;nm=ni.value;draw()}}},h('span',{},h('b',{},t),h('small',{},sub)));
+  const opt=(v,id,t,sub)=>h('button',{type:'button',className:'copt',role:'radio',id,ariaChecked:String(anon===v),disabled:v&&meOut,on:{click:()=>{anon=v;nm=ni.value;draw()}}},h('span',{className:'coi',ariaHidden:'true'},v?'🎭':'👤'),h('span',{style:'flex:1;min-width:0'},h('b',{},t),h('small',{},sub)),h('span',{className:'crad',ariaHidden:'true'}));
   const out=anon===true?sel.filter(noAnon):[],meOut=meNoAnon(),bad=()=>!nm.trim()||anon===null||(anon===true&&(meOut||out.length===sel.length));
   const go2=h('button',{type:'button',className:'pri',id:'pkCreate',disabled:bad(),on:{click:async()=>{go2.disabled=true;try{await create(nm.trim().slice(0,40),{people:[...sel],anon});close();toast(`Chat started with ${sel.length} ${sel.length===1?'person':'people'}`)}catch(err){go2.disabled=false;toast('Could not create: '+(err.message||err.code||'error'))}}}},'Create chat');
-  box.replaceChildren(h('h3',{},'Name your chat'),h('div',{className:'pkwho',id:'pkWho'},'With '+sel.map(id=>pname(id)+(out.includes(id)?' (left out)':'')).join(', ')),
+  const stack=sel.filter(id=>!out.includes(id)).slice(0,5);
+  box.replaceChildren(h('div',{className:'pkstep'},'Step 2 of 2'),h('h3',{},'Name your chat'),
+   h('div',{className:'pkwho',id:'pkWho'},h('span',{className:'pkstack',ariaHidden:'true'},stack.map(id=>nameAv(pname(id))),sel.length-out.length>5?h('span',{className:'nav pkmore'},'+'+(sel.length-out.length-5)):''),
+    h('span',{},'With '+sel.map(id=>pname(id)+(out.includes(id)?' (left out)':'')).join(', '))),
    h('label',{className:'flab',htmlFor:'pkName'},'Name'),ni,
    h('div',{className:'flab',id:'pkAnonL'},'Allow anonymous messages'),
    h('div',{className:'pkseg',role:'radiogroup','aria-labelledby':'pkAnonL'},
