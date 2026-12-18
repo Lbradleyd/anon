@@ -249,6 +249,7 @@ export function setTest(v: boolean) {
 export function createChat(name: string, people: string[] = [], anon?: boolean) {
   const id = rid(8);
   const r = roll();
+  if (anon !== false) people = people.filter((p) => !noAnon(p));
   const c: Chat = { id, name, members: 1, createdAt: Date.now(), owner: true, people: [ME, ...people], ...(anon === undefined ? {} : { anon }) };
   store.chats[id] = c;
   store.mine[id] = { mid: rid(12), ...r };
@@ -261,6 +262,7 @@ export function createChat(name: string, people: string[] = [], anon?: boolean) 
 // people list and see it in their Messages. Front end only: sample friends don't get a real notice.
 export function addPeople(id: string, ids: string[]) {
   const c = store.chats[id];
+  if (c && c.anon !== false) ids = ids.filter((p) => !noAnon(p));
   if (!c || !ids.length) return;
   c.people = [...new Set([...(c.people?.length ? c.people : [ME]), ...ids])];
   emit();
@@ -279,12 +281,14 @@ export function openCode(raw: string) {
 
 // Takes the alias shown on the join card; rerolls if someone in the chat already uses it.
 export function joinChat(id: string, r: { alias: string; seed: number }) {
+  if (store.chats[id]?.anon !== false && noAnon(ME)) return false;
   const taken = new Set(chatMsgs(id).map((m) => m.alias).filter(Boolean));
   while (taken.has(r.alias)) r = roll();
   store.mine[id] = { mid: rid(12), ...r };
   store.chats[id].members += 1;
   delete store.chats[id].addedBy;
   emit();
+  return true;
 }
 
 // Chat info actions (front end only). Rename is for the creator; leaving drops this device's alias and the chat leaves the feed.
@@ -509,6 +513,13 @@ export function searchPeople(t: string) {
   const l = t.trim().toLowerCase();
   if (!l || /^[\d\s()+.-]+$/.test(l)) return [];
   return Object.keys(P()).filter((id) => id !== ME && P()[id].name.toLowerCase().includes(l)).sort((a, b) => mutualN(b) - mutualN(a)).slice(0, 20);
+}
+// "Leave me out of anonymous chats" (Roadmap 11), same as web's users/{uid}.noAnon: opted-out people are greyed in the
+// picker for chats with anonymous messages On, never added to them, and can't join one (the join card says why).
+export const noAnon = (id: string) => !!P()[id]?.noAnon;
+export function setNoAnon(v: boolean) {
+  store.people = { ...P(), [ME]: { ...P()[ME], noAnon: v } };
+  note(v ? "You're left out of anonymous chats" : 'You can join anonymous chats again');
 }
 const setMine = (friends: string[]) => { store.people = { ...P(), [ME]: { ...P()[ME], friends } }; };
 export let friendNote = '';

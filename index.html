@@ -184,6 +184,9 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .pklist{max-height:min(46vh,380px);overflow:auto;margin:0 -4px;padding:0 4px}
 button.frow.pkrow{width:100%;background:none;border-radius:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:56px}.pkrow:hover{background:var(--soft)}
 .pkchk{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:#fff;font-weight:800}.pkrow[aria-checked=true] .pkchk{background:var(--o);border-color:var(--o)}
+.pkout{opacity:.45;cursor:not-allowed}.pkwarn{font-size:13px;color:var(--mut);margin-top:10px}.copt:disabled{opacity:.45;cursor:not-allowed}
+.tog{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);font:inherit;cursor:pointer}.tog span{flex:1;min-width:0}.tog b{display:block;font-size:14px}.tog small{display:block;color:var(--mut);font-size:12px;margin-top:2px;font-weight:400}
+.tog .sw{flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .15s}.tog .sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}.tog[aria-checked=true] .sw{background:var(--o)}.tog[aria-checked=true] .sw::after{transform:translateX(18px)}
 .pkseg{display:grid;gap:8px;margin-top:6px}.pkseg .copt{margin:0}.pkseg .copt small{display:block;color:var(--mut);font-size:13px;font-weight:400}.pkseg .copt[aria-checked=true]{border-color:var(--o);background:var(--soft)}
 .pkwho{font-size:13px;color:var(--mut);margin-top:10px}.newadd{color:var(--o2);font-weight:700}
 .frnone{color:var(--mut);font-size:14px;text-align:center;padding:14px 4px}
@@ -327,6 +330,8 @@ function profile(){if(!user)return gate();
   h('div',{className:'col'},h('button',{className:'ghost',on:{click:()=>{const i=h('input',{maxLength:24,value:user.name,ariaLabel:'Your name'});
     box.querySelector('.col').replaceChildren(i,h('button',{className:'pri',on:{click:()=>{const n=i.value.trim();if(!n)return;user.name=myName=n;ls.set('anon.user',user);ls.set('anon.name',n);setMine({name:n});close();drawUser();if(cur)drawChat()}}},'Save'));i.focus()}}},'Edit name'),
    h('button',{className:'ghost',id:'profFriends',on:{click:()=>{close();friendsList()}}},'Friends · '+myFriends().length+(reqsIn().length?` · ${reqsIn().length} new`:'')),
+   h('button',{className:'tog',id:'noAnonBtn',role:'switch',ariaChecked:String(meNoAnon()),on:{click:e=>{const v=!meNoAnon(),b=e.currentTarget;setMine({noAnon:v});b.ariaChecked=String(v);b.querySelector('small').textContent=v?'Friends can\'t add you to chats with anonymous messages On, and you can\'t join one.':'Off: friends can add you to any chat.';toast(v?'You\'re left out of anonymous chats':'You can join anonymous chats again');if(cur&&!mine[cur])drawChat()}}},
+    h('span',{},h('b',{},'Leave me out of anonymous chats'),h('small',{},meNoAnon()?'Friends can\'t add you to chats with anonymous messages On, and you can\'t join one.':'Off: friends can add you to any chat.')),h('i',{className:'sw',ariaHidden:'true'})),
    h('button',{className:'ghost',id:'themeBtn',ariaPressed:String(document.documentElement.dataset.theme==='light'),on:{click:e=>{const l=document.documentElement.dataset.theme!=='light';setTheme(l?'light':'dark');e.currentTarget.textContent=l?'Dark mode':'Light mode';e.currentTarget.ariaPressed=String(l)}}},document.documentElement.dataset.theme==='light'?'Dark mode':'Light mode'),
    h('button',{className:'out',on:{click:()=>{user=null;try{localStorage.removeItem('anon.user')}catch{}close();drawUser();gate()}}},'Log out')));
  const sh=h('div',{className:'sheet',role:'dialog',ariaLabel:'Your profile',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
@@ -492,9 +497,12 @@ function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=!msgAnch
 
 function joinCard(){let r=roll();const av=h('div',{},avatar(r.seed,'av'));const nm=h('h3',{},r.alias);
  const c=curChat(),n=c.members||0,inv=invited===cur;
- return h('div',{className:'msgs'},h('div',{className:'joincard',id:'joinCard'},adds[cur]&&!inv?h('div',{className:'invban',id:'addedBanner'},(adds[cur].byName||'A friend')+' added you to ',h('b',{},c.name||'this chat'),h('span',{},` · ${(c.people||[]).length||n} people`)):inv?h('div',{className:'invban',id:'inviteBanner'},'You\'re invited to ',h('b',{},c.name||'this chat'),h('span',{},` · ${n} member${n===1?'':'s'}`)):'',...(c.anon===false?[h('div',{className:'offnote',id:'joinOff'},'🗣️'),h('p',{},'Anonymous messages are off in this chat'),h('h3',{},'You\'ll send as '+(myName||'yourself')),
+ return h('div',{className:'msgs'},h('div',{className:'joincard',id:'joinCard'},adds[cur]&&!inv?h('div',{className:'invban',id:'addedBanner'},(adds[cur].byName||'A friend')+' added you to ',h('b',{},c.name||'this chat'),h('span',{},` · ${(c.people||[]).length||n} people`)):inv?h('div',{className:'invban',id:'inviteBanner'},'You\'re invited to ',h('b',{},c.name||'this chat'),h('span',{},` · ${n} member${n===1?'':'s'}`)):'',...(c.anon!==false&&meNoAnon()?[h('div',{className:'offnote',id:'joinOut'},'🙈'),h('h3',{},'You\'re left out of anonymous chats'),
+  h('p',{},'This chat allows anonymous messages, so you can\'t join it while "Leave me out of anonymous chats" is on.')]:c.anon===false?[h('div',{className:'offnote',id:'joinOff'},'🗣️'),h('p',{},'Anonymous messages are off in this chat'),h('h3',{},'You\'ll send as '+(myName||'yourself')),
   h('p',{},'Everyone here sends under their own name. Poll votes stay anonymous: only counts show.')]:[av,h('p',{},'In this chat you will be'),nm,
   h('p',{},'Nobody, including you, can link this name to your other chats.')]),
+  c.anon!==false&&meNoAnon()?h('div',{className:'row'},h('button',{className:'ghost',id:'outBack',on:{click:()=>go(null)}},'Not now'),
+   h('button',{className:'pri',id:'outInclude',on:{click:async()=>{await setMine({noAnon:false});toast('You can join anonymous chats again');drawChat()}}},'Include me')):
   h('div',{className:'row'},c.anon===false?'':h('button',{className:'ghost',on:{click:()=>{r=roll();av.replaceChildren(avatar(r.seed,'av'));nm.textContent=r.alias}}},'Reroll'),
    h('button',{className:'pri',on:{click:e=>{e.target.disabled=true;join(r).catch(err=>{e.target.disabled=false;toast('Could not join: '+(err.message||err.code||'error'))})}}},'Join chat'))))}
 
@@ -502,12 +510,13 @@ function joinCard(){let r=roll();const av=h('div',{},avatar(r.seed,'av'));const 
 // New chat: the creator picks people (friends, friends of friends) and whether anonymous messages are allowed.
 // chats/{id} gets {people:[uids], owner, anon:true|false}; each picked person gets users/{uid}/chats/{id} so the chat
 // shows up in their Messages (they still pick a secret alias on the join card).
-async function create(name,o={}){if(!db)return toast('Still connecting…');const id=rid(8),now=Date.now(),ppl=o.people||[];
+async function create(name,o={}){if(!db)return toast('Still connecting…');const id=rid(8),now=Date.now(),ppl=(o.people||[]).filter(u=>o.anon===false||!noAnon(u));
+ if(o.anon!==false&&meNoAnon())return toast('You\'re left out of anonymous chats. Pick Off, or change it in your profile.');
  const doc={name,createdAt:now,members:0};if(typeof o.anon==='boolean')doc.anon=o.anon;if(myUid()){doc.owner=myUid();doc.people=[myUid(),...ppl]}
  await db.doc('chats/'+id).set(doc);
  for(const u of ppl)try{await db.doc(`users/${u}/chats/${id}`).set({name,by:myUid()||'',byName:user?.name||'',ts:now})}catch{}
  ls.set('anon.owned',[...ls.get('anon.owned',[]),id]);chats[id]={id,...doc};go(id)}
-async function join(r){const col=db.collection(`chats/${cur}/members`);let snap=await col.get();
+async function join(r){if(curChat().anon!==false&&meNoAnon())throw new Error('you\'re left out of anonymous chats');const col=db.collection(`chats/${cur}/members`);let snap=await col.get();
  const taken=new Set(snap.docs.map(d=>d.data().alias));while(taken.has(r.alias))r=roll();
  const mid=rid(12);await col.doc(mid).set({alias:r.alias,seed:r.seed,joinedAt:Date.now()});
  snap=await col.get();await db.doc('chats/'+cur).update({members:snap.docs.length});
@@ -612,7 +621,7 @@ function memberList(c){const ppl=[...new Set(c.people||[])];
   ids.map(id=>h('div',{className:'mrow','data-uid':id},nameAv(nm(id)),h('span',{},nm(id)),id===c.owner?h('small',{},'created it'):'')),
   h('div',{className:'mnone'},'Secret names aren\'t linked to these names.'))}
 // Add people to an existing chat: union into chats/{id}.people and a users/{uid}/chats/{id} doc so it shows in their Messages.
-async function addPeople(id,ppl){const c=chats[id]||{},now=Date.now(),cur0=c.people?.length?c.people:(myUid()?[myUid()]:[]);
+async function addPeople(id,ppl){const c=chats[id]||{},now=Date.now();if(c.anon!==false)ppl=ppl.filter(u=>!noAnon(u));if(!ppl.length)return;const cur0=c.people?.length?c.people:(myUid()?[myUid()]:[]);
  const nx=[...new Set([...cur0,...ppl])];await db.doc('chats/'+id).update({people:nx});chats[id]={...chats[id],people:nx};
  for(const u of ppl)try{await db.doc(`users/${u}/chats/${id}`).set({name:c.name||'',by:myUid()||'',byName:user?.name||'',ts:now})}catch{}}
 // Leave: removes this browser's member doc and alias; the chat drops out of the feed. Other members only see the count go down.
@@ -1105,7 +1114,8 @@ function pickPeople(o={}){if(!user)return gate();if(!db)return toast('Still conn
  const add=o.addTo,inChat=new Set(add?chats[add]?.people||[]:[]);
  const sel=[];let step=1,anon=null,nm='';
  const box=h('div',{className:'box'});const close=calSheet(add?'Add people':'New chat',box,'pksh');
- const row=(id,sub)=>{const on=sel.includes(id);return h('button',{type:'button',className:'frow pkrow',role:'checkbox',ariaChecked:String(on),'data-uid':id,on:{click:()=>{const i=sel.indexOf(id);i<0?sel.push(id):sel.splice(i,1);draw(true)}}},
+ const addOn=!!add&&chats[add]?.anon!==false;
+ const row=(id,sub)=>{const on=sel.includes(id),grey=addOn&&noAnon(id);if(grey)sub='Left out of anonymous chats';return h('button',{type:'button',className:'frow pkrow'+(grey?' pkout':''),role:'checkbox',ariaChecked:String(on),disabled:grey,'data-uid':id,on:{click:()=>{const i=sel.indexOf(id);i<0?sel.push(id):sel.splice(i,1);draw(true)}}},
   nameAv(pname(id)),h('span',{className:'frt'},h('b',{},pname(id)),h('small',{},sub)),h('span',{className:'pkchk',ariaHidden:'true'},on?'✓':''))};
  const q=h('input',{id:'pkQ',type:'search',placeholder:'Search friends and friends of friends',ariaLabel:'Search people',autocomplete:'off',on:{input:()=>draw(true)}});
  const draw=keep=>{const pos=box.querySelector('.pklist')?.scrollTop||0;
@@ -1122,15 +1132,17 @@ function pickPeople(o={}){if(!user)return gate();if(!db)return toast('Still conn
      add?h('button',{type:'button',className:'pri',id:'pkAdd',disabled:!sel.length,on:{click:e=>addGo(e.currentTarget)}},sel.length?`Add · ${sel.length}`:'Add'):
      h('button',{type:'button',className:'pri',id:'pkNext',disabled:!sel.length,on:{click:()=>{step=2;draw()}}},sel.length?`Next · ${sel.length}`:'Next')));
    if(keep){box.querySelector('.pklist').scrollTop=pos;q.focus()}else q.focus();return}
-  const ni=h('input',{id:'pkName',maxLength:40,value:nm,placeholder:'Chat name, e.g. Ski trip crew',ariaLabel:'Chat name',on:{input:e=>{nm=e.target.value;go2.disabled=!nm.trim()||anon===null},keydown:e=>{if(e.key==='Enter'&&!go2.disabled)go2.click()}}});
-  const opt=(v,id,t,sub)=>h('button',{type:'button',className:'copt',role:'radio',id,ariaChecked:String(anon===v),on:{click:()=>{anon=v;nm=ni.value;draw()}}},h('span',{},h('b',{},t),h('small',{},sub)));
-  const go2=h('button',{type:'button',className:'pri',id:'pkCreate',disabled:!nm.trim()||anon===null,on:{click:async()=>{go2.disabled=true;try{await create(nm.trim().slice(0,40),{people:[...sel],anon});close();toast(`Chat started with ${sel.length} ${sel.length===1?'person':'people'}`)}catch(err){go2.disabled=false;toast('Could not create: '+(err.message||err.code||'error'))}}}},'Create chat');
-  box.replaceChildren(h('h3',{},'Name your chat'),h('div',{className:'pkwho',id:'pkWho'},'With '+sel.map(pname).join(', ')),
+  const ni=h('input',{id:'pkName',maxLength:40,value:nm,placeholder:'Chat name, e.g. Ski trip crew',ariaLabel:'Chat name',on:{input:e=>{nm=e.target.value;go2.disabled=bad()},keydown:e=>{if(e.key==='Enter'&&!go2.disabled)go2.click()}}});
+  const opt=(v,id,t,sub)=>h('button',{type:'button',className:'copt',role:'radio',id,ariaChecked:String(anon===v),disabled:v&&meOut,on:{click:()=>{anon=v;nm=ni.value;draw()}}},h('span',{},h('b',{},t),h('small',{},sub)));
+  const out=anon===true?sel.filter(noAnon):[],meOut=meNoAnon(),bad=()=>!nm.trim()||anon===null||(anon===true&&(meOut||out.length===sel.length));
+  const go2=h('button',{type:'button',className:'pri',id:'pkCreate',disabled:bad(),on:{click:async()=>{go2.disabled=true;try{await create(nm.trim().slice(0,40),{people:[...sel],anon});close();toast(`Chat started with ${sel.length} ${sel.length===1?'person':'people'}`)}catch(err){go2.disabled=false;toast('Could not create: '+(err.message||err.code||'error'))}}}},'Create chat');
+  box.replaceChildren(h('h3',{},'Name your chat'),h('div',{className:'pkwho',id:'pkWho'},'With '+sel.map(id=>pname(id)+(out.includes(id)?' (left out)':'')).join(', ')),
    h('label',{className:'flab',htmlFor:'pkName'},'Name'),ni,
    h('div',{className:'flab',id:'pkAnonL'},'Allow anonymous messages'),
    h('div',{className:'pkseg',role:'radiogroup','aria-labelledby':'pkAnonL'},
-    opt(true,'pkOn','On',`People can send under their secret name. Unlocks at ${MIN} members.`),
+    opt(true,'pkOn','On',meOut?'You\'re left out of anonymous chats. Change it in your profile.':`People can send under their secret name. Unlocks at ${MIN} members.`),
     opt(false,'pkOff','Off','Everyone sends as themselves. Polls stay anonymous.')),
+   out.length?h('div',{className:'pkwarn',id:'pkOut',role:'status'},out.length===sel.length?'Everyone you picked is left out of anonymous chats. Pick Off, or go back and add others.':`${out.map(pname).join(', ')} ${out.length===1?'is':'are'} left out of anonymous chats, so they won't be added.`):'',
    h('div',{className:'fbtns'},h('button',{type:'button',className:'ghost',id:'pkBack',on:{click:()=>{nm=ni.value;step=1;draw()}}},'Back'),go2));
   if(!nm)ni.focus()};
  draw()}
@@ -1167,6 +1179,10 @@ async function setMine(patch){if(!db||!user?.uid)return;const d=meDoc(),nx={frie
  people[user.uid]={...people[user.uid],...nx};frDraw?.();drawUser();
  try{await db.doc('users/'+user.uid).update(nx)}catch{toast('Couldn\'t save. Try again.')}}
 const pname=id=>people[id]?.name||'them';
+// "Leave me out of anonymous chats" (Roadmap 11): users/{uid}.noAnon. Opted-out people are greyed in the picker for chats
+// with anonymous messages On, never added to them (create/addPeople filter them), and can't join one (the join card says why).
+const noAnon=id=>!!people[id]?.noAnon;
+const meNoAnon=()=>!!(user&&people[myUid()]?.noAnon);
 function addFriend(id){const d=meDoc(),back=addedBy(id,myUid());setMine({friends:[...new Set([...(d.friends||[]),id])],hidden:(d.hidden||[]).filter(x=>x!==id)});
  toast(back?`You and ${pname(id)} are friends`:`Request sent to ${pname(id)}`)}
 function cancelReq(id){const d=meDoc();setMine({friends:(d.friends||[]).filter(x=>x!==id)});toast('Request canceled')}

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
 import { ME, ago, chatMsgs, dayLabel, dkey, docCount, linkOf, roll, type Msg } from '@/data';
-import { RX, closePoll, delMsg, dismissReport, joinChat, lastEv, leaveChat, markRead, myRsvp, muteAlias, myRx, myVote, openEvent, rateWait, react, renameChat, report, reportedMsgs, send, sendEvent, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
+import { RX, closePoll, delMsg, dismissReport, joinChat, noAnon, setNoAnon, lastEv, leaveChat, markRead, myRsvp, muteAlias, myRx, myVote, openEvent, rateWait, react, renameChat, report, reportedMsgs, send, sendEvent, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
 import { isCard, preview, renderBody } from '@/messages';
 import { ChatEventSheet, EventCard } from '@/EventChip';
 import { NewEvent } from '@/Calendar';
@@ -97,6 +97,7 @@ function ChatScreen() {
   const repMuted = !!rep?.aid && muted.includes(rep.aid);
   // Anonymous messages Off (R11): one Send, named only; poll votes still count by secret alias (counts only).
   const off = c.anon === false;
+  const leftOut = noAnon(ME);
   const open = !off && (state.test || n >= MIN);
   const all = chatMsgs(id);
   const shown = all.length > limit ? all.slice(-limit) : all;
@@ -518,7 +519,13 @@ function ChatScreen() {
                 You're invited to <Text style={{ fontFamily: F[700], color: C.ink }}>{c.name}</Text> · {n} member{n === 1 ? '' : 's'}
               </Text>
             ) : null}
-            {off ? (
+            {!off && leftOut ? (
+              <>
+                <Text style={{ fontSize: 40 }}>🙈</Text>
+                <Text style={st.jH}>You're left out of anonymous chats</Text>
+                <Text style={st.jP}>This chat allows anonymous messages, so you can't join it while "Leave me out of anonymous chats" is on.</Text>
+              </>
+            ) : off ? (
               <>
                 <Text style={{ fontSize: 40 }}>🗣️</Text>
                 <Text style={st.jP}>Anonymous messages are off in this chat</Text>
@@ -533,6 +540,16 @@ function ChatScreen() {
                 <Text style={st.jP}>Nobody, including you, can link this name to your other chats.</Text>
               </>
             )}
+            {!off && leftOut ? (
+            <View style={[st.btns, { alignSelf: 'stretch', marginTop: 8 }]}>
+              <Pressable style={st.jGhost} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
+                <Text style={st.ghostT}>Not now</Text>
+              </Pressable>
+              <Pressable style={st.pri} onPress={() => setNoAnon(false)} accessibilityLabel="Include me in anonymous chats">
+                <Text style={st.priT}>Include me</Text>
+              </Pressable>
+            </View>
+            ) : (
             <View style={[st.btns, { alignSelf: 'stretch', marginTop: 8 }]}>
               {off ? null : (
               <Pressable style={st.jGhost} onPress={() => setR(roll())}>
@@ -543,6 +560,7 @@ function ChatScreen() {
                 <Text style={st.priT}>Join chat</Text>
               </Pressable>
             </View>
+            )}
           </View>
         </View>
       ) : (

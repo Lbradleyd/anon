@@ -90,7 +90,8 @@ export const toPages = (ms: Msg[]): MsgPage[] =>
 // Friends (Roadmap 10), same model as web's users docs: each person lists who THEY added; a friendship is mutual
 // (both lists hold each other). One-sided = "Requested" for the adder, "Added you" for the other. 'me' is this device.
 // Sample people only, no phone numbers; searching by number matches nobody here.
-export type Person = { id: string; name: string; friends: string[] };
+// noAnon = "Leave me out of anonymous chats" (Roadmap 11): they can't be added to or join chats with anonymous messages On.
+export type Person = { id: string; name: string; friends: string[]; noAnon?: boolean };
 export const ME = 'me';
 export const samplePeople = (): Record<string, Person> => {
   const g: [string, string, string[]][] = [
@@ -104,7 +105,7 @@ export const samplePeople = (): Record<string, Person> => {
     ['omar', 'Omar', []],
     ['tess', 'Tess', ['omar']],
   ];
-  return Object.fromEntries(g.map(([id, name, friends]) => [id, { id, name, friends }]));
+  return Object.fromEntries(g.map(([id, name, friends]) => [id, { id, name, friends, ...(id === 'leo' ? { noAnon: true } : {}) }]));
 };
 
 export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; pages: Record<string, MsgPage[]>; posts: Post[]; replies: Record<string, Reply[]>; events: Ev[]; trips: Trip[]; cals: Cal[]; people: Record<string, Person>; hidden: string[] } = {
@@ -138,7 +139,7 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
     rm: { id: 'rm', name: 'Roommates', anon: false, members: 3, createdAt: now - 3 * 864e5, count: 1, lastText: 'dishes. again.', lastWho: 'Jake', lastTs: now - 2 * 36e5 },
     // Not joined yet: try the join card with code "fridaynight".
     // Maya added you: shows in Messages as New until you join (web: users/{you}/chats/{id}).
-    cabin: { id: 'cabin', name: 'Cabin weekend', members: 3, createdAt: now - 20 * 6e4, count: 0, people: ['maya', 'me', 'priya', 'leo'], anon: true, addedBy: 'maya' },
+    cabin: { id: 'cabin', name: 'Cabin weekend', members: 3, createdAt: now - 20 * 6e4, count: 0, people: ['maya', 'me', 'priya', 'nina'], anon: true, addedBy: 'maya' },
     fridaynight: { id: 'fridaynight', name: 'Friday night', members: 6, createdAt: now - 2 * 864e5, count: 2, here: 1, lastText: '📊 Friday plan?', lastWho: 'Neon Badger', lastTs: now - 50 * 6e4 },
   },
   mine: {

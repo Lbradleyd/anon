@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { C, R, F } from '@/theme';
-import { logout, myFriends, reqsIn, setName, state, useStore } from '@/useStore';
+import { ME } from '@/data';
+import { logout, myFriends, noAnon, reqsIn, setName, setNoAnon, state, useStore } from '@/useStore';
 import { AddFriends, FriendsList } from '@/Friends';
 
 // Profile sheet from the user icon (matches web profile()): initial on orange→pink, masked number, Edit name, Log out.
@@ -53,6 +54,13 @@ export function Profile({ open, onClose }: { open: boolean; onClose: () => void 
               <Pressable style={st.ghost} onPress={() => setView('list')} accessibilityLabel="Your friends">
                 <Text style={st.ghostT}>Friends · {myFriends().length}{reqsIn().length ? ` · ${reqsIn().length} new` : ''}</Text>
               </Pressable>
+              <Pressable style={st.tog} onPress={() => setNoAnon(!noAnon(ME))} accessibilityRole="switch" accessibilityState={{ checked: noAnon(ME) }} accessibilityLabel="Leave me out of anonymous chats">
+                <View style={{ flex: 1 }}>
+                  <Text style={st.togT}>Leave me out of anonymous chats</Text>
+                  <Text style={st.togS}>{noAnon(ME) ? "Friends can't add you to chats with anonymous messages On, and you can't join one." : 'Off: friends can add you to any chat.'}</Text>
+                </View>
+                <View style={[st.sw, noAnon(ME) && st.swOn]}><View style={[st.knob, noAnon(ME) && st.knobOn]} /></View>
+              </Pressable>
               <Pressable style={st.out} onPress={() => (close(), logout())}>
                 <Text style={st.outT}>Log out</Text>
               </Pressable>
@@ -88,6 +96,13 @@ const st = StyleSheet.create({
   ghostT: { color: C.ink, fontFamily: F[600], fontSize: 15 },
   out: { borderRadius: 999, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line },
   outT: { color: C.pk, fontFamily: F[700], fontSize: 15 },
+  tog: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 12 },
+  togT: { color: C.ink, fontFamily: F[700], fontSize: 14 },
+  togS: { color: C.mut, fontFamily: F[400], fontSize: 12, marginTop: 2 },
+  sw: { width: 44, height: 26, borderRadius: 13, backgroundColor: C.line, padding: 3 },
+  swOn: { backgroundColor: C.o },
+  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#fff' },
+  knobOn: { transform: [{ translateX: 18 }] },
   in: { borderWidth: 1, borderColor: C.line, borderRadius: 14, minHeight: 44, paddingHorizontal: 14, fontFamily: F[400], fontSize: 16, color: C.ink },
   pri: { backgroundColor: C.o, borderRadius: 999, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   priT: { color: '#fff', fontFamily: F[700], fontSize: 15 },

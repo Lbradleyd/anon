@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { C, F, MIN } from './theme';
 import { Initial } from './Profile';
-import { addPeople, createChat, fofs, myFriends, useStore } from './useStore';
+import { ME } from './data';
+import { addPeople, createChat, fofs, myFriends, noAnon, useStore } from './useStore';
 
 // New chat (Roadmap 10 + 11), matching web's pickPeople():
 // step 1 picks people (Friends, then Friends of friends with who connects you), search, chips for who's picked;
@@ -18,7 +19,11 @@ export function NewChat({ onClose, onMade, addTo }: { onClose: () => void; onMad
   const [anon, setAnon] = useState<boolean | null>(null);
   const pn = (id: string) => s.people[id]?.name || 'them';
   const toggle = (id: string) => setSel((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]));
-  const ok = !!name.trim() && anon !== null;
+  // Leave me out of anonymous chats: in an On chat those people are greyed (Add people) or dropped at Create (New chat).
+  const addOn = !!addTo && s.chats[addTo]?.anon !== false;
+  const out = anon === true ? sel.filter(noAnon) : [];
+  const meOut = noAnon(ME);
+  const ok = !!name.trim() && anon !== null && !(anon && (meOut || out.length === sel.length));
   const make = () => {
     if (!ok) return;
     onMade(createChat(name.trim().slice(0, 40), sel, anon!));
@@ -28,18 +33,23 @@ export function NewChat({ onClose, onMade, addTo }: { onClose: () => void; onMad
     return (
       <>
         <Text style={st.h}>Name your chat</Text>
-        <Text style={st.p}>With {sel.map(pn).join(', ')}</Text>
+        <Text style={st.p}>With {sel.map((id) => pn(id) + (out.includes(id) ? ' (left out)' : '')).join(', ')}</Text>
         <Text style={st.lab}>Name</Text>
         <TextInput style={st.in} value={name} onChangeText={setName} placeholder="Chat name, e.g. Ski trip crew" placeholderTextColor={C.mut} maxLength={40} autoFocus={!name} onSubmitEditing={make} returnKeyType="go" accessibilityLabel="Chat name" />
         <Text style={st.lab}>Allow anonymous messages</Text>
         <View accessibilityRole="radiogroup" style={{ gap: 8, alignSelf: 'stretch' }}>
-          {([[true, 'On', `People can send under their secret name. Unlocks at ${MIN} members.`], [false, 'Off', 'Everyone sends as themselves. Polls stay anonymous.']] as const).map(([v, t, sub]) => (
-            <Pressable key={t} style={[st.opt, anon === v && st.optOn]} onPress={() => setAnon(v)} accessibilityRole="radio" accessibilityState={{ checked: anon === v }} accessibilityLabel={`Anonymous messages ${t}. ${sub}`}>
+          {([[true, 'On', meOut ? "You're left out of anonymous chats. Change it in your profile." : `People can send under their secret name. Unlocks at ${MIN} members.`], [false, 'Off', 'Everyone sends as themselves. Polls stay anonymous.']] as const).map(([v, t, sub]) => (
+            <Pressable key={t} style={[st.opt, anon === v && st.optOn, v && meOut && { opacity: 0.45 }]} disabled={v && meOut} onPress={() => setAnon(v)} accessibilityRole="radio" accessibilityState={{ checked: anon === v, disabled: v && meOut }} accessibilityLabel={`Anonymous messages ${t}. ${sub}`}>
               <Text style={st.optT}>{t}</Text>
               <Text style={st.sub}>{sub}</Text>
             </Pressable>
           ))}
         </View>
+        {out.length ? (
+          <Text style={st.warn} accessibilityLiveRegion="polite">
+            {out.length === sel.length ? 'Everyone you picked is left out of anonymous chats. Pick Off, or go back and add others.' : `${out.map(pn).join(', ')} ${out.length === 1 ? 'is' : 'are'} left out of anonymous chats, so they won't be added.`}
+          </Text>
+        ) : null}
         <View style={st.btns}>
           <Pressable style={[st.btn, st.ghost]} onPress={() => setStep(1)}><Text style={st.ghostT}>Back</Text></Pressable>
           <Pressable style={[st.btn, st.pri, !ok && { opacity: 0.45 }]} disabled={!ok} onPress={make} accessibilityState={{ disabled: !ok }}><Text style={st.priT}>Create chat</Text></Pressable>
@@ -55,10 +65,12 @@ export function NewChat({ onClose, onMade, addTo }: { onClose: () => void; onMad
     addPeople(addTo, sel);
     onMade(addTo);
   };
-  const Row = ({ id, sub }: { id: string; sub: string }) => {
+  const Row = ({ id, sub: sub0 }: { id: string; sub: string }) => {
     const on = sel.includes(id);
+    const grey = addOn && noAnon(id);
+    const sub = grey ? 'Left out of anonymous chats' : sub0;
     return (
-      <Pressable style={({ pressed }) => [st.row, pressed && { backgroundColor: C.soft }]} onPress={() => toggle(id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`${pn(id)}, ${sub}`}>
+      <Pressable style={({ pressed }) => [st.row, pressed && !grey && { backgroundColor: C.soft }, grey && { opacity: 0.45 }]} disabled={grey} onPress={() => toggle(id)} accessibilityRole="checkbox" accessibilityState={{ checked: on, disabled: grey }} accessibilityLabel={`${pn(id)}, ${sub}`}>
         <Initial size={38} name={pn(id)} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={st.name} numberOfLines={1}>{pn(id)}</Text>
@@ -115,6 +127,7 @@ const st = StyleSheet.create({
   opt: { borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 12 },
   optOn: { borderColor: C.o, backgroundColor: C.soft },
   optT: { fontFamily: F[700], fontSize: 16, color: C.ink },
+  warn: { fontFamily: F[400], fontSize: 13, color: C.mut, marginTop: 10, alignSelf: 'stretch' },
   none: { fontFamily: F[400], fontSize: 14, color: C.mut, textAlign: 'center', paddingVertical: 14, paddingHorizontal: 4 },
   btns: { flexDirection: 'row', gap: 8, marginTop: 16, alignSelf: 'stretch' },
   btn: { flex: 1, minHeight: 46, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
