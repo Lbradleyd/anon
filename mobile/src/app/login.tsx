@@ -16,9 +16,10 @@ const TRIES = 5;
 const RESEND_S = 30;
 const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
 const PAGES: [string, string, string][] = [
+  ['💬', 'Chats', 'Group chats where everyone gets an alias'],
+  ['👥', 'Friends', 'Posts from people you added, as Anon or as you'],
+  ['🌐', 'Community', 'Friends of friends and people near you'],
   ['📅', 'Calendar', "Plans, events and who's away"],
-  ['🏠', 'Home', 'Posts from friends, as Anon or as you'],
-  ['💬', 'Messages', 'Group chats where everyone gets an alias'],
 ];
 
 export default function Login() {

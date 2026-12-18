@@ -19,11 +19,17 @@ export function useStore() {
 
 export type User = { phone: string; name: string; since: number };
 export type Tab = 'cal' | 'home' | 'msgs';
+// Tab bar keys: Chats · Friends · Community · Calendar (Bradley 2026-12-18). Friends and Community are the Home feed for one circle.
+export type TabKey = 'msgs' | 'friends' | 'comm' | 'cal';
 // UI-only login (no SMS yet). Kept in memory; the name feeds "Send as me".
-export const state: { test: boolean; myName: string; user: User | null; tab: Tab; circle: Circle | 'all'; aud: Circle; openEv: string | null; openDay: string | null } = { test: false, myName: 'Bradley', user: null, tab: 'home', circle: 'all', aud: 'friends', openEv: null, openDay: null };
+export const state: { test: boolean; myName: string; user: User | null; tab: Tab; circle: Circle; aud: Circle; openEv: string | null; openDay: string | null } = { test: false, myName: 'Bradley', user: null, tab: 'home', circle: 'friends', aud: 'friends', openEv: null, openDay: null };
 
-// Three pages: Calendar (left) · Home (middle, landing) · Messages (right). Same as web's setTab().
-export function setTab(t: Tab) {
+// Four tabs: Chats · Friends (landing) · Community · Calendar. Same as web's setTab(): the feed tab you're in is who sees what you write.
+export function setTab(t: Tab | TabKey) {
+  if (t === 'friends' || t === 'comm') {
+    state.circle = state.aud = t === 'comm' ? 'community' : 'friends';
+    t = 'home';
+  }
   state.tab = t;
   emit();
 }
@@ -53,8 +59,8 @@ export function setHideFab(v: boolean) {
   want.hideFab = v;
   emit();
 }
-export function setCircle(c: Circle | 'all') {
-  state.circle = c;
+export function setCircle(c: Circle) {
+  state.circle = state.aud = c;
   emit();
 }
 export function setAud(c: Circle) {
@@ -148,7 +154,6 @@ export function addPost(mode: 'anon' | 'named', text: string, event?: string) {
     : { id: rid(10), text, ts, mode, circle: state.aud, likes: 0, name: state.myName, mine: true };
   if (event) p.event = event;
   store.posts = [p, ...store.posts];
-  if (state.circle !== 'all' && state.circle !== state.aud) state.circle = 'all';
   emit();
   return mode === 'anon' ? r.alias : '';
 }
@@ -161,7 +166,6 @@ export function addIdea(mode: 'anon' | 'named', title: string, when: string, pla
   const base = { id: rid(10), kind: 'idea' as const, text: '', idea: { title, when, place }, yes: 0, no: 0, ts, mode, circle: state.aud, likes: 0, mine: true };
   const p: Post = mode === 'anon' ? { ...base, alias: r.alias, seed: r.seed } : { ...base, name: state.myName };
   store.posts = [p, ...store.posts];
-  if (state.circle !== 'all' && state.circle !== state.aud) state.circle = 'all';
   emit();
   return mode === 'anon' ? r.alias : '';
 }
@@ -534,6 +538,19 @@ export function suggest() {
   const n: Record<string, number> = {};
   for (const f of friendsOf(ME)) for (const g of friendsOf(f)) if (!seen.has(g)) n[g] = (n[g] || 0) + 1;
   return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]);
+}
+// Community tab: people who aren't your friends yet, each with why (same as web's commPeople()/commWhy()):
+// friends of friends first, then people near you / close in age (sample), then anyone else on Anon.
+export function commPeople() {
+  const skip = new Set([ME, ...myFriends(), ...store.hidden]);
+  const rank = (id: string) => mutualN(id) * 10 + (P()[id].why ? 1 : 0);
+  return Object.keys(P()).filter((id) => !skip.has(id)).sort((a, b) => rank(b) - rank(a) || P()[a].name.localeCompare(P()[b].name)).slice(0, 12);
+}
+export function commWhy(id: string) {
+  const m = mutTxt(id);
+  if (addedBy(id, ME) && !addedBy(ME, id)) return 'Added you' + (m ? ' · ' + m.replace('Friends with', 'with') : '');
+  if (addedBy(ME, id)) return 'Request sent';
+  return m || P()[id].why || 'On Anon';
 }
 // New chat picker: friends of friends with who connects you (same as web fofs()).
 export function fofs() {

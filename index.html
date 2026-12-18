@@ -219,6 +219,10 @@ body:has(.gate) .fab{display:none}
 .hdock .cseg::before{transform:translateX(var(--hx,0))}.hdock .cseg[data-v=friends]{--hx:100%}.hdock .cseg[data-v=community]{--hx:200%}
 .hdock .cseg .chip{min-height:0;height:38px;padding:0 4px;font-size:13px;font-weight:700;background:none;color:var(--mut)}.hdock .cseg .chip[aria-checked=true]{background:none;color:#fff}
 .hdock .hwrite{font-size:18px}.hdock .cseg{gap:0;overflow:visible}
+#feedTitle{font-size:26px;line-height:1.1}.hhead #feedSub{font-size:13px;margin-top:2px}.hdock .hwrite.wide{flex:1;width:auto;font-size:15px;font-weight:700;gap:8px}
+#commPpl:empty{display:none}.cmhead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;font-size:14px}.cmhead .lnk{background:none;color:var(--o2);min-height:32px;padding:0 4px;font-size:13px;font-weight:700}
+.cmrow{display:flex;gap:10px;overflow-x:auto;padding:4px 16px 14px;scroll-snap-type:x mandatory;border-bottom:1px solid var(--line)}.cmcard{flex:none;width:132px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px 12px;border-radius:18px;background:var(--soft);text-align:center}
+.cmcard .nav{width:48px;height:48px;font-size:20px}.cmcard b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmcard small{font-size:11.5px;color:var(--mut);min-height:28px;line-height:1.25}.cmcard button{min-height:32px;padding:0 14px;font-size:13px;width:100%}
 /* pressed states: everything you tap shrinks a little (Bradley 2026-12-18: "feel traction") */
 button{transition:transform .12s ease,background-color .15s,opacity .15s}button:not(:disabled):not([aria-disabled=true]):active{transform:scale(.96)}
 .post,.hev{transition:transform .12s ease}.post:active,.hev:active{transform:scale(.985)}
@@ -278,7 +282,7 @@ button.frow.pkrow{width:100%;background:none;border-radius:0;color:var(--ink);fo
 </style>
 
 <div class="shell" id="shell" data-tab="home">
-<nav class="tabs" id="tabs" aria-label="Pages"><button data-tab="cal" id="tabCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button data-tab="home" id="tabHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button data-tab="msgs" id="tabMsgs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>Messages</span><i class="tdot" id="msgDot" hidden></i></button><button class="fab" id="fab" type="button" aria-label="Create" title="Create" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></nav>
+<nav class="tabs" id="tabs" aria-label="Pages"><button data-tab="msgs" id="tabMsgs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>Chats</span><i class="tdot" id="msgDot" hidden></i></button><button data-tab="friends" id="tabHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a6.5 6.5 0 0 1 13 0v1"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 14.2A5 5 0 0 1 21.5 19v1"/></svg><span>Friends</span></button><button data-tab="comm" id="tabComm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Community</span></button><button data-tab="cal" id="tabCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button class="fab" id="fab" type="button" aria-label="Create" title="Create" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></nav>
 <section class="pane" id="cal" aria-label="Calendar"></section>
 <section class="pane" id="home" aria-label="Home"></section>
 <div class="app" id="app">
@@ -379,7 +383,7 @@ function gate(){$('.gate')?.remove();let phone='',code='',tries=0,until=0,tick=n
   step('Say what you really think','Anon is a group chat for your friends where anyone can post without a name.',
    h('div',{className:'gintro'},
     invited?h('div',{className:'invban',id:'gateInv'},'You\'re invited to a chat. ',h('span',{},'Log in and it opens next.')):'',
-    h('div',{className:'grows'},row('📅','Calendar','Plans, events and who\'s away'),row('🏠','Home','Posts from friends, as Anon or as you'),row('💬','Messages','Group chats where everyone gets an alias')),
+    h('div',{className:'grows'},row('💬','Chats','Group chats where everyone gets an alias'),row('👥','Friends','Posts from people you added, as Anon or as you'),row('🌐','Community','Friends of friends and people near you'),row('📅','Calendar','Plans, events and who\'s away')),
     h('button',{className:'pri',id:'gateStart',on:{click:s1}},'Continue with phone')),
    h('div',{className:'demo'},'Anon messages never carry your name. Your number stays private.'))};
  const newCode=()=>{code=String(Math.floor(100000+Math.random()*900000));tries=0;until=Date.now()+RESEND_S*1e3};
@@ -771,36 +775,46 @@ function welcomeArt(){const s=document.createElementNS(NS,'svg');s.setAttribute(
 // Home is a text feed for your circles. Posts: {text, ts, mode, circle:'friends'|'community', likes}
 //   + {alias, seed} when anon (a one-off alias, never a name) or {name} when named (never an alias).
 let dbDone=false,tab=ls.get('anon.tab','home'),posts=[],postErr=false,unsubPosts=null,postLog=[];
-let circle=ls.get('anon.circle','all'),aud=ls.get('anon.aud','friends');
+// Friends and Community are two tabs over the same feed (Bradley 2026-12-18): the tab you're in is who sees what you write.
+let circle=ls.get('anon.circle','friends');if(circle!=='community')circle='friends';let aud=circle;
 let myPosts=ls.get('anon.myposts',[]),liked=ls.get('anon.liked',{});
 let thread=null,replies=[],repErr=false,unsubReplies=null,myReplies=ls.get('anon.myreplies',[]),pReported=ls.get('anon.preported',[]),rReported=ls.get('anon.rreported',[]);   // replies: posts/<id>/replies {text,ts,mode}+{alias,seed}|{name}   // this browser only; never who liked
 const CIRC={friends:'Friends',community:'Community'};
-function setTab(t){if(!['cal','home','msgs'].includes(t))t='home';tab=t;ls.set('anon.tab',t);$('#shell').dataset.tab=t;
- for(const b of document.querySelectorAll('#tabs button[data-tab]'))b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+const feedTab=()=>circle==='community'?'comm':'friends';
+function setTab(t){if(t==='friends'||t==='comm'){const k=t==='comm'?'community':'friends';if(k!==circle){circle=k;aud=k;ls.set('anon.circle',k);if(thread){thread=null;unsubReplies?.();unsubReplies=null;replies=[]}if($('#posts')||$('#thread'))buildHome()}t='home'}
+ if(!['cal','home','msgs'].includes(t))t='home';tab=t;ls.set('anon.tab',t);$('#shell').dataset.tab=t;
+ for(const b of document.querySelectorAll('#tabs button[data-tab]'))(b.dataset.tab===t||(t==='home'&&b.dataset.tab===feedTab()))?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
  if(t==='home')drawHome();if(t==='cal')drawCal();drawTabDot()}
 function drawTabDot(){const d=$('#msgDot');if(d)d.hidden=!Object.keys(mine).some(id=>chats[id]&&unread(id))}
 const nameAv=n=>h('div',{className:'nav',ariaHidden:'true'},(n||'?').trim()[0].toUpperCase());
 function drawHome(){if(thread){if(!$('#thread'))buildThread();return drawThread()}if(!$('#posts'))buildHome();drawPosts()}
 function buildHome(){
  const cnt=h('span',{className:'cnt',id:'postCnt',ariaLive:'polite'});
- const ta=h('textarea',{id:'postText',maxLength:500,placeholder:"What's going on? Only your circles see it.",ariaLabel:'New post',
+ const ta=h('textarea',{id:'postText',maxLength:500,placeholder:circle==='community'?"Say something to your community…":"What's going on? Only your friends see it.",ariaLabel:'New post',
   on:{input:()=>{const n=ta.value.length;cnt.textContent=n>400?String(500-n)+' left':'';cnt.classList.toggle('over',n>480);ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+4,260)+'px'},
       keydown:e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sharePost('named')}}}});
- const audB=h('button',{className:'aud',id:'audBtn',type:'button',ariaHaspopup:'dialog',on:{click:()=>audSheet(drawAud)}});
- const drawAud=()=>{audB.textContent='To: '+CIRC[aud]+' ▾';audB.setAttribute('aria-label',`Posting to ${CIRC[aud]}. Tap to choose circle`)};drawAud();
  const attB=h('button',{className:'aud',id:'attBtn',type:'button',ariaHaspopup:'dialog',on:{click:attachSheet}});
  const ivB=h('button',{className:'aud',id:'ideaBtn',type:'button',ariaHaspopup:'dialog',ariaLabel:'Ask Would you go?',on:{click:ideaSheet}},'🙋 Would you go?');
- $('#home').replaceChildren(h('div',{className:'ptop'},h('div',{className:'hhead'},h('div',{className:'brand'},'anon'),h('button',{className:'uicon',id:'userBtn2',ariaLabel:'Your profile',on:{click:profile}},'?'))),
+ $('#home').replaceChildren(h('div',{className:'ptop'},h('div',{className:'hhead'},h('div',{},h('h2',{id:'feedTitle'},CIRC[circle]),h('div',{className:'tm',id:'feedSub'},circle==='community'?'Friends of friends and people near you':'People you added')),h('button',{className:'uicon',id:'userBtn2',ariaLabel:'Your profile',on:{click:profile}},'?'))),
   h('div',{className:'pscroll',id:'homeScroll'},h('div',{className:'hcol'},
-  h('div',{className:'pcomp'},ta,h('div',{id:'postEv'}),h('div',{className:'pcrow'},audB,attB,ivB,cnt,h('div',{className:'pbtns'},
+  h('div',{className:'pcomp'},ta,h('div',{id:'postEv'}),h('div',{className:'pcrow'},attB,ivB,cnt,h('div',{className:'pbtns'},
    h('button',{className:'ghost',id:'postAnon',on:{click:()=>sharePost('anon')}},'Post as Anon'),h('button',{className:'pri',id:'postMe',on:{click:()=>sharePost('named')}},'Post as me'))),
-   h('div',{className:'hint'},'Anon posts get a fresh secret name and never show yours.')),
+   h('div',{className:'hint'},(circle==='community'?'Goes to your Community. ':'Only your friends see this. ')+'Anon posts get a fresh secret name and never show yours.')),
+  circle==='community'?h('div',{id:'commPpl'}):'',
   h('div',{className:'posts',id:'posts'}))),
   // thumb dock (Bradley 2026-12-18): what you're viewing + a Write button sit at the bottom, next to the + button
   h('div',{className:'pbot cdockw'},h('div',{className:'cdock hdock',id:'homeDock'},h('div',{className:'crow'},
-   h('button',{className:'cnav hwrite',id:'writeBtn',ariaLabel:'Write a post',on:{click:()=>{const sc=$('#homeScroll');if(sc)sc.scrollTo({top:0,behavior:'smooth'});ta.focus({preventScroll:true})}}},'✏️'),
-   h('div',{className:'cseg circ',role:'radiogroup',ariaLabel:'Show posts from','data-v':circle},[['all','Everyone'],['friends','Friends'],['community','Community']].map(([k,l])=>
-    h('button',{className:'chip',role:'radio','data-c':k,'aria-checked':String(circle===k),'aria-pressed':String(circle===k),on:{click:()=>setCircle(k)}},l)))))));drawAtt();drawUser()}
+   h('button',{className:'cnav hwrite wide',id:'writeBtn',ariaLabel:'Write a post to '+CIRC[circle],on:{click:()=>{const sc=$('#homeScroll');if(sc)sc.scrollTo({top:0,behavior:'smooth'});ta.focus({preventScroll:true})}}},'✏️ Write to '+CIRC[circle])))));drawAtt();drawUser()}
+// Community = people who aren't your friends yet, each with why they're here: friends of friends first, then others on Anon.
+function commPeople(){const me=myUid();if(!me)return[];const d=meDoc(),skip=new Set([me,...myFriends(),...(d.hidden||[])]);
+ return Object.keys(people).filter(id=>!skip.has(id)&&people[id]?.name).sort((a,b)=>mutualN(b)-mutualN(a)||pname(a).localeCompare(pname(b))).slice(0,12)}
+const commWhy=id=>{const m=mutTxt(id);if(addedBy(id,myUid())&&!addedBy(myUid(),id))return'Added you'+(m?' · '+m.replace('Friends with','with'):'');if(addedBy(myUid(),id))return'Request sent';return m||'On Anon'};
+function drawComm(){const box=$('#commPpl');if(!box)return;const ids=commPeople();
+ if(!ids.length){box.replaceChildren();return}
+ box.replaceChildren(h('div',{className:'cmhead'},h('b',{},'Your community · '+ids.length),h('button',{className:'lnk',on:{click:()=>friendSheet()}},'Find people')),
+  h('div',{className:'cmrow',role:'list'},ids.map(id=>{const sent=addedBy(myUid(),id);
+   return h('div',{className:'cmcard',role:'listitem','data-id':id},nameAv(pname(id)),h('b',{},pname(id)),h('small',{},commWhy(id)),
+    h('button',{className:sent?'ghost':'pri',disabled:sent,ariaLabel:(sent?'Requested ':'Add ')+pname(id),on:{click:async()=>{await setMine({friends:[...new Set([...(meDoc().friends||[]),id])]});drawComm();toast(isFriend(id)?'You and '+pname(id)+' are friends':'Request sent to '+pname(id))}}},sent?'Requested':'+ Add'))})))}
 // ---- link a post to an event ----
 // A post keeps only the event's id; the chip reads the live event, so date, counts and RSVP match Calendar.
 let attEv=null;
@@ -830,15 +844,15 @@ function attachSheet(){const tk=dkey(Date.now()),up=events.filter(e=>dkey(e.star
     h('span',{className:'ego'},myEvents.includes(e._id)?'Yours':myRsvp[e._id]?'RSVP\'d':''))}):h('div',{className:'cnone'},'No upcoming events yet. Make one.')),
   h('div',{className:'col'},h('button',{className:'pri',id:'attNew',on:{click:()=>{close();newEvent(null,id=>{attEv=id;drawAtt()})}}},'+ New event'),h('button',{className:'ghost',on:{click:()=>close()}},'Cancel')));
  const close=calSheet('Attach an event',box);(box.querySelector('.ev')||$('#attNew')).focus()}
-function setCircle(k){circle=k;ls.set('anon.circle',k);const g=$('.circ');if(g)g.dataset.v=k;for(const b of document.querySelectorAll('.circ .chip')){b.setAttribute('aria-pressed',String(b.dataset.c===k));b.setAttribute('aria-checked',String(b.dataset.c===k))}drawPosts()}
+function setCircle(k){setTab(k==='community'?'comm':'friends')}
 function watchPosts(){if(unsubPosts||!db)return;
  unsubPosts=db.collection('posts').orderBy('ts','desc').limit(100).onSnapshot(s=>{postErr=false;posts=s.docs.map(d=>({...d.data(),_id:d.id}));thread?drawThread():drawPosts()},()=>{postErr=true;unsubPosts=null;drawPosts()})}
-function drawPosts(){const box=$('#posts');if(!box)return;box.replaceChildren();
+function drawPosts(){const box=$('#posts');if(!box)return;box.replaceChildren();drawComm();
  if(!db){box.append(!dbDone?h('div',{className:'empty'},'Connecting…'):estate('⚠️','Can\'t reach the feed','Storage is unavailable here. Open Anon on claude.ai while signed in, then try again.',[h('button',{className:'pri',on:{click:()=>location.reload()}},'Try again')],true));return}
  if(postErr){box.append(estate('⚠️','Posts didn\'t load','Check your connection and try again.',[h('button',{className:'pri',id:'retryPosts',on:{click:()=>{postErr=false;watchPosts();drawPosts()}}},'Try again')],true));return}
- const list=posts.filter(p=>!p.deleted&&(circle==='all'||(p.circle||'friends')===circle));
+ const list=posts.filter(p=>!p.deleted&&((p.circle||'friends')===circle));
  const evs=homeEvs(),pls=homePlans();
- if(!list.length){box.append(estate('📝',circle==='all'?'Nothing posted yet':`Nothing in ${CIRC[circle]} yet`,'Say something to your people. Post as yourself or as Anon.',[h('button',{className:'pri',on:{click:()=>$('#postText').focus()}},'Write a post')]),...evs.map(homeEv),...pls.map(homePlan));return}
+ if(!list.length){box.append(estate('📝',`Nothing in ${CIRC[circle]} yet`,'Say something to your people. Post as yourself or as Anon.',[h('button',{className:'pri',on:{click:()=>$('#postText').focus()}},'Write a post')]),...evs.map(homeEv),...pls.map(homePlan));return}
  // upcoming events open to this circle sit between posts: one after every second post, the rest at the end
  // new trips + shared calendars sit after every third post, the rest at the end
  list.forEach((p,i)=>{drawPost(box,p);if(i%2===1&&evs.length)box.append(homeEv(evs.shift()));if(i%3===2&&pls.length)box.append(homePlan(pls.shift()))});evs.forEach(e=>box.append(homeEv(e)));pls.forEach(x=>box.append(homePlan(x)))}
@@ -854,7 +868,7 @@ function drawPost(box,p){{const anon=p.mode==='anon',own=myPosts.includes(p._id)
      own?h('button',{className:'pdel',on:{click:e=>delPost(p,e.currentTarget)}},'Delete'):h('button',{className:'prep',disabled:rep,on:{click:()=>reportPost(p)}},rep?'Reported':'Report')))))}}
 // ---- Events on Home ----
 // Upcoming events (not yet an hour past start) open to the circle you're viewing, soonest first, max 4.
-const homeEvs=()=>{const t=Date.now()-36e5;return events.filter(e=>e.start>=t&&(circle==='all'||(e.circle||'friends')===circle)).slice(0,4)};
+const homeEvs=()=>{const t=Date.now()-36e5;return events.filter(e=>e.start>=t&&((e.circle||'friends')===circle)).slice(0,4)};
 // hosted as Anon shows the event's alias only; hosted as me the name only.
 const homeEv=e=>h('div',{className:'hev','data-ev':e._id},h('div',{className:'hevk'},'📅 Coming up · '+(CIRC[e.circle]||'Friends')+' · hosted by '+(e.mode==='anon'?(e.alias||'Anon'):(e.name||'a friend'))),evCard({ev:e._id}));
 // ---- Plans on Home ----
@@ -862,7 +876,7 @@ const homeEv=e=>h('div',{className:'hev','data-ev':e._id},h('div',{className:'he
 // Always named (like on Calendar), never what anyone is doing. Tap → Calendar on that day.
 const fmtRange=(a,b)=>{if(a===b)return fmtDay(a).replace(/^\w+, /,'');const x=new Date(a+'T12:00'),y=new Date(b+'T12:00'),mo=d=>d.toLocaleDateString([],{month:'short'});
  return x.getMonth()===y.getMonth()&&x.getFullYear()===y.getFullYear()?`${mo(x)} ${x.getDate()}-${y.getDate()}`:`${mo(x)} ${x.getDate()} – ${mo(y)} ${y.getDate()}`};
-function homePlans(){const tk=dkey(Date.now()),since=Date.now()-7*864e5,inC=c=>circle==='all'||(c||'friends')===circle;
+function homePlans(){const tk=dkey(Date.now()),since=Date.now()-7*864e5,inC=c=>(c||'friends')===circle;
  const tr=trips.filter(t=>t.to>=tk&&(t.ts||0)>=since&&inC(t.circle)).map(t=>({k:'trip',t,ts:t.ts||0,day:t.from>tk?t.from:tk}));
  const ca=cals.filter(c=>(c.ts||0)>=since&&inC(c.circle)).map(c=>({k:'cal',c,ts:c.ts||0,day:(c.busy||[]).find(d=>d>=tk)||tk}));
  return [...tr,...ca].sort((a,b)=>b.ts-a.ts).slice(0,4)}
@@ -900,7 +914,7 @@ function ideaSheet(){const title=h('input',{id:'ivTitle',maxLength:60,placeholde
   // asked as Anon: one-off alias + face only; as me: name only. Never both.
   const p=mode==='anon'?{...base,alias:r.alias,seed:r.seed}:{...base,name:myName};
   try{const ref=await db.collection('posts').add(p);postLog.push(now);if(ref?.id){myPosts=[...myPosts,ref.id].slice(-300);ls.set('anon.myposts',myPosts)}
-   close();if(circle!=='all'&&circle!==aud)setCircle('all');else drawPosts();toast(mode==='anon'?`Asked as ${r.alias}`:'Asked '+CIRC[aud])}
+   close();drawPosts();toast(mode==='anon'?`Asked as ${r.alias}`:'Asked '+CIRC[aud])}
   catch(e){toast('Not posted: '+(e.message||e.code||'error'))}};
  const box=h('div',{className:'box'},h('h3',{},'Would you go?'),h('p',{},`Float an idea to ${CIRC[aud]}. People tap I'd go or Not for me and see counts, never who. If enough say yes, make it an event.`),
   h('label',{className:'flab',htmlFor:'ivTitle'},'Idea'),title,h('label',{className:'flab',htmlFor:'ivWhen'},'When'),when,h('label',{className:'flab',htmlFor:'ivPlace'},'Where'),place,
@@ -998,7 +1012,7 @@ async function sharePost(mode){const ta=$('#postText'),text=ta.value.trim();if(!
  const bs=[$('#postAnon'),$('#postMe')];bs.forEach(b=>b.disabled=true);ta.value='';ta.style.height='';$('#postCnt').textContent='';
  try{const ref=await db.collection('posts').add(p);postLog.push(now);if(ref?.id){myPosts=[...myPosts,ref.id].slice(-300);ls.set('anon.myposts',myPosts)}
   if(ev&&attEv===ev){attEv=null;drawAtt()}
-  if(circle!=='all'&&circle!==aud)setCircle('all');else drawPosts();toast(mode==='anon'?`Posted as ${r.alias}`:'Posted to '+CIRC[aud])}
+  drawPosts();toast(mode==='anon'?`Posted as ${r.alias}`:'Posted to '+CIRC[aud])}
  catch(e){ta.value=text;toast(e.code==='quota_exceeded'?'Storage is full':'Not posted: '+(e.message||e.code||'error'))}
  finally{bs.forEach(b=>b.disabled=false)}}
 async function likePost(p){const on=!liked[p._id];if(on)liked[p._id]=1;else delete liked[p._id];ls.set('anon.liked',liked);
@@ -1394,9 +1408,9 @@ function watchAdds(){if(!db||!user?.uid||unsubAdds)return;
   for(const id of Object.keys(adds))if(!chats[id])try{const c=await db.doc('chats/'+id).get();if(c.exists)chats[id]={id,...c.data()}}catch{}
   drawFeed()},()=>{unsubAdds=null})}
 function watchPeople(){if(!db||unsubPpl)return;
- unsubPpl=db.collection('users').orderBy('ts','desc').limit(500).onSnapshot(s=>{people={};for(const d of s.docs)people[d.id]={...d.data(),_id:d.id};frDraw?.();drawUser();if(tab==='cal')drawCal()},()=>{unsubPpl=null})}
+ unsubPpl=db.collection('users').orderBy('ts','desc').limit(500).onSnapshot(s=>{people={};for(const d of s.docs)people[d.id]={...d.data(),_id:d.id};frDraw?.();drawUser();drawComm();if(tab==='cal')drawCal()},()=>{unsubPpl=null})}
 async function setMine(patch){if(!db||!user?.uid)return;const d=meDoc(),nx={friends:d.friends||[],hidden:d.hidden||[],...patch};
- people[user.uid]={...people[user.uid],...nx};frDraw?.();drawUser();
+ people[user.uid]={...people[user.uid],...nx};frDraw?.();drawUser();drawComm();
  try{await db.doc('users/'+user.uid).update(nx)}catch{toast('Couldn\'t save. Try again.')}}
 const pname=id=>people[id]?.name||'them';
 // "Leave me out of anonymous chats" (Roadmap 11): users/{uid}.noAnon. Opted-out people are greyed in the picker for chats

@@ -7,7 +7,9 @@ import { ago, dkey, evIdIn, store, type Cal, type Circle, type Ev, type Post, ty
 import { Avatar, NameAv, ReplyIcon } from './Avatar';
 import { Empty } from './Empty';
 import { Initial, Profile } from './Profile';
-import { addPost, delPost, likePost, liked, postWait, reportPost, reportedPosts, setAud, setCircle, setHideFab, state, useStore, want } from './useStore';
+import { addFriend, addedBy, commPeople, commWhy, addPost, delPost, likePost, liked, postWait, reportPost, reportedPosts, setHideFab, state, useStore, want } from './useStore';
+import { ME } from './data';
+import { AddFriends, FriendsList } from './Friends';
 import { Thread } from './Thread';
 import { AttachSheet, EventCard, EventChip, LinkCard } from './EventChip';
 import { IdeaBox, IdeaSheet } from './Idea';
@@ -96,7 +98,7 @@ const fmtRange = (a: string, b: string) => {
   return x.getMonth() === y.getMonth() && x.getFullYear() === y.getFullYear() ? `${mo(x)} ${x.getDate()}-${y.getDate()}` : `${mo(x)} ${x.getDate()} – ${mo(y)} ${y.getDate()}`;
 };
 function homePlans(): Plan[] {
-  const tk = dkey(Date.now()), since = Date.now() - 7 * 864e5, inC = (c?: Circle) => state.circle === 'all' || (c || 'friends') === state.circle;
+  const tk = dkey(Date.now()), since = Date.now() - 7 * 864e5, inC = (c?: Circle) => (c || 'friends') === state.circle;
   const tr: Plan[] = store.trips.filter((t) => t.to >= tk && t.ts >= since && inC(t.circle)).map((t) => ({ k: 'trip', tr: t, ts: t.ts, day: t.from > tk ? t.from : tk }));
   const ca: Plan[] = store.cals.filter((c) => c.ts >= since && inC(c.circle)).map((c) => ({ k: 'cal', c, ts: c.ts, day: c.busy.find((d) => d >= tk) || tk }));
   return [...tr, ...ca].sort((a, b) => b.ts - a.ts).slice(0, 4);
@@ -129,36 +131,40 @@ function HomePlan({ x }: { x: Plan }) {
 }
 type Item = { t: 'p'; p: Post } | { t: 'e'; e: Ev } | { t: 'l'; l: Plan };
 
-const CDESC: Record<Circle, string> = { friends: 'Your close people. The default for most posts.', community: 'Friends of friends and your wider groups.' };
-
-// "Posting to" picker: Friends or Community, remembered for the next post (same as web's audSheet()).
-function AudSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+// Community people strip (web's #commPpl): who isn't your friend yet and why they're here, with + Add.
+function CommPeople({ onFind }: { onFind: () => void }) {
+  const ids = commPeople();
+  if (!ids.length) return null;
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
-      <Tap flat style={st.sheet} onPress={onClose}>
-        <Tap flat style={st.box} onPress={() => {}}>
-          <Text style={st.sh}>Posting to</Text>
-          <Text style={st.sp}>Only people in this circle see the post. We'll remember your pick.</Text>
-          {(['friends', 'community'] as Circle[]).map((c) => {
-            const on = state.aud === c;
-            return (
-              <Tap key={c} style={[st.opt, on && { borderColor: C.o }]} onPress={() => { setAud(c); onClose(); }} accessibilityRole="radio" accessibilityState={{ checked: on }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={st.optT}>{CIRC[c]}</Text>
-                  <Text style={st.optD}>{CDESC[c]}</Text>
-                </View>
-                <Text style={[st.optT, { color: on ? C.o2 : C.mut }]}>{on ? '●' : '○'}</Text>
+    <View style={st.cm}>
+      <View style={st.cmHead}>
+        <Text style={st.cmT}>Your community · {ids.length}</Text>
+        <Tap onPress={onFind} accessibilityRole="button"><Text style={st.cmL}>Find people</Text></Tap>
+      </View>
+      <FlatList
+        horizontal
+        data={ids}
+        keyExtractor={(id) => id}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingBottom: 14 }}
+        renderItem={({ item: id }) => {
+          const sent = addedBy(ME, id), n = store.people[id].name;
+          return (
+            <View style={st.cmCard}>
+              <NameAv name={n} size={48} />
+              <Text style={st.cmN} numberOfLines={1}>{n}</Text>
+              <Text style={st.cmW} numberOfLines={2}>{commWhy(id)}</Text>
+              <Tap haptic="thud" style={[sent ? st.ghost : st.pri, st.cmB]} disabled={sent} onPress={() => addFriend(id)} accessibilityRole="button" accessibilityLabel={(sent ? 'Requested ' : 'Add ') + n}>
+                <Text style={[sent ? st.ghostT : st.priT, { fontSize: 13, color: sent ? C.mut : '#fff' }]}>{sent ? 'Requested' : '+ Add'}</Text>
               </Tap>
-            );
-          })}
-          <Tap style={[st.ghost, { marginTop: 4, alignItems: 'center' }]} onPress={onClose}><Text style={st.ghostT}>Done</Text></Tap>
-        </Tap>
-      </Tap>
-    </Modal>
+            </View>
+          );
+        }}
+      />
+    </View>
   );
 }
 
-// Report a post (same as web's reportPost()): quote + Report / Cancel. Only a count is kept, never who.
 function ReportSheet({ p, onClose, onDone }: { p: Post | null; onClose: () => void; onDone: () => void }) {
   return (
     <Modal visible={!!p} transparent animationType="fade" onRequestClose={onClose}>
@@ -182,7 +188,11 @@ export function Home() {
   const [note, setNote] = useState('');
   const [prof, setProf] = useState(false);
   const [thread, setThread] = useState<string | null>(null);
-  const [audOpen, setAudOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const comm = state.circle === 'community';
+  // Switching between the Friends and Community tabs closes any open thread (it belongs to the other feed).
+  useEffect(() => setThread(null), [state.circle]);
   const [rep, setRep] = useState<Post | null>(null);
   const [ev, setEv] = useState<string | null>(null);
   const [attach, setAttach] = useState(false);
@@ -220,10 +230,10 @@ export function Home() {
     setThread(null);
     setTimeout(() => input.current?.focus(), 80);
   }, [wantMake]);
-  const list = store.posts.filter((p) => state.circle === 'all' || p.circle === state.circle);
+  const list = store.posts.filter((p) => p.circle === state.circle);
   // Upcoming events open to this circle sit between posts: one after every second post, the rest at the end (max 4).
   const soon = Date.now() - 36e5;
-  const evs = store.events.filter((e) => e.start >= soon && (state.circle === 'all' || e.circle === state.circle)).slice(0, 4);
+  const evs = store.events.filter((e) => e.start >= soon && e.circle === state.circle).slice(0, 4);
   // New trips + shared calendars sit after every third post, the rest at the end.
   const pls = homePlans();
   const items: Item[] = [];
@@ -236,12 +246,14 @@ export function Home() {
   });
   evs.forEach((e) => items.push({ t: 'e', e }));
   pls.forEach((l) => items.push({ t: 'l', l }));
-  const chips: [Circle | 'all', string][] = [['all', 'Everyone'], ['friends', 'Friends'], ['community', 'Community']];
 
   const header = (
     <View>
       <View style={st.head}>
-        <Text style={st.brand}>anon</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={st.title}>{CIRC[state.circle]}</Text>
+          <Text style={st.sub}>{comm ? 'Friends of friends and people near you' : 'People you added'}</Text>
+        </View>
         <Tap accessibilityLabel="Your profile" onPress={() => setProf(true)}>
           <Initial size={40} />
         </Tap>
@@ -252,7 +264,7 @@ export function Home() {
           style={st.ta}
           value={text}
           onChangeText={setText}
-          placeholder="What's going on? Only your circles see it."
+          placeholder={comm ? 'Say something to your community…' : "What's going on? Only your friends see it."}
           placeholderTextColor={C.mut}
           maxLength={MAX}
           multiline
@@ -260,9 +272,6 @@ export function Home() {
         />
         {ev ? <EventChip id={ev} onRemove={() => setEv(null)} /> : null}
         <View style={st.crow}>
-          <Tap style={st.aud} onPress={() => setAudOpen(true)} accessibilityRole="button" accessibilityLabel={`Posting to ${CIRC[state.aud]}. Tap to choose circle`}>
-            <Text style={st.audT}>To: {CIRC[state.aud]} ▾</Text>
-          </Tap>
           <Tap style={st.aud} onPress={() => setAttach(true)} accessibilityRole="button" accessibilityLabel={ev ? 'Change attached event' : 'Attach event'}>
             <Text style={st.audT}>📅 {ev ? 'Change' : 'Event'}</Text>
           </Tap>
@@ -279,15 +288,21 @@ export function Home() {
             </Tap>
           </View>
         </View>
-        <Text style={st.hint}>{note || 'Anon posts get a fresh secret name and never show yours.'}</Text>
+        <Text style={st.hint}>{note || (comm ? 'Goes to your Community. ' : 'Only your friends see this. ') + 'Anon posts get a fresh secret name and never show yours.'}</Text>
       </View>
+      {comm ? <CommPeople onFind={() => setAddOpen(true)} /> : null}
     </View>
   );
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: ins.top }}>
       <Profile open={prof} onClose={() => setProf(false)} />
-      <AudSheet open={audOpen} onClose={() => setAudOpen(false)} />
+      <Modal visible={addOpen} animationType="slide" onRequestClose={() => setAddOpen(false)}>
+        <AddFriends onClose={() => setAddOpen(false)} onList={() => { setAddOpen(false); setListOpen(true); }} />
+      </Modal>
+      <Modal visible={listOpen} animationType="slide" onRequestClose={() => setListOpen(false)}>
+        <FriendsList onClose={() => setListOpen(false)} onAdd={() => { setListOpen(false); setAddOpen(true); }} />
+      </Modal>
       <AttachSheet open={attach} onClose={() => setAttach(false)} onPick={(id) => { setEv(id); setAttach(false); }} onNew={() => { setAttach(false); setNewEv(dkey(Date.now())); }} />
       <NewEvent
         day={newEv}
@@ -327,7 +342,7 @@ export function Home() {
         ListEmptyComponent={
           <Empty
             icon="📝"
-            title={state.circle === 'all' ? 'Nothing posted yet' : `Nothing in ${CIRC[state.circle]} yet`}
+            title={`Nothing in ${CIRC[state.circle]} yet`}
             text="Say something to your people. Post as yourself or as Anon."
             btn="Write a post"
             onPress={() => input.current?.focus()}
@@ -335,22 +350,12 @@ export function Home() {
         }
       />}
       {thread ? null : (
-        // Thumb dock (Bradley 2026-12-18), like web's #homeDock: Write + whose posts you see, next to the + button.
+        // Thumb dock (Bradley 2026-12-18), like web's #homeDock: Write to the tab's circle, next to the + button (the tabs pick the circle).
         <View style={st.dock}>
           <View style={st.drow}>
-            <Tap style={st.dnav} onPress={() => { listRef.current?.scrollToOffset({ offset: 0, animated: true }); setTimeout(() => input.current?.focus(), 150); }} accessibilityRole="button" accessibilityLabel="Write a post">
-              <Text style={{ fontSize: 18 }}>✏️</Text>
+            <Tap style={st.dwrite} onPress={() => { listRef.current?.scrollToOffset({ offset: 0, animated: true }); setTimeout(() => input.current?.focus(), 150); }} accessibilityRole="button" accessibilityLabel={'Write a post to ' + CIRC[state.circle]}>
+              <Text style={st.dwriteT}>✏️ Write to {CIRC[state.circle]}</Text>
             </Tap>
-            <View style={st.seg} accessibilityRole="radiogroup" accessibilityLabel="Show posts from">
-              {chips.map(([k, l]) => {
-                const on = state.circle === k;
-                return (
-                  <Tap key={k} style={[st.segB, on && st.segOn]} onPress={() => setCircle(k)} accessibilityRole="radio" accessibilityState={{ checked: on }}>
-                    <Text style={[st.segT, on && { color: '#fff' }]} numberOfLines={1}>{l}</Text>
-                  </Tap>
-                );
-              })}
-            </View>
           </View>
         </View>
       )}
@@ -360,7 +365,18 @@ export function Home() {
 
 const st = themed(() => StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10 },
-  brand: { fontSize: 32, fontFamily: F[800], color: C.o, letterSpacing: -0.6 },
+  title: { fontSize: 26, fontFamily: F[800], color: C.ink, letterSpacing: -0.4 },
+  sub: { fontSize: 13, fontFamily: F[600], color: C.mut, marginTop: 2 },
+  dwrite: { flex: 1, height: 44, borderRadius: 22, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  dwriteT: { fontFamily: F[700], fontSize: 15, color: C.ink },
+  cm: { borderBottomWidth: 1, borderBottomColor: C.line, marginBottom: 4 },
+  cmHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 8 },
+  cmT: { fontFamily: F[700], fontSize: 14, color: C.ink },
+  cmL: { fontFamily: F[700], fontSize: 13, color: C.o2 },
+  cmCard: { width: 132, alignItems: 'center', gap: 4, paddingVertical: 14, paddingHorizontal: 10, borderRadius: 18, backgroundColor: C.soft },
+  cmN: { fontFamily: F[700], fontSize: 14, color: C.ink, maxWidth: '100%' },
+  cmW: { fontFamily: F[400], fontSize: 11.5, color: C.mut, textAlign: 'center', minHeight: 28 },
+  cmB: { minHeight: 32, alignSelf: 'stretch', alignItems: 'center', paddingHorizontal: 10 },
   dock: { borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.pane, paddingHorizontal: 12, paddingVertical: 8 },
   drow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 74 },
   dnav: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },

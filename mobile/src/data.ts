@@ -96,7 +96,8 @@ export const toPages = (ms: Msg[]): MsgPage[] =>
 // (both lists hold each other). One-sided = "Requested" for the adder, "Added you" for the other. 'me' is this device.
 // Sample people only, no phone numbers; searching by number matches nobody here.
 // noAnon = "Leave me out of anonymous chats" (Roadmap 11): they can't be added to or join chats with anonymous messages On.
-export type Person = { id: string; name: string; friends: string[]; noAnon?: boolean };
+// why = sample reason someone shows up in your Community when they aren't a friend of a friend (near you, close in age).
+export type Person = { id: string; name: string; friends: string[]; noAnon?: boolean; why?: string };
 export const ME = 'me';
 export const samplePeople = (): Record<string, Person> => {
   const g: [string, string, string[]][] = [
@@ -109,8 +110,10 @@ export const samplePeople = (): Record<string, Person> => {
     ['nina', 'Nina', ['sam', 'jake']],
     ['omar', 'Omar', []],
     ['tess', 'Tess', ['omar']],
+    ['rin', 'Rin', []],
   ];
-  return Object.fromEntries(g.map(([id, name, friends]) => [id, { id, name, friends, ...(id === 'leo' ? { noAnon: true } : {}) }]));
+  const why: Record<string, string> = { omar: 'Near you · 2 mi away', tess: 'Close in age', rin: 'Near you · same neighborhood' };
+  return Object.fromEntries(g.map(([id, name, friends]) => [id, { id, name, friends, ...(id === 'leo' ? { noAnon: true } : {}), ...(why[id] ? { why: why[id] } : {}) }]));
 };
 
 export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; pages: Record<string, MsgPage[]>; posts: Post[]; replies: Record<string, Reply[]>; events: Ev[]; trips: Trip[]; cals: Cal[]; people: Record<string, Person>; hidden: string[] } = {
