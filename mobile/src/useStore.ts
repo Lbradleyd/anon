@@ -196,8 +196,16 @@ export function delPost(id: string) {
 // Replies (same as web's sendReply()). One anon alias per post on this device, so your replies in a
 // thread read as one voice but never link to your other aliases or your name.
 export const replyAlias: Record<string, { alias: string; seed: number }> = {};
+// Replies share the post log, max 5 a minute (web's sendReply()). Returns seconds to wait, or 0.
+export function replyWait() {
+  const now = Date.now();
+  while (postLog.length && now - postLog[0] >= 60000) postLog.shift();
+  return postLog.length >= 5 ? Math.ceil((postLog[0] + 60000 - now) / 1000) : 0;
+}
 export function addReply(pid: string, mode: 'anon' | 'named', text: string) {
+  if (replyWait()) return null;
   const ts = Date.now();
+  postLog.push(ts);
   let r: Reply;
   if (mode === 'anon') {
     const a = (replyAlias[pid] ||= roll());
@@ -211,6 +219,14 @@ export function addReply(pid: string, mode: 'anon' | 'named', text: string) {
 export function delReply(pid: string, id: string) {
   store.replies = { ...store.replies, [pid]: (store.replies[pid] || []).filter((r) => r.id !== id) };
   store.posts = store.posts.map((p) => (p.id === pid ? { ...p, replies: Math.max(0, (p.replies || 0) - 1) } : p));
+  emit();
+}
+// Report a reply: bumps a count on the reply (the post's owner sees it); who reported is never stored on it.
+export const reportedReplies: Record<string, boolean> = {};
+export function reportReply(pid: string, id: string) {
+  if (reportedReplies[id]) return;
+  reportedReplies[id] = true;
+  store.replies = { ...store.replies, [pid]: (store.replies[pid] || []).map((r) => (r.id === id ? { ...r, reports: (r.reports || 0) + 1 } : r)) };
   emit();
 }
 // Report a post: bumps a count on the post; who reported is never stored on it.

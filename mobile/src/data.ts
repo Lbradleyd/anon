@@ -45,7 +45,7 @@ export type Post = { id: string; text: string; ts: number; mode: 'anon' | 'named
 export type Idea = { title: string; when: string; place: string };
 // Replies on a post: anon replies carry their own alias + seed (one per post per device, never a name);
 // named replies carry only the name.
-export type Reply = { id: string; text: string; ts: number; mode: 'anon' | 'named'; alias?: string; seed?: number; name?: string; mine?: boolean };
+export type Reply = { id: string; text: string; ts: number; mode: 'anon' | 'named'; alias?: string; seed?: number; name?: string; mine?: boolean; reports?: number };
 
 // Calendar events (like Partiful). Hosted as Anon: alias + seed, never a name; hosted as me: name only.
 // RSVPs are counts (going/maybe/cant); a name goes into names[k] only when the person chose "Show my name".
@@ -129,6 +129,11 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
     { id: 't2', name: 'Sam', uid: 'sam', from: dkey(at(5, 12)), to: dkey(at(8, 12)), place: 'Austin', circle: 'friends', ts: now - 2 * 36e5 },
   ],
   replies: {
+    // p1 is your post (posted as Anon): you can Remove replies on it and see how often each was reported.
+    p1: [
+      { id: 'r3', mode: 'named', text: 'it was me. you are welcome', ts: now - 12 * 6e4, name: 'Jake' },
+      { id: 'r4', mode: 'anon', text: 'pizza thief strikes again', ts: now - 8 * 6e4, alias: 'Grumpy Heron', seed: 4410, reports: 2 },
+    ],
     p3: [
       { id: 'r1', mode: 'named', text: 'yes. I can find a place near Big Sky', ts: now - 4 * 36e5, name: 'Maya' },
       { id: 'r2', mode: 'anon', text: 'only if there is a hot tub', ts: now - 3 * 36e5, alias: 'Toasty Owl', seed: 1188 },
@@ -136,7 +141,7 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
   },
   posts: [
     { id: 'p0', kind: 'idea', mode: 'anon', circle: 'friends', text: '', idea: { title: 'Pottery class', when: 'a weeknight in January', place: '' }, yes: 3, no: 1, ts: now - 40 * 6e4, likes: 1, alias: 'Velvet Panda', seed: 3307 },
-    { id: 'p1', mode: 'anon', circle: 'friends', text: 'whoever left the last slice of pizza in the fridge: thank you, you are a hero', ts: now - 18 * 6e4, likes: 4, alias: 'Sunny Quokka', seed: 2210 },
+    { id: 'p1', mode: 'anon', circle: 'friends', text: 'whoever left the last slice of pizza in the fridge: thank you, you are a hero', ts: now - 18 * 6e4, likes: 4, alias: 'Sunny Quokka', seed: 2210, mine: true, replies: 2 },
     { id: 'p2', mode: 'named', circle: 'community', text: 'Anyone at the office want to do a lunch run to the taco place Friday?', ts: now - 2 * 36e5, likes: 2, name: 'Maya', event: 'e1' },
     { id: 'p3', mode: 'anon', circle: 'friends', text: 'hot take: we should do a cabin trip in February instead of another bar night', ts: now - 5 * 36e5, likes: 7, alias: 'Lunar Gecko', seed: 6731, replies: 2 },
   ],

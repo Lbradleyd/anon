@@ -149,7 +149,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .post{cursor:pointer}.post:hover{background:color-mix(in srgb,var(--pane) 55%,transparent)}.pacts .rep{font-size:16px;line-height:1}
 .thead{display:grid;grid-template-columns:90px 1fr 90px;align-items:center;padding:10px 8px}.thead h2{font-size:18px;text-align:center}.tback{background:none;color:var(--o2);font-weight:700;min-height:44px;padding:0 8px;justify-self:start}
 .op{padding:6px 16px 14px;border-bottom:1px solid var(--line)}.ophead{display:flex;gap:12px;align-items:center}.ophead .av,.ophead .nav{width:46px;height:46px}.ophead .tm{color:var(--mut);font-size:13px}.optxt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:19px;line-height:1.4;margin:10px 0}.opcnt{color:var(--mut);font-size:13px;font-weight:600}
-.reply{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}.reply .av,.reply .nav{width:34px;height:34px;font-size:14px}.reply .ptxt{font-size:15px;margin:2px 0 0}.rdel{background:none;color:var(--mut);font-size:13px;font-weight:600;min-height:30px;padding:0;margin-top:2px}.rdel.danger{color:var(--o2)}.rnone{color:var(--mut);text-align:center;padding:24px;font-size:14px}
+.reply{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}.reply .av,.reply .nav{width:34px;height:34px;font-size:14px}.reply .ptxt{font-size:15px;margin:2px 0 0}.rdel{background:none;color:var(--mut);font-size:13px;font-weight:600;min-height:30px;padding:0;margin-top:2px}.rdel.danger{color:var(--o2)}.racts{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.rdel:disabled{opacity:.6;cursor:default}.rflag{color:var(--o2);font-size:12px;font-weight:700}.opacts{margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}.rrow .cnt{flex:none;font-size:12px;font-weight:600;color:var(--mut)}.rrow .cnt.over{color:var(--o2)}.rnone{color:var(--mut);text-align:center;padding:24px;font-size:14px}
 .pbot{border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}.pbot>.rcomp{max-width:608px}.rcomp{margin:0;background:var(--pane);border:1px solid var(--line);border-radius:var(--r);padding:10px}.rcomp textarea{border:0;resize:none;min-height:40px;background:transparent;padding:4px}.rcomp textarea:focus-visible{outline:0}.rcomp:focus-within{border-color:var(--o)}.rrow{display:flex;align-items:center;gap:8px}.rrow .hint{flex:1;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rrow button{min-height:38px;padding:0 16px}
 .copt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;color:var(--ink);font:inherit;cursor:pointer}.copt[aria-checked=true]{border-color:var(--o)}.copt b{display:block;font-size:16px}.copt small{color:var(--mut);font-size:13px}.copt i{font-style:normal;color:var(--mut)}.copt[aria-checked=true] i{color:var(--o2)}
 .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 16px 8px}.mgrid>*{aspect-ratio:1;min-height:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;font-size:15px;font-weight:600;background:var(--pane);color:var(--ink);border:2px solid transparent}.mgrid .dow{aspect-ratio:auto;background:none;color:var(--mut);font-size:12px;padding-bottom:4px}.mgrid .blank{background:none}.mgrid .past{color:var(--mut)}.mgrid .today{background:var(--o);color:#fff;font-weight:800}.mgrid .away:not(.today){background:repeating-linear-gradient(135deg,var(--pane) 0 6px,var(--soft) 6px 12px)}.mgrid .sel{border-color:var(--o2)}.mgrid .day{position:relative}.mgrid .mybusy:not(.today){box-shadow:inset 0 0 0 2px var(--line)}.bz{position:absolute;top:3px;right:5px;font-style:normal;font-size:10px;font-weight:800;color:var(--mut);line-height:1}.today .bz{color:#fff}
@@ -701,7 +701,7 @@ function welcomeArt(){const s=document.createElementNS(NS,'svg');s.setAttribute(
 let dbDone=false,tab=ls.get('anon.tab','home'),posts=[],postErr=false,unsubPosts=null,postLog=[];
 let circle=ls.get('anon.circle','all'),aud=ls.get('anon.aud','friends');
 let myPosts=ls.get('anon.myposts',[]),liked=ls.get('anon.liked',{});
-let thread=null,replies=[],repErr=false,unsubReplies=null,myReplies=ls.get('anon.myreplies',[]),pReported=ls.get('anon.preported',[]);   // replies: posts/<id>/replies {text,ts,mode}+{alias,seed}|{name}   // this browser only; never who liked
+let thread=null,replies=[],repErr=false,unsubReplies=null,myReplies=ls.get('anon.myreplies',[]),pReported=ls.get('anon.preported',[]),rReported=ls.get('anon.rreported',[]);   // replies: posts/<id>/replies {text,ts,mode}+{alias,seed}|{name}   // this browser only; never who liked
 const CIRC={friends:'Friends',community:'Community'};
 function setTab(t){if(!['cal','home','msgs'].includes(t))t='home';tab=t;ls.set('anon.tab',t);$('#shell').dataset.tab=t;
  for(const b of document.querySelectorAll('#tabs button[data-tab]'))b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
@@ -853,25 +853,49 @@ function openThread(id){thread=id;replies=[];repErr=false;unsubReplies?.();unsub
 function closeThread(){const id=thread;thread=null;unsubReplies?.();unsubReplies=null;replies=[];buildHome();drawPosts();
  const a=[...document.querySelectorAll('#posts .post')].find(x=>x.dataset.id===id);a?.scrollIntoView({block:'center'})}
 const ralias=pid=>{const all=ls.get('anon.ralias',{});if(!all[pid]){all[pid]=roll();ls.set('anon.ralias',all)}return all[pid]};
+// "N left" once a reply passes 240 of its 300 characters (same as iOS).
+function drawRcnt(){const t=$('#replyText'),c=$('#replyCnt');if(!t||!c)return;const n=t.value.length;c.textContent=n>240?String(300-n)+' left':'';c.classList.toggle('over',n>285)}
 function buildThread(){
  const ta=h('textarea',{id:'replyText',maxLength:300,placeholder:'Write a reply',ariaLabel:'Reply',
-  on:{input:()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+4,140)+'px'},keydown:e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendReply('named')}}}});
+  on:{input:()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+4,140)+'px';drawRcnt()},keydown:e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendReply('named')}}}});
  $('#home').replaceChildren(h('div',{className:'ptop'},h('div',{className:'thead'},h('button',{className:'tback',id:'threadBack',ariaLabel:'Back to Home',on:{click:closeThread}},'‹ Home'),h('h2',{},'Post'),h('span'))),
   h('div',{className:'pscroll'},h('div',{className:'hcol',id:'thread'},h('div',{id:'op'}),h('div',{id:'replies',ariaLive:'polite'}))),
-  h('div',{className:'pbot'},h('div',{className:'rcomp'},ta,h('div',{className:'rrow'},h('span',{className:'hint',id:'replyHint'}),
+  h('div',{className:'pbot'},h('div',{className:'rcomp'},ta,h('div',{className:'rrow'},h('span',{className:'hint',id:'replyHint'}),h('span',{className:'cnt',id:'replyCnt',ariaLive:'polite'}),
    h('button',{className:'ghost',id:'replyAnon',on:{click:()=>sendReply('anon')}},'Anon'),h('button',{className:'pri',id:'replyMe',on:{click:()=>sendReply('named')}},'Me')))))}
 function drawThread(){const op=$('#op'),box=$('#replies');if(!op||!thread)return;const p=posts.find(x=>x._id===thread);
  if(!p){op.replaceChildren(estate('🫥','Post not found','It may have been deleted.',[h('button',{className:'pri',on:{click:closeThread}},'Back to Home')]));box.replaceChildren();return}
  const anon=p.mode==='anon',rn=Math.max(p.replies||0,replies.length);
  op.replaceChildren(h('div',{className:'op'},h('div',{className:'ophead'},anon?avatar(p.seed||0):nameAv(p.name),h('div',{},h('b',{},anon?p.alias:p.name),h('div',{className:'tm'},(anon?'Anon · ':'')+(CIRC[p.circle]||'Friends')+' · '+ago(p.ts)))),
-  p.text?h('div',{className:'optxt'},p.text):'',p.kind==='idea'?ideaBox(p):'',p.event?evChip(p.event):'',!p.event&&evIdIn(p.text)?linkCard(evIdIn(p.text)):'',h('div',{className:'opcnt',id:'opCnt'},`${p.likes||0} like${p.likes===1?'':'s'} · ${rn} repl${rn===1?'y':'ies'}`)));
+  p.text?h('div',{className:'optxt'},p.text):'',p.kind==='idea'?ideaBox(p):'',p.event?evChip(p.event):'',!p.event&&evIdIn(p.text)?linkCard(evIdIn(p.text)):'',h('div',{className:'opcnt',id:'opCnt'},`${p.likes||0} like${p.likes===1?'':'s'} · ${rn} repl${rn===1?'y':'ies'}`),opActs(p)));
+ const opOwn=myPosts.includes(thread);
  const a=ls.get('anon.ralias',{})[thread];$('#replyHint').textContent=a?`Anon replies here show as ${a.alias}`:'Anon replies get their own secret name';
  if(repErr)return box.replaceChildren(estate('⚠️','Replies didn\'t load','Check your connection and try again.',[h('button',{className:'pri',on:{click:()=>openThread(thread)}},'Try again')],true));
  if(!replies.length)return box.replaceChildren(h('div',{className:'rnone'},'No replies yet. Be the first.'));
  box.replaceChildren(...replies.map(r=>{const an=r.mode==='anon',own=myReplies.includes(r._id);
   return h('div',{className:'reply'},an?avatar(r.seed||0):nameAv(r.name),h('div',{className:'pbody'},
    h('div',{className:'pmeta'},h('b',{},an?r.alias:r.name),an?h('span',{className:'badge'},'Anon'):'',h('span',{className:'tm'},'· '+ago(r.ts))),
-   h('div',{className:'ptxt'},r.text),evIdIn(r.text)?linkCard(evIdIn(r.text)):'',own?h('button',{className:'rdel',on:{click:e=>delReply(r,e.currentTarget)}},'Delete'):''))}))}
+   h('div',{className:'ptxt'},r.text),evIdIn(r.text)?linkCard(evIdIn(r.text)):'',
+   // your reply: Delete. Someone else's: Report (count only), plus Remove when it's your post. The post's owner sees the report count.
+   h('div',{className:'racts'},own?h('button',{className:'rdel',on:{click:e=>delReply(r,e.currentTarget)}},'Delete'):[
+    opOwn?h('button',{className:'rdel rrm',on:{click:e=>delReply(r,e.currentTarget,true)}},'Remove'):'',
+    h('button',{className:'rdel rrep',disabled:rReported.includes(r._id),on:{click:()=>reportReply(r)}},rReported.includes(r._id)?'Reported':'Report'),
+    opOwn&&r.reports?h('span',{className:'rflag'},`⚑ ${r.reports} report${r.reports>1?'s':''}`):''])))}))}
+// Thread actions on the post itself, same as on its Home card: Like, Reply (focuses the composer), Report or Delete.
+function opActs(p){const own=myPosts.includes(p._id),lk=!!liked[p._id],rep=pReported.includes(p._id);
+ return h('div',{className:'pacts opacts',id:'opActs'},
+  h('button',{className:'like'+(lk?' on':''),'aria-pressed':String(lk),ariaLabel:lk?'Unlike':'Like',on:{click:()=>likePost(p)}},h('span',{className:'lk',ariaHidden:'true'},lk?'♥':'♡'),lk?'Liked':'Like'),
+  h('button',{className:'rbtn',id:'opReply',ariaLabel:'Write a reply',on:{click:()=>$('#replyText')?.focus()}},replyIcon(),'Reply'),
+  own?h('button',{className:'pdel',id:'opDel',on:{click:e=>delPost(p,e.currentTarget)}},'Delete'):h('button',{className:'prep',id:'opRep',disabled:rep,on:{click:()=>reportPost(p)}},rep?'Reported':'Report'))}
+// Report a reply: quote + Report / Cancel. The reply keeps only a count; who reported stays in this browser.
+function reportReply(r){const pid=thread,close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
+ const send=async()=>{close();if(!rReported.includes(r._id)){rReported=[...rReported,r._id].slice(-500);ls.set('anon.rreported',rReported);r.reports=(r.reports||0)+1;drawThread();
+   try{const ref=db.doc(`posts/${pid}/replies/${r._id}`),s=await ref.get();await ref.update({reports:(s.exists?s.data().reports||0:0)+1})}catch{}}
+  toast('Reported. Thanks for keeping it kind.')};
+ const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('h3',{},'Report reply?'),h('p',{},'It gets flagged for review. Whoever wrote it won\'t know it was you.'),h('div',{className:'rquote'},(r.text||'').slice(0,200)),
+  h('div',{className:'col'},h('button',{className:'pri',id:'reportReplyBtn',on:{click:send}},'Report'),h('button',{className:'ghost',on:{click:close}},'Cancel')));
+ const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Report reply',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc);$('#reportReplyBtn').focus()}
+// Esc leaves a post thread (when no sheet or + menu is open and the reply box is empty).
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!thread||tab!=='home'||document.querySelector('.sheet,.dial'))return;const t=$('#replyText');if(t&&document.activeElement===t&&t.value.trim())return;closeThread()});
 async function sendReply(mode){const ta=$('#replyText'),text=ta.value.trim(),pid=thread;if(!text)return ta.focus();
  if(!db)return toast('Still connecting…');
  if(mode==='named'&&!myName){toast('Add your name first');return profile()}
@@ -879,15 +903,15 @@ async function sendReply(mode){const ta=$('#replyText'),text=ta.value.trim(),pid
  if(postLog.length>=5)return toast(`Easy there. You can reply again in ${Math.ceil((postLog[0]+60000-now)/1000)}s.`);
  // anon replies carry only this post's alias + face; named replies only the name. Never both.
  const a=mode==='anon'?ralias(pid):null,r=a?{text,ts:now,mode,alias:a.alias,seed:a.seed}:{text,ts:now,mode,name:myName};
- const bs=[$('#replyAnon'),$('#replyMe')];bs.forEach(b=>b.disabled=true);ta.value='';ta.style.height='';
+ const bs=[$('#replyAnon'),$('#replyMe')];bs.forEach(b=>b.disabled=true);ta.value='';ta.style.height='';drawRcnt();
  try{const ref=await db.collection(`posts/${pid}/replies`).add(r);postLog.push(now);if(ref?.id){myReplies=[...myReplies,ref.id].slice(-500);ls.set('anon.myreplies',myReplies)}
-  await bumpReplies(pid,1);toast(a?`Replied as ${a.alias}`:'Replied')}
+  await bumpReplies(pid,1);toast(a?`Replied as ${a.alias}`:'Replied');setTimeout(()=>$('#replies .reply:last-child')?.scrollIntoView({block:'nearest',behavior:'smooth'}),60)}
  catch(e){ta.value=text;toast('Not sent: '+(e.message||e.code||'error'))}finally{bs.forEach(b=>b.disabled=false)}}
 async function bumpReplies(pid,d){const p=posts.find(x=>x._id===pid);if(p)p.replies=Math.max(0,(p.replies||0)+d);
  try{const ref=db.doc('posts/'+pid),s=await ref.get();await ref.update({replies:Math.max(0,(s.exists?s.data().replies||0:0)+d)})}catch{}drawHome()}
-async function delReply(r,b){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to delete';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete';b.classList.remove('danger')}},3000);return}
+async function delReply(r,b,rm){if(!b.dataset.sure){b.dataset.sure='1';b.textContent=rm?'Tap again to remove':'Tap again to delete';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=rm?'Remove':'Delete';b.classList.remove('danger')}},3000);return}
  const pid=thread;try{const ref=db.doc(`posts/${pid}/replies/${r._id}`);if(typeof ref.delete==='function')await ref.delete();else await ref.update({deleted:true,text:''});
-  replies=replies.filter(x=>x._id!==r._id);myReplies=myReplies.filter(x=>x!==r._id);ls.set('anon.myreplies',myReplies);await bumpReplies(pid,-1);toast('Reply deleted')}catch(e){toast('Could not delete: '+(e.message||e.code||'error'))}}
+  replies=replies.filter(x=>x._id!==r._id);myReplies=myReplies.filter(x=>x!==r._id);ls.set('anon.myreplies',myReplies);await bumpReplies(pid,-1);toast(rm?'Reply removed':'Reply deleted')}catch(e){toast('Could not delete: '+(e.message||e.code||'error'))}}
 async function sharePost(mode){const ta=$('#postText'),text=ta.value.trim();if(!text)return ta.focus();
  if(!db)return toast('Still connecting…');
  if(mode==='named'&&!myName){toast('Add your name first');return profile()}
@@ -903,11 +927,11 @@ async function sharePost(mode){const ta=$('#postText'),text=ta.value.trim();if(!
  catch(e){ta.value=text;toast(e.code==='quota_exceeded'?'Storage is full':'Not posted: '+(e.message||e.code||'error'))}
  finally{bs.forEach(b=>b.disabled=false)}}
 async function likePost(p){const on=!liked[p._id];if(on)liked[p._id]=1;else delete liked[p._id];ls.set('anon.liked',liked);
- p.likes=Math.max(0,(p.likes||0)+(on?1:-1));drawPosts();
+ p.likes=Math.max(0,(p.likes||0)+(on?1:-1));drawHome();
  try{const ref=db.doc('posts/'+p._id),s=await ref.get();const n=Math.max(0,(s.exists?s.data().likes||0:0)+(on?1:-1));await ref.update({likes:n})}catch{toast('Could not save that like')}}
 async function delPost(p,b){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to delete';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete';b.classList.remove('danger')}},3000);return}
  try{const ref=db.doc('posts/'+p._id);if(typeof ref.delete==='function')await ref.delete();else await ref.update({deleted:true,text:''});
-  posts=posts.filter(x=>x._id!==p._id);myPosts=myPosts.filter(x=>x!==p._id);ls.set('anon.myposts',myPosts);drawPosts();toast('Post deleted')}catch(e){toast('Could not delete: '+(e.message||e.code||'error'))}}
+  posts=posts.filter(x=>x._id!==p._id);myPosts=myPosts.filter(x=>x!==p._id);ls.set('anon.myposts',myPosts);if(thread===p._id)closeThread();else drawPosts();toast('Post deleted')}catch(e){toast('Could not delete: '+(e.message||e.code||'error'))}}
 // ---- Calendar (left page), like Partiful ----
 // events {title,start,place,circle,ts,mode,going,maybe,cant,names:{going,maybe,cant}} + {alias,seed} when hosted as Anon (never a name) or {name} (never an alias).
 // RSVPs are counts; a name is added to names[k] only if you tick "Show my name". trips {name,from,to,place,ts}: "I'm away" so friends can plan around it.

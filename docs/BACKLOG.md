@@ -9,7 +9,6 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 
 ## Up next
 <!-- From the 2026-12-17 pm check-in email ("Next 11 hours"); the check-in couldn't push, so the 9:44pm build wrote them here. -->
-- [ ] 5:44am `[both]` Polish: Home + post thread (R13). Done when both match.
 - [ ] 6:44am `[both]` Polish: Calendar + event sheets (R13). Done when both match.
 
 ## Later (not until Bradley says)
@@ -21,6 +20,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-18 `[both]` Polish: Home + post thread (R13): the post in a thread gets the Home card's actions (Like / Reply focuses the composer / Report, or Delete which goes back to Home); replies get Report (sheet with quote, count only), the post's owner gets Remove on others' replies and sees "⚑ N reports"; reply composer "N left" after 240 of 300 characters; new reply scrolls into view; iOS replies rate-limited like web (5 a minute, shared with posts); web Esc leaves the thread. iOS sample: your Anon post about the pizza has a reported reply.
 - [x] 2026-12-18 `[both]` Polish: Messages + chat (R13): unread pill now red (was the old orange→pink) on both; named senders' bubble avatars use the red-gradient initial on both (iOS was white-on-white, web the old brown); iOS chat icons 46px like web, italic "someone is typing…" preview, pulsing live dot; iOS composer gets Change name / Set your name (name sheet) and drops "named as" when no name; iOS muted tag matches web; web phone hint "Anon shows only your secret name." like iOS; web welcome no longer mentions codes.
 - [x] 2026-12-18 `[both]` Share cards (R13): event links unfurl into a preview card (cover, "N going", "Anon · Friends event", title, when · place) in chat messages, Home posts and replies, tap opens the event; event sheet shows a "Link preview" of that card; web gets og/twitter meta tags that follow the open event (tab title too); share text carries the cover emoji + place. iOS sample: Maya's "also tacos before?" link in Ski trip.
 - [x] 2026-12-18 `[both]` + button speed dial (Bradley 2026-12-18 3:11am: "pop up with those four options as the same size button as the + with floating text to their left, make it look fancy"): tapping + blurs/dims the page with a red glow from the +, pops New post / New chat / New event / New friend as round 58px buttons (red gradient ring) stacked above it with a spring stagger, each with a floating label pill (title + one-line hint) to its left; the + turns into ×; tap outside, × or Esc closes; arrow keys move between options on web. Wide web (+ in the left rail) opens downward with labels on the right. Replaces the Create sheet.

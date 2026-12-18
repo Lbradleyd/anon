@@ -316,7 +316,7 @@ export function Home() {
       />
       <IdeaSheet open={ideaOpen} onClose={() => setIdeaOpen(false)} onDone={(m) => { setIdeaOpen(false); flash(m); }} flash={flash} />
       <ReportSheet p={rep} onClose={() => setRep(null)} onDone={() => { setRep(null); flash('Reported. Thanks for keeping it kind.'); }} />
-      {thread ? <Thread pid={thread} onBack={() => setThread(null)} onProfile={() => setProf(true)} /> : <FlatList
+      {thread ? <Thread pid={thread} onBack={() => setThread(null)} onProfile={() => setProf(true)} onReport={setRep} /> : <FlatList
         data={items}
         keyExtractor={(x) => (x.t === 'p' ? 'p' + x.p.id : x.t === 'e' ? 'e' + x.e.id : 'l' + (x.l.k === 'trip' ? x.l.tr.id : x.l.c.id))}
         ListHeaderComponent={header}
