@@ -12,7 +12,7 @@ import { Calendar } from '@/Calendar';
 import { TabBar } from '@/TabBar';
 import { Fab } from '@/Fab';
 import { NewChat } from '@/NewChat';
-import { feedIds, markRead, openCode, setTest, startLive, state, typing, unread, useStore, want } from '@/useStore';
+import { feedIds, markRead, setTest, startLive, state, typing, unread, useStore, want } from '@/useStore';
 
 // Unread count pill: orange→pink gradient, matching web's .un.
 function Pill({ n }: { n: number }) {
@@ -47,11 +47,10 @@ export default function Index() {
   );
 }
 
-// Messages page: brand header with a compact compose (pencil) button that opens a new-chat row, join-by-code row, chat list.
+// Messages page: brand header with a compact compose (pencil) button that opens the people picker, then the chat list (no code box: people are added by name).
 function Feed() {
   const s = useStore();
   const ins = useSafeAreaInsets();
-  const [code, setCode] = useState('');
   const [prof, setProf] = useState(false);
   const [compose, setCompose] = useState(false);
   // Back on the feed: no chat is open, so pills count again. Start the simulated live activity once.
@@ -72,13 +71,6 @@ function Feed() {
   const made = (id: string) => {
     setCompose(false);
     router.push(`/chat/${id}`);
-  };
-
-  const join = () => {
-    const id = openCode(code);
-    if (!id) return;
-    setCode('');
-    router.push({ pathname: '/chat/[id]', params: s.mine[id] ? { id } : { id, invited: '1' } });
   };
 
   if (!state.user) return <Redirect href="/login" />;
@@ -117,19 +109,12 @@ function Feed() {
         </Pressable>
       </Modal>
 
-      <View style={[st.row, { marginHorizontal: 16, marginBottom: 10 }]}>
-        <TextInput style={[st.input, { flex: 1 }]} value={code} onChangeText={setCode} placeholder="Paste a code or invite link" placeholderTextColor={C.mut} autoCapitalize="none" onSubmitEditing={join} returnKeyType="go" />
-        <Pressable style={st.out} onPress={join}>
-          <Text style={st.outT}>Join</Text>
-        </Pressable>
-      </View>
-
       <Text style={st.lt}>Your chats</Text>
       <FlatList
         data={ids}
         keyExtractor={(id) => id}
         contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 92 }}
-        ListEmptyComponent={<Empty icon="💬" title="No chats yet" text="Start one for your friends, or paste an invite link above." btn="Start a chat" onPress={() => setCompose(true)} />}
+        ListEmptyComponent={<Empty icon="💬" title="No chats yet" text="Pick a few friends and start one. Chats friends add you to show up here." btn="Start a chat" onPress={() => setCompose(true)} />}
         renderItem={({ item: id }) => {
           const c = s.chats[id];
           let n = 0;

@@ -173,6 +173,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .frnd{font-size:44px;text-align:center;margin:4px 0 6px}
 .frsh .box{width:min(420px,100%)}.frsh h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 4px}
 .frow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.frow:last-child{border-bottom:0}
+.mlist{align-self:stretch;width:100%;text-align:left;margin:10px 0 12px;max-height:34vh;overflow:auto}.mlist h4{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);margin:0 0 4px}.mrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-weight:600}.mrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow small{color:var(--mut);font-weight:400;font-size:12px}.mnone{color:var(--mut);font-size:12px;padding:6px 0 0}
 .frow .frt{flex:1;min-width:0}.frow .frt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frow .frt small{color:var(--mut);font-size:13px}
 .frow button{min-height:36px;padding:0 14px;font-size:14px;flex:none}.frow .frx{width:36px;padding:0;background:var(--soft);color:var(--mut)}
 .frow .nav{width:38px;height:38px;min-width:38px;flex:none;padding:0;font-size:15px}
@@ -203,7 +204,6 @@ button.frow.pkrow{width:100%;background:none;border-radius:0;color:var(--ink);fo
       <form id="newForm"><input id="newName" maxlength="40" placeholder="New chat name, e.g. Ski trip crew" aria-label="Chat name"><button class="pri">Create</button></form>
       <p>Everyone gets a new secret name in each chat. Anonymous sending unlocks at 5 members.</p>
     </div>
-    <form class="join" id="joinForm"><input id="joinCode" maxlength="200" placeholder="Paste a code or invite link" aria-label="Invite code"><button class="out">Join</button></form>
     <div class="list"><div class="lt">Your chats</div><div id="chats"></div></div>
   </aside>
   <main class="chat" id="chat"></main>
@@ -385,7 +385,7 @@ async function chatEvSheet(pre){if(pre)await waitEv(pre);if(!cur)return;
 // ---- feed ----
 function drawFeed(){const box=$('#chats');box.replaceChildren();drawTabDot();
  const ids=[...new Set([...Object.keys(mine),...Object.keys(adds)])].filter(id=>chats[id]).sort((a,b)=>(chats[b].lastTs||chats[b].createdAt||0)-(chats[a].lastTs||chats[a].createdAt||0));
- if(!ids.length){box.append(db?estate('💬','No chats yet','Start one for your friends, or paste an invite link above.',[h('button',{className:'pri',id:'emptyNew',on:{click:()=>newChat()}},'Start a chat')]):h('div',{className:'empty'},'Connecting…'));return}
+ if(!ids.length){box.append(db?estate('💬','No chats yet','Pick a few friends and start one. Chats friends add you to show up here.',[h('button',{className:'pri',id:'emptyNew',on:{click:()=>newChat()}},'Start a chat')]):h('div',{className:'empty'},'Connecting…'));return}
  for(const id of ids){const c=chats[id],n=c.members||0,u=unread(id),lv=liveIn(id),ty=lv&&typingIn(id);
   box.append(h('button',{className:'card'+(id===cur?' on':'')+(u?' unread':''),ariaLabel:(u||lv)?`${c.name}${u?`, ${u} unread`:''}${lv?', live now':''}`:null,on:{click:()=>go(id)}},h('span',{className:'lwrap'},chatIcon(c),lv?h('span',{className:'ldot',title:'Live: someone is in this chat now'}):''),
    h('div',{style:'flex:1'},h('div',{className:'t'},h('span',{},c.name),h('span',{className:'tm'},ago(c.lastTs||c.createdAt))),
@@ -551,14 +551,13 @@ function dev(){let d=ls.get('anon.dev','');if(!d){d=rid(10);ls.set('anon.dev',d)
 // QR encoder (byte mode, EC L, v1-4, mask 0); same as mobile/src/qr.ts
 const qr=(()=>{const DATA = [0, 19, 34, 55, 80], ECC = [0, 7, 10, 15, 20];const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) {z = (z << 1) ^ ((z >>> 7) * 0x11d);z ^= ((y >>> i) & 1) * x} return z; };function qr(text) {const bytes = Array.from(unescape(encodeURIComponent(text)), (c) => c.charCodeAt(0));let v = 1;while (v < 4 && bytes.length + 2 > DATA[v])v++;const cap = DATA[v], n = ECC[v], size = 17 + 4 * v;const bits = [], put = (val, len) => { for (let i = len - 1; i >= 0; i--)bits.push((val >>> i) & 1); };put(4, 4);put(bytes.length, 8);bytes.slice(0, cap - 2).forEach((b) => put(b, 8));put(0, Math.min(4, cap * 8 - bits.length));while (bits.length % 8)bits.push(0);const data = [];for (let i = 0; i < bits.length; i += 8)data.push(parseInt(bits.slice(i, i + 8).join(''), 2));for (let p = 0xec; data.length < cap; p ^= 0xec ^ 0x11)data.push(p);const div = Array(n).fill(0);div[n - 1] = 1;for (let i = 0, r = 1; i < n; i++, r = mul(r, 2))for (let j = 0; j < n; j++) {div[j] = mul(div[j], r);if (j + 1 < n)div[j] ^= div[j + 1]}const rem = Array(n).fill(0);for (const b of data) {const f = b ^ rem.shift();rem.push(0);for (let i = 0; i < n; i++)rem[i] ^= mul(div[i], f)}const all = data.concat(rem);const m = Array.from({ length: size }, () => Array(size).fill(false)), fn = m.map((r) => r.map(() => false));const set = (x, y, d) => { m[y][x] = d; fn[y][x] = true; };for (let i = 0; i < size; i++) {set(6, i, i % 2 === 0);set(i, 6, i % 2 === 0)}for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]])for (let dy = -4; dy <= 4; dy++)for (let dx = -4; dx <= 4; dx++) {const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;if (x >= 0 && x < size && y >= 0 && y < size)set(x, y, d !== 2 && d !== 4)}if (v > 1) {const p = size - 7;for (let dy = -2; dy <= 2; dy++)for (let dx = -2; dx <= 2; dx++)set(p + dx, p + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1)}let f = 1 << 3;for (let i = 0; i < 10; i++)f = (f << 1) ^ ((f >>> 9) * 0x537);f = ((1 << 13) | f) ^ 0x5412;const fb = (i) => ((f >>> i) & 1) === 1;for (let i = 0; i <= 5; i++)set(8, i, fb(i));set(8, 7, fb(6));set(8, 8, fb(7));set(7, 8, fb(8));for (let i = 9; i < 15; i++)set(14 - i, 8, fb(i));for (let i = 0; i < 8; i++)set(size - 1 - i, 8, fb(i));for (let i = 8; i < 15; i++)set(8, size - 15 + i, fb(i));set(8, size - 8, true);let k = 0;for (let right = size - 1; right >= 1; right -= 2) {if (right === 6)right = 5;for (let vert = 0; vert < size; vert++)for (let j = 0; j < 2; j++) {const x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - vert : vert;if (!fn[y][x]) {if (k < all.length * 8) {m[y][x] = ((all[k >>> 3] >>> (7 - (k & 7))) & 1) === 1;k++}if ((x + y) % 2 === 0)m[y][x] = !m[y][x]}}}return m}return qr})();
 const qrSvg=t=>{const m=qr(t),n=m.length;let d='';m.forEach((r,y)=>r.forEach((v,x)=>{if(v)d+=`M${x} ${y}h1v1h-1z`}));return `<svg viewBox="-2 -2 ${n+4} ${n+4}" width="150" height="150" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n+4}" height="${n+4}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`};
-function invite(){const link=linkOf(cur),t=`Join my Anon chat "${curChat().name}": ${link}\n(or open Anon and paste code: ${cur})`;
+function invite(){const link=linkOf(cur),t=`Join my Anon chat "${curChat().name}": ${link}`;
  const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
- const copy=async(x,msg)=>{try{await navigator.clipboard.writeText(x);toast(msg);close()}catch{toast('Copy failed. Code: '+cur)}};
- const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('h3',{},'Invite friends'),h('p',{},'Send the link or show the QR. Anyone with it can join.'),
+ const copy=async(x,msg)=>{try{await navigator.clipboard.writeText(x);toast(msg);close()}catch{toast('Copy failed. Select the link and copy it.')}};
+ const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('h3',{},'Share invite link'),h('p',{},'For people not on Anon yet. Friends already here: use Add people in Chat info.'),
   h('div',{className:'iqr',id:'inviteQr',innerHTML:qrSvg(link),ariaLabel:'QR code for the invite link'}),
   h('input',{className:'ilink',id:'inviteLink',value:link,readOnly:true,ariaLabel:'Invite link',on:{focus:e=>e.target.select()}}),
-  h('div',{className:'icode sm',id:'inviteCode',title:'Invite code'},cur),
-  h('div',{className:'col'},h('button',{className:'pri',id:'copyLink',on:{click:()=>copy(t,'Invite link copied')}},'Copy invite link'),h('button',{className:'out',id:'copyCode',on:{click:()=>copy(cur,'Code copied')}},'Copy code only'),h('button',{className:'ghost',on:{click:close}},'Done')));
+  h('div',{className:'col'},h('button',{className:'pri',id:'copyLink',on:{click:()=>copy(t,'Invite link copied')}},'Copy invite link'),h('button',{className:'ghost',on:{click:close}},'Done')));
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Invite friends',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 
 // Chat info: members + gate progress, your alias here, Invite, Rename (creator only), Leave chat
@@ -570,7 +569,8 @@ function chatInfo(){const c=curChat(),me=mine[cur],n=c.members||0,own=isOwner(),
   try{await db.doc('chats/'+id).update({name:v});chats[id]={...chats[id],name:v};nameEl.textContent=v;renRow.hidden=true;drawFeed();const t=$('.chead h2');if(t&&cur===id)t.textContent=v;toast('Chat renamed')}catch(x){toast('Could not rename')}}}},ri,h('button',{className:'pri'},'Save'));
  const btns=h('div',{className:'col'});
  const main=()=>btns.replaceChildren(
-  h('button',{className:'pri',id:'infoInvite',on:{click:()=>{close();invite()}}},'Invite friends'),
+  me&&myUid()?h('button',{className:'pri',id:'infoAdd',on:{click:()=>{close();pickPeople({addTo:id})}}},'Add people'):'',
+  h('button',{className:me&&myUid()?'out':'pri',id:'infoInvite',on:{click:()=>{close();invite()}}},'Share invite link'),
   own?(k=>h('button',{className:'out',id:'reportsBtn',on:{click:()=>reportsView(btns,main)}},'Reports'+(k?` (${k})`:'')))(reportedMsgs().length):'',
   own?h('button',{className:'out',id:'renameBtn',on:{click:()=>{renRow.hidden=!renRow.hidden;if(!renRow.hidden){ri.focus();ri.select()}}}},'Rename chat'):'',
   me?h('button',{className:'ghost danger',id:'leaveBtn',on:{click:confirmLeave}},'Leave chat'):'',
@@ -584,9 +584,23 @@ function chatInfo(){const c=curChat(),me=mine[cur],n=c.members||0,own=isOwner(),
   h('div',{className:'gbar',role:'progressbar',ariaValueMin:'0',ariaValueMax:String(MIN),ariaValueNow:String(Math.min(n,MIN)),ariaLabel:'Members toward anon unlock'},h('i',{style:`width:${Math.min(100,n/MIN*100)}%`})),
   h('div',{className:'gtxt',id:'gateTxt'},n>=MIN?'Anon unlocked':`${n}/${MIN} members · ${MIN-n} more to unlock anon`+(test?' (test mode on)':'')),
   (()=>{const lg=(msgSrc.lg||[]).length,docs=(c.pg!=null?c.pg+1:0)+lg,cnt=Math.max(c.count||0,curMsgs.length);return h('div',{className:'gtxt',id:'storeTxt',style:'opacity:.7;font-size:12px'},`${cnt} message${cnt===1?'':'s'} · stored in ${docs}${msgSrc.lgMore?'+':''} doc${docs===1?'':'s'}`)})(),
+  memberList(c),
   me?h('div',{className:'ime'},avatar(me.seed,'av'),h('div',{},'You are ',h('b',{},me.alias),' here',h('small',{},'Only this chat knows this name.'))):'',
   renRow,btns);
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Chat info',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
+// Members by name (Roadmap 10): chats/{id}.people is who was added (by the creator or Add people). Names only, in
+// alphabetical order, so the list never hints which secret name is whose. Chats made before people lists show the count.
+function memberList(c){const ppl=[...new Set(c.people||[])];
+ if(!ppl.length)return h('div',{className:'mlist',id:'memberList'},h('h4',{},'Members'),h('div',{className:'mnone'},'People you add show here by name.'));
+ const me=myUid(),nm=id=>id===me?'You':people[id]?.name||'Someone';
+ const ids=ppl.sort((a,b)=>a===me?-1:b===me?1:nm(a).localeCompare(nm(b)));
+ return h('div',{className:'mlist',id:'memberList'},h('h4',{},`Members · ${ids.length}`),
+  ids.map(id=>h('div',{className:'mrow','data-uid':id},nameAv(nm(id)),h('span',{},nm(id)),id===c.owner?h('small',{},'created it'):'')),
+  h('div',{className:'mnone'},'Secret names aren\'t linked to these names.'))}
+// Add people to an existing chat: union into chats/{id}.people and a users/{uid}/chats/{id} doc so it shows in their Messages.
+async function addPeople(id,ppl){const c=chats[id]||{},now=Date.now(),cur0=c.people?.length?c.people:(myUid()?[myUid()]:[]);
+ const nx=[...new Set([...cur0,...ppl])];await db.doc('chats/'+id).update({people:nx});chats[id]={...chats[id],people:nx};
+ for(const u of ppl)try{await db.doc(`users/${u}/chats/${id}`).set({name:c.name||'',by:myUid()||'',byName:user?.name||'',ts:now})}catch{}}
 // Leave: removes this browser's member doc and alias; the chat drops out of the feed. Other members only see the count go down.
 async function leave(id){const me=mine[id],name=chats[id]?.name||'chat';if(!me)return;
  try{const col=db.collection(`chats/${id}/members`);let gone=false;try{const r=col.doc(me.mid);if(r.delete){await r.delete();gone=true}}catch{}
@@ -1058,7 +1072,6 @@ async function delTrip(t,b){if(!b.dataset.sure){b.dataset.sure='1';b.textContent
 $('#newBtn').addEventListener('click',()=>newChat());
 $('#newName').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#newBox').hidden=true;$('#newBtn').setAttribute('aria-expanded','false');$('#newBtn').focus()}});
 $('#newForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#newName').value.trim();if(!n)return $('#newName').focus();$('#newName').value='';$('#newBox').hidden=true;$('#newBtn').setAttribute('aria-expanded','false');create(n).catch(err=>toast('Could not create: '+(err.message||err.code)))});
-$('#joinForm').addEventListener('submit',e=>{e.preventDefault();const c=codeIn($('#joinCode').value);if(!/^[a-z0-9]{4,24}$/.test(c))return toast('That code looks wrong');$('#joinCode').value='';invited=mine[c]?null:c;go(c)});
 const tb=$('#testBtn');const drawTest=()=>tb.textContent='Test mode: '+(test?'on':'off');drawTest();
 tb.addEventListener('click',()=>{test=!test;ls.set('anon.test',test);drawTest();if(cur)drawChat()});
 $('#userBtn').addEventListener('click',profile);
@@ -1074,22 +1087,25 @@ function newChat(){if(cur&&innerWidth<820)document.querySelector('#chat .back')?
 function fofs(){const me=myUid(),mf=myFriends(),fs=new Set(mf),via={};
  for(const f of mf)for(const g of friendsOf(f))if(g!==me&&!fs.has(g))(via[g]=via[g]||[]).push(f);
  return Object.entries(via).sort((a,b)=>b[1].length-a[1].length||pname(a[0]).localeCompare(pname(b[0]))).map(x=>({id:x[0],via:x[1]}))}
-function pickPeople(){if(!user)return gate();if(!db)return toast('Still connecting…');
+function pickPeople(o={}){if(!user)return gate();if(!db)return toast('Still connecting…');
+ const add=o.addTo,inChat=new Set(add?chats[add]?.people||[]:[]);
  const sel=[];let step=1,anon=null,nm='';
- const box=h('div',{className:'box'});const close=calSheet('New chat',box,'pksh');
+ const box=h('div',{className:'box'});const close=calSheet(add?'Add people':'New chat',box,'pksh');
  const row=(id,sub)=>{const on=sel.includes(id);return h('button',{type:'button',className:'frow pkrow',role:'checkbox',ariaChecked:String(on),'data-uid':id,on:{click:()=>{const i=sel.indexOf(id);i<0?sel.push(id):sel.splice(i,1);draw(true)}}},
   nameAv(pname(id)),h('span',{className:'frt'},h('b',{},pname(id)),h('small',{},sub)),h('span',{className:'pkchk',ariaHidden:'true'},on?'✓':''))};
  const q=h('input',{id:'pkQ',type:'search',placeholder:'Search friends and friends of friends',ariaLabel:'Search people',autocomplete:'off',on:{input:()=>draw(true)}});
  const draw=keep=>{const pos=box.querySelector('.pklist')?.scrollTop||0;
-  if(step===1){const t=q.value.trim().toLowerCase(),f=myFriends().sort((a,b)=>pname(a).localeCompare(pname(b))),ff=fofs();
+  if(step===1){const t=q.value.trim().toLowerCase(),f=myFriends().filter(x=>!inChat.has(x)).sort((a,b)=>pname(a).localeCompare(pname(b))),ff=fofs().filter(x=>!inChat.has(x.id));
    const m=id=>!t||pname(id).toLowerCase().includes(t);const fl=f.filter(m),ffl=ff.filter(x=>m(x.id));
    const list=h('div',{className:'pklist',id:'pkList'},
     fl.length?[h('h4',{},'Friends'),...fl.map(id=>row(id,'Friend'))]:'',
     ffl.length?[h('h4',{},'Friends of friends'),...ffl.map(x=>row(x.id,'Friend of '+x.via.map(pname).slice(0,2).join(' and ')+(x.via.length>2?` +${x.via.length-2}`:'')))]:'',
-    !fl.length&&!ffl.length?h('div',{className:'frnone',id:'pkNone'},t?`No friend or friend of a friend named "${q.value.trim()}".`:'Add friends first, then start a chat with them.'):'');
-   box.replaceChildren(h('h3',{},'New chat'),h('p',{},'Pick who\'s in it. Everyone gets a secret name in this chat.'),q,
+    !fl.length&&!ffl.length?h('div',{className:'frnone',id:'pkNone'},t?`No friend or friend of a friend named "${q.value.trim()}".`:add?'All your friends and friends of friends are already in this chat.':'Add friends first, then start a chat with them.'):'');
+   const addGo=async b=>{b.disabled=true;try{await addPeople(add,[...sel]);close();toast(`Added ${sel.map(pname).join(', ')}`);if(cur===add)drawChat()}catch(err){b.disabled=false;toast('Could not add: '+(err.message||err.code||'error'))}};
+   box.replaceChildren(h('h3',{},add?'Add people':'New chat'),h('p',{},add?`Add friends to ${chats[add]?.name||'this chat'}. They pick their own secret name when they join.`:'Pick who\'s in it. Everyone gets a secret name in this chat.'),q,
     h('div',{className:'pkchips',id:'pkChips'},sel.map(id=>h('button',{type:'button',className:'pkchip',ariaLabel:'Remove '+pname(id),on:{click:()=>{sel.splice(sel.indexOf(id),1);draw(true)}}},pname(id),h('span',{ariaHidden:'true'},'✕')))),
     list,h('div',{className:'fbtns'},h('button',{type:'button',className:'ghost',on:{click:()=>close()}},'Cancel'),
+     add?h('button',{type:'button',className:'pri',id:'pkAdd',disabled:!sel.length,on:{click:e=>addGo(e.currentTarget)}},sel.length?`Add · ${sel.length}`:'Add'):
      h('button',{type:'button',className:'pri',id:'pkNext',disabled:!sel.length,on:{click:()=>{step=2;draw()}}},sel.length?`Next · ${sel.length}`:'Next')));
    if(keep){box.querySelector('.pklist').scrollTop=pos;q.focus()}else q.focus();return}
   const ni=h('input',{id:'pkName',maxLength:40,value:nm,placeholder:'Chat name, e.g. Ski trip crew',ariaLabel:'Chat name',on:{input:e=>{nm=e.target.value;go2.disabled=!nm.trim()||anon===null},keydown:e=>{if(e.key==='Enter'&&!go2.disabled)go2.click()}}});

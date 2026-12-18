@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { C, F, MIN } from './theme';
 import { Initial } from './Profile';
-import { createChat, fofs, myFriends, useStore } from './useStore';
+import { addPeople, createChat, fofs, myFriends, useStore } from './useStore';
 
 // New chat (Roadmap 10 + 11), matching web's pickPeople():
 // step 1 picks people (Friends, then Friends of friends with who connects you), search, chips for who's picked;
 // step 2 names the chat and picks Allow anonymous messages On / Off (nothing picked until you choose).
-export function NewChat({ onClose, onMade }: { onClose: () => void; onMade: (id: string) => void }) {
+// addTo = an existing chat: one step, people already in it are hidden, and "Add · N" adds them (Chat info → Add people).
+export function NewChat({ onClose, onMade, addTo }: { onClose: () => void; onMade: (id: string) => void; addTo?: string }) {
   const s = useStore();
+  const inChat = new Set(addTo ? s.chats[addTo]?.people || [] : []);
   const [sel, setSel] = useState<string[]>([]);
   const [q, setQ] = useState('');
   const [step, setStep] = useState(1);
@@ -47,7 +49,12 @@ export function NewChat({ onClose, onMade }: { onClose: () => void; onMade: (id:
 
   const t = q.trim().toLowerCase();
   const m = (id: string) => !t || pn(id).toLowerCase().includes(t);
-  const fl = myFriends().filter(m), ff = fofs().filter((x) => m(x.id));
+  const fl = myFriends().filter((id) => m(id) && !inChat.has(id)), ff = fofs().filter((x) => m(x.id) && !inChat.has(x.id));
+  const add = () => {
+    if (!addTo || !sel.length) return;
+    addPeople(addTo, sel);
+    onMade(addTo);
+  };
   const Row = ({ id, sub }: { id: string; sub: string }) => {
     const on = sel.includes(id);
     return (
@@ -63,8 +70,8 @@ export function NewChat({ onClose, onMade }: { onClose: () => void; onMade: (id:
   };
   return (
     <>
-      <Text style={st.h}>New chat</Text>
-      <Text style={st.p}>Pick who's in it. Everyone gets a secret name in this chat.</Text>
+      <Text style={st.h}>{addTo ? 'Add people' : 'New chat'}</Text>
+      <Text style={st.p}>{addTo ? `Add friends to ${s.chats[addTo]?.name || 'this chat'}. They pick their own secret name when they join.` : "Pick who's in it. Everyone gets a secret name in this chat."}</Text>
       <TextInput style={st.in} value={q} onChangeText={setQ} placeholder="Search friends and friends of friends" placeholderTextColor={C.mut} autoCorrect={false} accessibilityLabel="Search people" />
       {sel.length ? (
         <View style={st.chips}>
@@ -80,11 +87,11 @@ export function NewChat({ onClose, onMade }: { onClose: () => void; onMade: (id:
         {fl.map((id) => <Row key={id} id={id} sub="Friend" />)}
         {ff.length ? <Text style={st.h4}>Friends of friends</Text> : null}
         {ff.map((x) => <Row key={x.id} id={x.id} sub={'Friend of ' + x.via.map(pn).slice(0, 2).join(' and ') + (x.via.length > 2 ? ` +${x.via.length - 2}` : '')} />)}
-        {!fl.length && !ff.length ? <Text style={st.none}>{t ? `No friend or friend of a friend named "${q.trim()}".` : 'Add friends first, then start a chat with them.'}</Text> : null}
+        {!fl.length && !ff.length ? <Text style={st.none}>{t ? `No friend or friend of a friend named "${q.trim()}".` : addTo ? 'All your friends and friends of friends are already in this chat.' : 'Add friends first, then start a chat with them.'}</Text> : null}
       </ScrollView>
       <View style={st.btns}>
         <Pressable style={[st.btn, st.ghost]} onPress={onClose}><Text style={st.ghostT}>Cancel</Text></Pressable>
-        <Pressable style={[st.btn, st.pri, !sel.length && { opacity: 0.45 }]} disabled={!sel.length} onPress={() => setStep(2)}><Text style={st.priT}>{sel.length ? `Next · ${sel.length}` : 'Next'}</Text></Pressable>
+        <Pressable style={[st.btn, st.pri, !sel.length && { opacity: 0.45 }]} disabled={!sel.length} onPress={() => (addTo ? add() : setStep(2))}><Text style={st.priT}>{addTo ? (sel.length ? `Add · ${sel.length}` : 'Add') : sel.length ? `Next · ${sel.length}` : 'Next'}</Text></Pressable>
       </View>
     </>
   );

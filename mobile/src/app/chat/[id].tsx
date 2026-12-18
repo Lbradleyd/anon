@@ -5,13 +5,15 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
-import { ago, chatMsgs, dayLabel, dkey, docCount, linkOf, roll, type Msg } from '@/data';
+import { ME, ago, chatMsgs, dayLabel, dkey, docCount, linkOf, roll, type Msg } from '@/data';
 import { RX, closePoll, delMsg, dismissReport, joinChat, lastEv, leaveChat, markRead, myRsvp, muteAlias, myRx, myVote, openEvent, rateWait, react, renameChat, report, reportedMsgs, send, sendEvent, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
 import { isCard, preview, renderBody } from '@/messages';
 import { ChatEventSheet, EventCard } from '@/EventChip';
 import { NewEvent } from '@/Calendar';
 import { qr } from '@/qr';
 import { Empty, InviteIcon } from '@/Empty';
+import { Initial } from '@/Profile';
+import { NewChat } from '@/NewChat';
 
 const PAGE = 50;
 
@@ -47,6 +49,8 @@ function ChatScreen() {
   const [info, setInfo] = useState(false);
   const [ren, setRen] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
+  // Chat info → Add people (the New chat picker in add mode)
+  const [adding, setAdding] = useState(false);
   // Reports list inside chat info (creator only) and the calm rate-limit notice above the composer (seconds left)
   const [reps, setReps] = useState(false);
   const [wait, setWait] = useState(0);
@@ -112,7 +116,11 @@ function ChatScreen() {
       el
     );
   const link = linkOf(id);
-  const inviteText = `Join my Anon chat "${c.name}": ${link}\n(or open Anon and paste code: ${id})`;
+  const inviteText = `Join my Anon chat "${c.name}": ${link}`;
+  // Members by name (Roadmap 10): who was added, alphabetical with You first, so the list never hints which secret name is whose.
+  const pn = (u: string) => (u === ME ? 'You' : s.people[u]?.name || 'Someone');
+  const maker = own ? ME : c.addedBy;
+  const ppl = [...new Set(c.people || [])].sort((a, b) => (a === ME ? -1 : b === ME ? 1 : pn(a).localeCompare(pn(b))));
   let h = 0;
   for (const ch of id) h += ch.charCodeAt(0);
 
@@ -212,6 +220,21 @@ function ChatScreen() {
               </View>
               <Text style={[st.hint, { fontSize: 13 }]}>{n >= MIN ? 'Anon unlocked' : `${n}/${MIN} members · ${MIN - n} more to unlock anon${state.test ? ' (test mode on)' : ''}`}</Text>
               <Text style={[st.hint, { fontSize: 12 }]} accessibilityLabel="Storage">{`${all.length} message${all.length === 1 ? '' : 's'} · stored in ${docCount(id)} doc${docCount(id) === 1 ? '' : 's'}`}</Text>
+              <View style={st.mList} accessibilityLabel="Members">
+                <Text style={st.mH}>{ppl.length ? `Members · ${ppl.length}` : 'Members'}</Text>
+                {ppl.length ? (
+                  <ScrollView style={{ maxHeight: 180 }}>
+                    {ppl.map((u) => (
+                      <View key={u} style={st.mRow}>
+                        <Initial size={30} name={pn(u)} />
+                        <Text style={st.mName} numberOfLines={1}>{pn(u)}</Text>
+                        {u === maker ? <Text style={[st.hint, { fontSize: 12 }]}>created it</Text> : null}
+                      </View>
+                    ))}
+                  </ScrollView>
+                ) : null}
+                <Text style={[st.hint, { fontSize: 12, textAlign: 'left' }]}>{ppl.length ? "Secret names aren't linked to these names." : 'People you add show here by name.'}</Text>
+              </View>
               {me ? (
                 <View style={st.iMe}>
                   <Avatar seed={me.seed} size={38} />
@@ -278,8 +301,13 @@ function ChatScreen() {
                 </>
               ) : (
                 <>
-                  <Pressable style={[st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setInfo(false), setCopied(''), setInv(true))}>
-                    <Text style={st.priT}>Invite friends</Text>
+                  {me ? (
+                    <Pressable style={[st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setInfo(false), setAdding(true))}>
+                      <Text style={st.priT}>Add people</Text>
+                    </Pressable>
+                  ) : null}
+                  <Pressable style={[me ? st.out : st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setInfo(false), setCopied(''), setInv(true))}>
+                    <Text style={me ? st.outT : st.priT}>Share invite link</Text>
                   </Pressable>
                   {own ? (
                     <Pressable style={[st.out, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setRen(null), setReps(true))} accessibilityLabel={`Reports, ${reported.length} open`}>
@@ -306,11 +334,29 @@ function ChatScreen() {
         </KeyboardAvoidingView>
       </Modal>
 
+      <Modal visible={adding} transparent animationType="fade" onRequestClose={() => setAdding(false)}>
+        <Pressable style={st.iSheet} onPress={() => setAdding(false)}>
+          <Pressable style={[st.iBox, { alignItems: 'stretch' }]} onPress={() => {}} accessibilityLabel="Add people">
+            {adding ? (
+              <NewChat
+                addTo={id}
+                onClose={() => setAdding(false)}
+                onMade={() => {
+                  const k = (s.chats[id]?.people || []).length;
+                  setAdding(false);
+                  flash(`Added. ${k} people in this chat now`);
+                }}
+              />
+            ) : null}
+          </Pressable>
+        </Pressable>
+      </Modal>
+
       <Modal visible={inv} transparent animationType="fade" onRequestClose={() => setInv(false)}>
         <Pressable style={st.iSheet} onPress={() => setInv(false)}>
           <Pressable style={st.iBox} onPress={() => {}} accessibilityLabel="Invite friends">
-            <Text style={st.jH}>Invite friends</Text>
-            <Text style={st.jP}>Send the link or show the QR. Anyone with it can join.</Text>
+            <Text style={st.jH}>Share invite link</Text>
+            <Text style={st.jP}>For people not on Anon yet. Friends already here: use Add people in Chat info.</Text>
             <View style={st.qr} accessibilityLabel="QR code for the invite link">
               {qr(link).map((row, y) => (
                 <View key={y} style={{ flexDirection: 'row' }}>
@@ -319,7 +365,6 @@ function ChatScreen() {
               ))}
             </View>
             <Text style={st.iLink} numberOfLines={1} ellipsizeMode="middle" selectable>{link}</Text>
-            <Text style={st.iCodeSm} selectable accessibilityLabel={'Invite code ' + id}>{id}</Text>
             <Pressable
               style={[st.pri, { alignSelf: 'stretch', flex: 0 }]}
               accessibilityLabel="Share invite link"
@@ -333,14 +378,9 @@ function ChatScreen() {
               }}>
               <Text style={st.priT}>Share link</Text>
             </Pressable>
-            <View style={[st.btns, { alignSelf: 'stretch' }]}>
-              <Pressable style={st.jGhost} onPress={async () => (await Clipboard.setStringAsync(inviteText), setCopied('link'))}>
-                <Text style={st.ghostT}>{copied === 'link' ? 'Link copied' : 'Copy link'}</Text>
-              </Pressable>
-              <Pressable style={st.jGhost} onPress={async () => (await Clipboard.setStringAsync(id), setCopied('code'))}>
-                <Text style={st.ghostT}>{copied === 'code' ? 'Code copied' : 'Copy code'}</Text>
-              </Pressable>
-            </View>
+            <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={async () => (await Clipboard.setStringAsync(inviteText), setCopied('link'))}>
+              <Text style={st.ghostT}>{copied === 'link' ? 'Link copied' : 'Copy link'}</Text>
+            </Pressable>
             <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setInv(false)}>
               <Text style={st.ghostT}>Done</Text>
             </Pressable>
@@ -739,6 +779,10 @@ const st = StyleSheet.create({
   cMenu: { position: 'absolute', right: 14, zIndex: 20, elevation: 6 },
   gBar: { alignSelf: 'stretch', height: 8, borderRadius: 99, backgroundColor: C.line, overflow: 'hidden' },
   gFill: { height: '100%', borderRadius: 99, backgroundColor: C.o },
+  mList: { alignSelf: 'stretch', gap: 2 },
+  mH: { fontFamily: F[700], fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: C.mut, marginBottom: 2 },
+  mRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: C.line },
+  mName: { flex: 1, fontFamily: F[600], fontSize: 15, color: C.ink },
   iMe: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.soft, borderRadius: 14, padding: 10 },
   jGhost: { flex: 1, backgroundColor: C.soft, borderRadius: 999, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
 });

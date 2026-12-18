@@ -257,7 +257,16 @@ export function createChat(name: string, people: string[] = [], anon?: boolean) 
   return id;
 }
 
-// Join by code: unknown codes open an empty chat (front end only, no lookup yet).
+// Add people to a chat you're in (Chat info → Add people), matching web's addPeople(): they join the chat's
+// people list and see it in their Messages. Front end only: sample friends don't get a real notice.
+export function addPeople(id: string, ids: string[]) {
+  const c = store.chats[id];
+  if (!c || !ids.length) return;
+  c.people = [...new Set([...(c.people?.length ? c.people : [ME]), ...ids])];
+  emit();
+}
+
+// Join by link (deep links): unknown chats open an empty chat (front end only, no lookup yet).
 export function openCode(raw: string) {
   const id = codeIn(raw).replace(/[^a-z0-9]/g, '');
   if (!id) return null;
