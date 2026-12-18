@@ -155,6 +155,10 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 16px 8px}.mgrid>*{aspect-ratio:1;min-height:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;font-size:15px;font-weight:600;background:var(--pane);color:var(--ink);border:2px solid transparent}.mgrid .dow{aspect-ratio:auto;background:none;color:var(--mut);font-size:12px;padding-bottom:4px}.mgrid .blank{background:none}.mgrid .past{color:var(--mut)}.mgrid .today{background:var(--o);color:#fff;font-weight:800}.mgrid .away:not(.today){background:repeating-linear-gradient(135deg,var(--pane) 0 6px,var(--soft) 6px 12px)}.mgrid .sel{border-color:var(--o2)}.mgrid .day{position:relative}.mgrid .mybusy:not(.today){box-shadow:inset 0 0 0 2px var(--line)}.bz{position:absolute;top:3px;right:5px;font-style:normal;font-size:10px;font-weight:800;color:var(--mut);line-height:1}.today .bz{color:#fff}
 .minig{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px}.minig .dow{text-align:center;color:var(--mut);font-size:11px;font-weight:600}.minig button{min-height:34px;height:34px;padding:0;border-radius:10px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:600}.minig button[aria-pressed=true]{background:var(--o);color:#fff}.minig button:disabled{opacity:.35;cursor:default}.minav{display:flex;align-items:center;justify-content:space-between;margin-top:6px}.minav button{background:var(--soft);color:var(--ink);width:34px;height:34px;min-height:34px;padding:0;font-size:18px}.minav b{font-size:14px}.trip.mine{border-style:solid;border-color:var(--o)}.trip .rdel{flex:none}
 .edots{display:flex;gap:3px;height:5px}.edots i{width:5px;height:5px;border-radius:50%;background:var(--o2)}.today .edots i{background:#fff}
+.mnav b{display:flex;align-items:center;gap:8px}.mnav button.ctoday{width:auto;height:28px;min-height:28px;padding:0 10px;font-size:12px;font-weight:700;color:var(--o2);border-radius:999px}
+.clegend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:2px 2px 0;color:var(--mut);font-size:12px;font-weight:600}.clegend span{display:flex;align-items:center;gap:5px}.clegend i{display:inline-block;width:12px;height:12px;border-radius:4px}.clegend .lg-ev{width:6px;height:6px;border-radius:50%;background:var(--o2)}.clegend .lg-away{background:repeating-linear-gradient(135deg,var(--pane) 0 3px,var(--soft) 3px 6px);box-shadow:inset 0 0 0 1px var(--line)}.clegend .lg-mine{box-shadow:inset 0 0 0 2px var(--line)}.clegend b{font-size:10px;font-weight:800;color:var(--mut)}
+.eended{background:var(--soft);color:var(--o2);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;margin:4px 0 6px}.eedit{color:var(--mut);font-size:12px}.eown{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.eown .out{min-height:40px}
+body:has(> .sheet) #fab{visibility:hidden}
 @media(min-width:820px){.mgrid>*:not(.dow){aspect-ratio:1.5}}@media(max-width:819px){.shell:not([data-tab=msgs].inchat)~.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 .calbar{display:flex;gap:6px}.calbar button{min-height:38px;padding:0 14px;font-size:14px}.mnav{display:flex;align-items:center;justify-content:space-between;padding:0 16px 6px}.mnav b{font-size:17px}.mnav button{background:var(--soft);color:var(--ink);width:40px;height:40px;min-height:40px;padding:0;font-size:20px}
 .csec{padding:0 16px;margin-top:16px}.csec h3{font-size:18px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}.csec h3 button{min-height:34px;padding:0 12px;font-size:13px;background:var(--soft);color:var(--o2)}.cnone{color:var(--mut);font-size:14px;padding:4px 0 8px}
@@ -982,8 +986,9 @@ function drawCal(){const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now
    bz?h('i',{className:'bz',ariaHidden:'true'},String(bz)):'',h('span',{},String(i)),h('span',{className:'edots',ariaHidden:'true'},ev.slice(0,3).map(()=>h('i')))))}
  const shift=d=>{const t=new Date(y,m+d,1);calM={y:t.getFullYear(),m:t.getMonth()};drawCal()};
  const head=h('div',{className:'hhead'},h('h2',{},'Calendar'),h('div',{className:'calbar'},h('button',{className:'ghost',id:'awayBtn',on:{click:()=>tripSheet()}},'✈️ I\'m away')));
- const grid=[h('div',{className:'mnav'},h('button',{id:'calPrev',ariaLabel:'Previous month',on:{click:()=>shift(-1)}},'‹'),h('b',{id:'calMonth',ariaLive:'polite'},label),h('button',{id:'calNext',ariaLabel:'Next month',on:{click:()=>shift(1)}},'›')),
-  h('div',{className:'mgrid',id:'mgrid',role:'group',ariaLabel:label},cells)];
+ const grid=[h('div',{className:'mnav'},h('button',{id:'calPrev',ariaLabel:'Previous month',on:{click:()=>shift(-1)}},'‹'),h('b',{id:'calMonth',ariaLive:'polite'},label,(y!==now.getFullYear()||m!==now.getMonth())?h('button',{className:'ctoday',id:'calToday',on:{click:()=>{calM={y:now.getFullYear(),m:now.getMonth()};calSel=tk;drawCal()}}},'Today'):''),h('button',{id:'calNext',ariaLabel:'Next month',on:{click:()=>shift(1)}},'›')),
+  h('div',{className:'mgrid',id:'mgrid',role:'group',ariaLabel:label},cells),
+  h('div',{className:'clegend',id:'calLegend',ariaHidden:'true'},h('span',{},h('i',{className:'lg-ev'}),'Event'),h('span',{},h('i',{className:'lg-away'}),'Someone away'),h('span',{},h('b',{},'2'),'Friends busy'),h('span',{},h('i',{className:'lg-mine'}),'You\'re busy'))];
  let body;
  if(!db)body=!dbDone?[h('div',{className:'empty'},'Connecting…')]:[estate('⚠️','Can\'t reach the calendar','Storage is unavailable here. Open Anon on claude.ai while signed in, then try again.',[h('button',{className:'pri',on:{click:()=>location.reload()}},'Try again')],true)];
  else if(calErr)body=[estate('⚠️','Plans didn\'t load','Check your connection and try again.',[h('button',{className:'pri',on:{click:()=>{calErr=false;watchCal();drawCal()}}},'Try again')],true)];
@@ -1038,17 +1043,22 @@ function tripRow(t){const own=myTrips.includes(t._id);
 // sheet helper for the calendar forms
 function calSheet(label,box,cls=''){const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
  const sh=h('div',{className:'sheet invite evsh '+cls,role:'dialog',ariaLabel:label,on:{click:close}},box);box.addEventListener('click',e=>e.stopPropagation());document.body.append(sh);document.addEventListener('keydown',esc);return close}
-function newEvent(day,onMade,pre={}){const tk=dkey(Date.now());let circ=pre.circle||aud,cover='party';
+function newEvent(day,onMade,pre={},ed=null){const tk=dkey(Date.now());let circ=ed?.circle||pre.circle||aud,cover=ed?.cover||'party';
+ const t0=ed?new Date(ed.start):null;if(ed){day=dkey(ed.start);pre={title:ed.title,place:ed.place||''}}
  const prev=h('div',{className:'ecover sm',id:'evCovPrev',style:covBg({cover}),ariaHidden:'true'},h('span',{className:'cemo'},cov({cover})[0]));
  const covs=Object.entries(COVERS).map(([k,[em,l,a,b]])=>h('button',{className:'cov',type:'button','data-cov':k,title:l,ariaLabel:l,'aria-pressed':String(cover===k),style:`background:linear-gradient(135deg,${a},${b})`,on:{click:()=>{cover=k;covs.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.cov===k)));prev.style.cssText=covBg({cover});prev.firstChild.textContent=em}}},em));
  const title=h('input',{id:'evTitle',maxLength:60,value:pre.title||'',placeholder:'Taco night, ski day, birthday…',ariaLabel:'Event title'});
- const date=h('input',{id:'evDate',type:'date',min:tk,value:day||calSel&&calSel>=tk&&calSel||tk,ariaLabel:'Date'}),time=h('input',{id:'evTime',type:'time',value:'19:00',ariaLabel:'Time'});
+ const date=h('input',{id:'evDate',type:'date',min:tk,value:day||calSel&&calSel>=tk&&calSel||tk,ariaLabel:'Date'}),time=h('input',{id:'evTime',type:'time',value:t0?pad2(t0.getHours())+':'+pad2(t0.getMinutes()):'19:00',ariaLabel:'Time'});
  const place=h('input',{id:'evPlace',maxLength:60,value:pre.place||'',placeholder:'Where (optional)',ariaLabel:'Place'});
  const chips=['friends','community'].map(c=>h('button',{className:'chip',type:'button','data-c':c,'aria-pressed':String(circ===c),on:{click:()=>{circ=c;chips.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===c)))}}},CIRC[c]));
  const go=async mode=>{const t=title.value.trim();if(!t)return title.focus();
   const start=new Date(date.value+'T'+(time.value||'19:00')).getTime();if(!date.value||isNaN(start))return date.focus();
   if(start<Date.now()-6e4){toast('Pick a time that hasn\'t passed');return time.focus()}
-  if(!db)return toast('Still connecting…');if(mode==='named'&&!myName){toast('Add your name first');return profile()}
+  if(!db)return toast('Still connecting…');
+  if(ed){// edit: host keeps how they hosted (Anon alias or name); only the plan details change
+   const ch={title:t,start,place:place.value.trim(),circle:circ,cover,edited:Date.now()};
+   try{await db.doc('events/'+ed._id).update(ch);Object.assign(ed,ch);calM={y:new Date(start).getFullYear(),m:new Date(start).getMonth()};calSel=dkey(start);close();drawCal();drawEvSheet();if(tab==='home')drawHome();toast('Event updated')}catch(err){toast('Not saved: '+(err.message||err.code||'error'))}return}
+  if(mode==='named'&&!myName){toast('Add your name first');return profile()}
   const now=Date.now();postLog=postLog.filter(x=>now-x<60000);if(postLog.length>=3)return toast(`Easy there. Try again in ${Math.ceil((postLog[0]+60000-now)/1000)}s.`);
   const r=roll(),base={title:t,start,place:place.value.trim(),circle:circ,cover,ts:now,mode,going:0,maybe:0,cant:0,names:{going:[],maybe:[],cant:[]}};
   // hosted as Anon: one-off alias + face only; as me: name only. Never both.
@@ -1056,15 +1066,16 @@ function newEvent(day,onMade,pre={}){const tk=dkey(Date.now());let circ=pre.circ
   try{const ref=await db.collection('events').add(e);postLog.push(now);if(ref?.id){myEvents=[...myEvents,ref.id].slice(-300);ls.set('anon.myevents',myEvents)}
    const d=new Date(start);calM={y:d.getFullYear(),m:d.getMonth()};calSel=dkey(start);close();drawCal();if(onMade&&ref?.id)onMade(ref.id);toast((mode==='anon'?`Event posted as ${r.alias}`:'Event posted to '+CIRC[circ])+(onMade?pre.title?' · linked to your idea':' · attached':''))}
   catch(err){toast('Not saved: '+(err.message||err.code||'error'))}};
- const box=h('div',{className:'box'},prev,h('h3',{},'New event'),
+ const box=h('div',{className:'box'},prev,h('h3',{},ed?'Edit event':'New event'),
   h('span',{className:'flab'},'Cover'),h('div',{className:'covs',role:'group',ariaLabel:'Cover'},covs),
   h('label',{className:'flab',htmlFor:'evTitle'},'What'),title,
   h('div',{className:'frow'},h('div',{},h('label',{className:'flab',htmlFor:'evDate'},'Date'),date),h('div',{},h('label',{className:'flab',htmlFor:'evTime'},'Time'),time)),
   h('label',{className:'flab',htmlFor:'evPlace'},'Where'),place,
   h('span',{className:'flab'},'Open to'),h('div',{className:'fchips',role:'group',ariaLabel:'Open to'},chips),
+  ed?h('div',{className:'fbtns'},h('button',{className:'ghost',on:{click:()=>close()}},'Cancel'),h('button',{className:'pri',id:'evSave',on:{click:()=>go(ed.mode)}},'Save changes')):
   h('div',{className:'fbtns'},h('button',{className:'ghost',id:'evAnon',on:{click:()=>go('anon')}},'Host as Anon'),h('button',{className:'pri',id:'evMe',on:{click:()=>go('named')}},'Host as me')),
-  h('div',{className:'hint',style:'white-space:normal;text-align:center;margin-top:10px'},'Hosting as Anon shows a secret name, never yours.'));
- const close=calSheet('New event',box);title.focus()}
+  h('div',{className:'hint',style:'white-space:normal;text-align:center;margin-top:10px'},ed?(ed.mode==='anon'?`Still hosted as ${ed.alias}. Guests keep their RSVPs.`:'Still hosted by you. Guests keep their RSVPs.'):'Hosting as Anon shows a secret name, never yours.'));
+ const close=calSheet(ed?'Edit event':'New event',box);title.focus()}
 function tripSheet(){if(!myName){toast('Add your name first so friends know who\'s away');return profile()}const tk=dkey(Date.now());
  const from=h('input',{id:'trFrom',type:'date',min:tk,value:calSel&&calSel>=tk?calSel:tk,ariaLabel:'Away from'}),to=h('input',{id:'trTo',type:'date',min:tk,value:from.value,ariaLabel:'Back on'});
  from.addEventListener('change',()=>{to.min=from.value;if(to.value<from.value)to.value=from.value});
@@ -1141,7 +1152,8 @@ function drawEvSheet(){const box=$('#evBox');if(!box||!evOpen)return;const e=eve
  const url=evLink(e._id),[em]=cov(e);
  box.replaceChildren(h('div',{className:'ecover',style:covBg(e)},h('span',{className:'cemo',ariaHidden:'true'},em),h('span',{className:'cpill'},CIRC[e.circle]||'Friends')),
   h('h3',{},e.title),
-  h('div',{className:'edl'},h('span',{ariaHidden:'true'},'🕒'),h('span',{},fmtWhen(e.start))),
+  past?h('div',{className:'eended',id:'evEnded'},'This event has ended. RSVPs are closed.'):'',
+  h('div',{className:'edl'},h('span',{ariaHidden:'true'},'🕒'),h('span',{},fmtWhen(e.start),e.edited?h('small',{className:'eedit'},' · edited'):'')),
   e.place?h('div',{className:'edl'},h('span',{ariaHidden:'true'},'📍'),h('span',{},e.place)):'',
   h('div',{className:'edl'},h('span',{ariaHidden:'true'},'👥'),h('span',{},'Open to '+(CIRC[e.circle]||'Friends'))),
   h('div',{className:'edl'},h('span',{ariaHidden:'true'},'🙋'),h('span',{},'Hosted by ',h('b',{},anon?e.alias:e.name),anon?' ':'',anon?h('span',{className:'badge'},'Anon'):'')),
@@ -1152,7 +1164,7 @@ function drawEvSheet(){const box=$('#evBox');if(!box||!evOpen)return;const e=eve
     anonN?h('div',{className:'guest'},h('div',{className:'nav ganon',ariaHidden:'true'},'?'),h('span',{},h('b',{},`+${anonN} anon`),h('small',{},'Nobody sees who'))):''):h('div',{className:'enames'},'No RSVPs yet. Anon RSVPs only add to the count.')),
   h('div',{className:'eshare'},h('input',{className:'ilink',id:'evLink',readOnly:true,value:url,ariaLabel:'Event link',on:{focus:x=>x.target.select()}}),h('button',{className:'out',id:'evShare',on:{click:()=>shareEv(e)}},'🔗 Share link')),
   h('div',{className:'lprev',id:'evPrev'},h('h4',{},'Link preview'),h('p',{style:'margin-bottom:8px'},'What friends see when you paste the link in a chat or post.'),linkCard(e._id,true)),
-  own?h('button',{className:'rdel',id:'evDel',style:'margin-top:10px',on:{click:ev=>delEvent(e,ev.currentTarget)}},'Delete event'):'',done)}
+  own?h('div',{className:'eown'},past?'':h('button',{className:'out',id:'evEdit',on:{click:()=>newEvent(null,null,{},e)}},'✏️ Edit event'),h('button',{className:'rdel',id:'evDel',on:{click:ev=>delEvent(e,ev.currentTarget)}},'Delete event')):'',done)}
 async function shareEv(e){const url=evLink(e._id);
  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:`${cov(e)[0]} ${e.title}`,text:`${e.title} · ${evSub(e)}`,url});return}}catch(x){if(x?.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);toast('Event link copied')}catch{$('#evLink')?.select();toast('Copy the link above')}}

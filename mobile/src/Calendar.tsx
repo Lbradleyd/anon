@@ -7,7 +7,7 @@ import { COVERS, cov, dkey, evLink, pad2, type Circle, type Cover, type Ev, type
 import { Initial } from './Profile';
 import { AroundSec } from './Around';
 import { LinkCard } from './EventChip';
-import { addEvent, addTrip, delEvent, delTrip, myRsvp, postWait, saveCal, setRsvp, state, stopCal, useStore, want as fab } from './useStore';
+import { addEvent, addTrip, delEvent, delTrip, editEvent, myRsvp, postWait, saveCal, setRsvp, state, stopCal, useStore, want as fab } from './useStore';
 
 // Calendar page (left tab), like Partiful, matching web's drawCal(): month grid with event dots and "away" days,
 // tap a day to see its plans, Upcoming events, Who's around (Around.tsx), + Event and I'm away sheets, RSVP Going / Maybe / Can't.
@@ -31,6 +31,7 @@ export function Calendar() {
   const [findOpen, setFindOpen] = useState(false);
   const [newPre, setNewPre] = useState<{ circle?: Circle } | undefined>(undefined);
   const [open, setOpen] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Ev | null>(null);
   const [note, setNote] = useState('');
   const noteT = useRef<ReturnType<typeof setTimeout>>(undefined);
   const flash = (m: string) => {
@@ -68,6 +69,7 @@ export function Calendar() {
   }, [wantDay]);
 
   const { y, m } = ym;
+  const onNow = y === now.getFullYear() && m === now.getMonth();
   const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
   const label = new Date(y, m, 1).toLocaleDateString([], { month: 'long', year: 'numeric' });
   const byDay: Record<string, Ev[]> = {};
@@ -122,7 +124,10 @@ export function Calendar() {
         </View>
         <View style={st.mnav}>
           <Pressable style={st.nav} onPress={() => shift(-1)} accessibilityLabel="Previous month"><Text style={st.navT}>‹</Text></Pressable>
-          <Text style={st.month} accessibilityLiveRegion="polite">{label}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={st.month} accessibilityLiveRegion="polite">{label}</Text>
+            {onNow ? null : <Pressable style={st.today} onPress={() => { setYm({ y: now.getFullYear(), m: now.getMonth() }); setSel(tk); }} accessibilityRole="button"><Text style={st.todayT}>Today</Text></Pressable>}
+          </View>
           <Pressable style={st.nav} onPress={() => shift(1)} accessibilityLabel="Next month"><Text style={st.navT}>›</Text></Pressable>
         </View>
         <View style={st.grid}>
@@ -148,6 +153,12 @@ export function Calendar() {
               </View>
             );
           })}
+        </View>
+        <View style={st.legend} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <View style={st.lg}><View style={st.dot} /><Text style={st.lgT}>Event</Text></View>
+          <View style={st.lg}><View style={[st.lgBox, { backgroundColor: C.soft, borderWidth: 1, borderColor: C.line }]} /><Text style={st.lgT}>Someone away</Text></View>
+          <View style={st.lg}><Text style={[st.lgT, { fontFamily: F[800], fontSize: 10 }]}>2</Text><Text style={st.lgT}>Friends busy</Text></View>
+          <View style={st.lg}><View style={[st.lgBox, { borderWidth: 2, borderColor: C.line }]} /><Text style={st.lgT}>You're busy</Text></View>
         </View>
         {sel ? (
           <View style={st.sec}>
@@ -209,7 +220,8 @@ export function Calendar() {
       {note ? <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{note}</Text></View> : null}
       <NewEvent day={newOpen} pre={newPre} onClose={() => { setNewOpen(null); setNewPre(undefined); }} onDone={(start, msg) => { setNewPre(undefined); const d = new Date(start); setYm({ y: d.getFullYear(), m: d.getMonth() }); setSel(dkey(start)); setNewOpen(null); flash(msg); }} flash={flash} />
       <TripSheet open={tripOpen} start={sel && sel >= tk ? sel : tk} onClose={() => setTripOpen(false)} onDone={(c) => { setTripOpen(false); flash(`${CIRC[c]} will see you're away, on Calendar and Home`); }} />
-      <EvSheet e={ev} onClose={() => setOpen(null)} flash={flash} />
+      <EvSheet e={ev} onClose={() => setOpen(null)} flash={flash} onEdit={(e) => { setOpen(null); setEditing(e); }} />
+      <NewEvent day={null} edit={editing} onClose={() => { const id = editing?.id; setEditing(null); if (id) setOpen(id); }} onDone={(start, msg) => { const id = editing?.id; setEditing(null); const d = new Date(start); setYm({ y: d.getFullYear(), m: d.getMonth() }); setSel(dkey(start)); if (id) setOpen(id); flash(msg); }} flash={flash} />
       <FindSheet open={findOpen} start={sel && sel >= tk ? sel : tk} onClose={() => setFindOpen(false)} onShare={() => { setFindOpen(false); if (state.myName) setShareOpen(true); else flash('Add your name first'); }}
         onPick={(k, c) => { setFindOpen(false); setNewPre({ circle: c }); setNewOpen(k); }} />
       <ShareSheet open={shareOpen} me={meCal || null} onClose={() => setShareOpen(false)} onDone={(m) => { setShareOpen(false); flash(m); }} />
@@ -397,11 +409,11 @@ export function CoverArt({ cover, h = 120, pill, flat }: { cover?: Cover; h?: nu
   );
 }
 
-function TwoTap({ label, onDo }: { label: string; onDo: () => void }) {
+function TwoTap({ label, sureLabel = 'Tap again', onDo }: { label: string; sureLabel?: string; onDo: () => void }) {
   const [sure, setSure] = useState(false);
   return (
     <Pressable onPress={() => { if (sure) return onDo(); setSure(true); setTimeout(() => setSure(false), 3000); }} hitSlop={8}>
-      <Text style={[st.del, sure && { color: C.o2 }]}>{sure ? 'Tap again' : label}</Text>
+      <Text style={[st.del, sure && { color: C.o2 }]}>{sure ? sureLabel : label}</Text>
     </Pressable>
   );
 }
@@ -419,32 +431,40 @@ function Stepper({ label, value, onPrev, onNext }: { label: string; value: strin
   );
 }
 
-export function NewEvent({ day, pre, onClose, onDone, flash }: { day: string | null; pre?: { title?: string; place?: string; circle?: Circle }; onClose: () => void; onDone: (start: number, msg: string) => void; flash: (m: string) => void }) {
+export function NewEvent({ day, pre, edit, onClose, onDone, flash }: { day: string | null; pre?: { title?: string; place?: string; circle?: Circle }; edit?: Ev | null; onClose: () => void; onDone: (start: number, msg: string) => void; flash: (m: string) => void }) {
   const [title, setTitle] = useState('');
   const [place, setPlace] = useState('');
   const [date, setDate] = useState(day || dkey(Date.now()));
   const [mins, setMins] = useState(19 * 60);
   const [circ, setCirc] = useState<Circle>(state.aud);
   const [cover, setCover] = useState<Cover>('party');
-  const [last, setLast] = useState(day);
-  if (day !== last) { setLast(day); if (day) { setDate(day); setTitle(pre?.title || ''); setPlace(pre?.place || ''); setMins(19 * 60); setCirc(pre?.circle || state.aud); setCover('party'); } }
+  // Opens for a new event (day) or to edit one of yours (edit): edit prefills everything and keeps how it was hosted.
+  const key = edit ? 'e:' + edit.id : day;
+  const [last, setLast] = useState<string | null>(key);
+  if (key !== last) {
+    setLast(key);
+    if (edit) { const d = new Date(edit.start); setDate(dkey(edit.start)); setTitle(edit.title); setPlace(edit.place); setMins(d.getHours() * 60 + d.getMinutes()); setCirc(edit.circle); setCover(edit.cover || 'party'); }
+    else if (day) { setDate(day); setTitle(pre?.title || ''); setPlace(pre?.place || ''); setMins(19 * 60); setCirc(pre?.circle || state.aud); setCover('party'); }
+  }
   const tk = dkey(Date.now());
   const start = new Date(`${date}T${pad2(Math.floor(mins / 60))}:${pad2(mins % 60)}`).getTime();
   const go = (mode: 'anon' | 'named') => {
     const t = title.trim();
     if (!t) return flash('Give the event a name');
     if (start < Date.now() - 6e4) return flash("Pick a time that hasn't passed");
+    if (edit) { editEvent(edit.id, { title: t, start, place: place.trim(), circle: circ, cover }); return onDone(start, 'Event updated'); }
+    if (mode === 'named' && !state.myName) return flash('Add your name first');
     const wait = postWait();
     if (wait) return flash(`Easy there. Try again in ${wait}s.`);
     const alias = addEvent(mode, t, start, place.trim(), circ, cover);
     onDone(start, alias ? `Event posted as ${alias}` : 'Event posted to ' + CIRC[circ]);
   };
   return (
-    <Modal visible={!!day} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={!!day || !!edit} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={st.sheet} onPress={onClose}>
         <Pressable style={st.box} onPress={() => {}}>
           <CoverArt cover={cover} h={72} />
-          <Text style={st.bh}>New event</Text>
+          <Text style={st.bh}>{edit ? 'Edit event' : 'New event'}</Text>
           <Text style={st.flab}>Cover</Text>
           <View style={st.covs} accessibilityRole="radiogroup">
             {(Object.keys(COVERS) as Cover[]).map((k) => (
@@ -465,15 +485,22 @@ export function NewEvent({ day, pre, onClose, onDone, flash }: { day: string | n
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {(['friends', 'community'] as Circle[]).map((c) => (
               <Pressable key={c} style={[st.chip, circ === c && { backgroundColor: C.o }]} onPress={() => setCirc(c)} accessibilityRole="radio" accessibilityState={{ checked: circ === c }}>
-                <Text style={st.chipT}>{CIRC[c]}</Text>
+                <Text style={[st.chipT, circ === c && { color: '#fff' }]}>{CIRC[c]}</Text>
               </Pressable>
             ))}
           </View>
-          <View style={st.fbtns}>
-            <Pressable style={[st.ghost, { flex: 1 }]} onPress={() => go('anon')}><Text style={st.ghostT}>Host as Anon</Text></Pressable>
-            <Pressable style={[st.pri, { flex: 1 }]} onPress={() => go('named')}><Text style={st.priT}>Host as me</Text></Pressable>
-          </View>
-          <Text style={st.hint}>Hosting as Anon shows a secret name, never yours.</Text>
+          {edit ? (
+            <View style={st.fbtns}>
+              <Pressable style={[st.ghost, { flex: 1 }]} onPress={onClose}><Text style={st.ghostT}>Cancel</Text></Pressable>
+              <Pressable style={[st.pri, { flex: 1 }]} onPress={() => go(edit.mode)}><Text style={st.priT}>Save changes</Text></Pressable>
+            </View>
+          ) : (
+            <View style={st.fbtns}>
+              <Pressable style={[st.ghost, { flex: 1 }]} onPress={() => go('anon')}><Text style={st.ghostT}>Host as Anon</Text></Pressable>
+              <Pressable style={[st.pri, { flex: 1 }]} onPress={() => go('named')}><Text style={st.priT}>Host as me</Text></Pressable>
+            </View>
+          )}
+          <Text style={st.hint}>{edit ? (edit.mode === 'anon' ? `Still hosted as ${edit.alias}. Guests keep their RSVPs.` : 'Still hosted by you. Guests keep their RSVPs.') : 'Hosting as Anon shows a secret name, never yours.'}</Text>
         </Pressable>
       </Pressable>
     </Modal>
@@ -518,7 +545,7 @@ function TripSheet({ open, start, onClose, onDone }: { open: boolean; start: str
   );
 }
 
-function EvSheet({ e, onClose, flash }: { e: Ev | null; onClose: () => void; flash: (m: string) => void }) {
+function EvSheet({ e, onClose, flash, onEdit }: { e: Ev | null; onClose: () => void; flash: (m: string) => void; onEdit: (e: Ev) => void }) {
   const mine = e ? myRsvp[e.id] : undefined;
   const [named, setNamed] = useState(!!mine?.named);
   const [id, setId] = useState(e?.id);
@@ -543,7 +570,8 @@ function EvSheet({ e, onClose, flash }: { e: Ev | null; onClose: () => void; fla
           <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
           <CoverArt cover={e.cover} pill={CIRC[e.circle]} />
           <Text style={[st.bh, { textAlign: 'left' }]}>{e.title}</Text>
-          <Text style={st.edl}>🕒  {fmtWhen(e.start)}</Text>
+          {past ? <Text style={st.ended}>This event has ended. RSVPs are closed.</Text> : null}
+          <Text style={st.edl}>🕒  {fmtWhen(e.start)}{e.edited ? <Text style={st.gs}> · edited</Text> : null}</Text>
           {e.place ? <Text style={st.edl}>📍  {e.place}</Text> : null}
           <Text style={st.edl}>👥  Open to {CIRC[e.circle]}</Text>
           <Text style={st.edl}>🙋  Hosted by <Text style={{ fontFamily: F[700] }}>{anon ? e.alias : e.name}</Text>{anon ? <Text style={st.badge}>  Anon</Text> : null}</Text>
@@ -586,7 +614,12 @@ function EvSheet({ e, onClose, flash }: { e: Ev | null; onClose: () => void; fla
           <Text style={[st.gh, { marginBottom: 0 }]}>Link preview</Text>
           <Text style={st.gs}>What friends see when you paste the link in a chat or post.</Text>
           <LinkCard id={e.id} still />
-          {e.mine ? <View style={{ marginTop: 10 }}><TwoTap label="Delete event" onDo={() => { delEvent(e.id); onClose(); flash('Event deleted'); }} /></View> : null}
+          {e.mine ? (
+            <View style={st.eown}>
+              {past ? <View /> : <Pressable style={st.outS} onPress={() => onEdit(e)} accessibilityRole="button"><Text style={st.outT}>✏️ Edit event</Text></Pressable>}
+              <TwoTap label="Delete event" sureLabel="Tap again to delete" onDo={() => { delEvent(e.id); onClose(); flash('Event deleted'); }} />
+            </View>
+          ) : null}
           <Pressable style={[st.ghost, { marginTop: 12, alignItems: 'center' }]} onPress={onClose}><Text style={st.ghostT}>Done</Text></Pressable>
           </ScrollView>
         </Pressable>
@@ -683,6 +716,14 @@ const st = StyleSheet.create({
   fbar: { height: 6, borderRadius: 3, backgroundColor: C.soft, marginTop: 5, overflow: 'hidden' },
   fbarI: { height: '100%', borderRadius: 3, backgroundColor: C.o },
   fn: { fontFamily: F[700], fontSize: 13, color: C.o2, textAlign: 'right' },
+  today: { minHeight: 28, paddingHorizontal: 10, borderRadius: 999, backgroundColor: C.soft, justifyContent: 'center' },
+  todayT: { fontFamily: F[700], fontSize: 12, color: C.o2 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4, paddingHorizontal: 18, marginTop: 2 },
+  lg: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  lgT: { fontFamily: F[600], fontSize: 12, color: C.mut },
+  lgBox: { width: 12, height: 12, borderRadius: 4 },
+  ended: { backgroundColor: C.soft, color: C.o2, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, fontFamily: F[600], fontSize: 13, marginTop: 6, overflow: 'hidden' },
+  eown: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 12 },
   toast: { position: 'absolute', bottom: 16, alignSelf: 'center', backgroundColor: C.ink, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
   toastT: { fontFamily: F[600], fontSize: 14, color: C.bg },
 });

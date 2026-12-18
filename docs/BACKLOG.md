@@ -9,7 +9,6 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 
 ## Up next
 <!-- From the 2026-12-17 pm check-in email ("Next 11 hours"); the check-in couldn't push, so the 9:44pm build wrote them here. -->
-- [ ] 6:44am `[both]` Polish: Calendar + event sheets (R13). Done when both match.
 
 ## Later (not until Bradley says)
 - Scheduled send: queue a message to go out later so timing can't reveal the sender; delivered messages show a small clock icon (Bradley's idea 2026-12-16, "add to the doc for later").
@@ -20,6 +19,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-18 `[both]` Polish: Calendar + event sheets (R13): host can ✏️ Edit event (title, cover, date/time, place, Open to; keeps how it was hosted and every RSVP; "· edited" after the time), past events show "This event has ended. RSVPs are closed." and no Edit; month nav gets a Today pill when you're on another month; legend under the grid (Event · Someone away · Friends busy · You're busy); delete asks "Tap again to delete" on both. iOS: Open to chip text white when picked, Host as me needs a name. Web: the + button hides while a sheet is open (it covered Delete).
 - [x] 2026-12-18 `[both]` Polish: Home + post thread (R13): the post in a thread gets the Home card's actions (Like / Reply focuses the composer / Report, or Delete which goes back to Home); replies get Report (sheet with quote, count only), the post's owner gets Remove on others' replies and sees "⚑ N reports"; reply composer "N left" after 240 of 300 characters; new reply scrolls into view; iOS replies rate-limited like web (5 a minute, shared with posts); web Esc leaves the thread. iOS sample: your Anon post about the pizza has a reported reply.
 - [x] 2026-12-18 `[both]` Polish: Messages + chat (R13): unread pill now red (was the old orange→pink) on both; named senders' bubble avatars use the red-gradient initial on both (iOS was white-on-white, web the old brown); iOS chat icons 46px like web, italic "someone is typing…" preview, pulsing live dot; iOS composer gets Change name / Set your name (name sheet) and drops "named as" when no name; iOS muted tag matches web; web phone hint "Anon shows only your secret name." like iOS; web welcome no longer mentions codes.
 - [x] 2026-12-18 `[both]` Share cards (R13): event links unfurl into a preview card (cover, "N going", "Anon · Friends event", title, when · place) in chat messages, Home posts and replies, tap opens the event; event sheet shows a "Link preview" of that card; web gets og/twitter meta tags that follow the open event (tab title too); share text carries the cover emoji + place. iOS sample: Maya's "also tacos before?" link in Ski trip.

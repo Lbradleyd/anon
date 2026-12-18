@@ -61,7 +61,7 @@ export const COVERS: Record<Cover, [string, string, string, string]> = {
   chill: ['☕', 'Chill', '#c2410c', '#1c1917'],
 };
 export const cov = (e?: { cover?: Cover } | null) => COVERS[e?.cover || 'party'] || COVERS.party;
-export type Ev = { id: string; title: string; start: number; place: string; circle: Circle; cover?: Cover; ts: number; mode: 'anon' | 'named'; alias?: string; seed?: number; name?: string; going: number; maybe: number; cant: number; names: Record<Rsvp, string[]>; mine?: boolean };
+export type Ev = { id: string; title: string; start: number; place: string; circle: Circle; cover?: Cover; ts: number; mode: 'anon' | 'named'; alias?: string; seed?: number; name?: string; going: number; maybe: number; cant: number; names: Record<Rsvp, string[]>; mine?: boolean; edited?: number };
 // "I'm away" trips: always named so friends can plan around each other. from/to are YYYY-MM-DD.
 export type Trip = { id: string; name: string; uid?: string; from: string; to: string; place: string; circle?: Circle; ts: number; mine?: boolean };
 // Shared calendars: always named (like trips) and only "Busy" days, never what the plan is. busy holds YYYY-MM-DD keys.

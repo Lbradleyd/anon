@@ -98,6 +98,11 @@ export function setRsvp(id: string, next: { k: Rsvp; named: boolean } | null) {
   else delete myRsvp[id];
   emit();
 }
+// The host edits the plan details; how they hosted (Anon alias or name) and the RSVPs stay. Same as web's newEvent(…, ed).
+export function editEvent(id: string, ch: { title: string; start: number; place: string; circle: Circle; cover: Cover }) {
+  store.events = store.events.map((e) => (e.id === id ? { ...e, ...ch, edited: Date.now() } : e)).sort((a, b) => a.start - b.start);
+  emit();
+}
 export function delEvent(id: string) {
   store.events = store.events.filter((e) => e.id !== id);
   emit();
