@@ -6,6 +6,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 
 ## Bradley's requests
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
+- [ ] `[both]` Four tabs: Friends and Community (Bradley 2026-12-18 chat: "just 2 filters in the main feed, close friends and community… make this its own tab, so there are 4 tabs, chats, all friends, community, and calendar"): tab bar Chats · Friends · Community · Calendar (Friends is the landing tab; Messages renamed Chats); Home splits into a Friends feed and a Community feed (same posts, events, plans and Would you go?), no Everyone filter; a post goes to the tab you write it in (the To: picker goes away); the Home dock's circle switch is replaced by the tabs. Close friends = people you added; Community = suggested people (sample: near you, close in age, friends of friends) shown with why. Done when both apps show four tabs and each feed shows only its circle.
 
 ## Up next
 <!-- From the 2026-12-18 am check-in email ("Next 11 hours"); the check-in couldn't push, so the 9:44am build wrote them here. -->
