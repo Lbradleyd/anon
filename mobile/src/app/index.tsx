@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Animated, FlatList, Modal, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/Tap';
 import { Redirect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
@@ -104,10 +105,10 @@ function Feed() {
       <View style={st.head}>
         <Text style={st.brand}>anon</Text>
         <View style={st.acts}>
-          <Pressable style={st.ghost} onPress={() => setTest(!state.test)}>
+          <Tap style={st.ghost} onPress={() => setTest(!state.test)}>
             <Text style={st.ghostT}>Test mode: {state.test ? 'on' : 'off'}</Text>
-          </Pressable>
-          <Pressable
+          </Tap>
+          <Tap
             accessibilityLabel="New chat"
             accessibilityState={{ expanded: compose }}
             style={[st.cbtn, compose && { backgroundColor: C.o }]}
@@ -117,19 +118,19 @@ function Feed() {
               <Path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
               <Path d="M17.5 2.5a2.1 2.1 0 0 1 3 3L12 14l-4 1 1-4z" />
             </Svg>
-          </Pressable>
-          <Pressable accessibilityLabel="Your profile" onPress={() => setProf(true)}>
+          </Tap>
+          <Tap accessibilityLabel="Your profile" onPress={() => setProf(true)}>
             <Initial size={40} />
-          </Pressable>
+          </Tap>
         </View>
       </View>
 
       <Modal visible={compose} transparent animationType="fade" onRequestClose={() => setCompose(false)}>
-        <Pressable style={st.back} onPress={() => setCompose(false)}>
-          <Pressable style={st.box} onPress={() => {}}>
+        <Tap flat style={st.back} onPress={() => setCompose(false)}>
+          <Tap flat style={st.box} onPress={() => {}}>
             {compose ? <NewChat onClose={() => setCompose(false)} onMade={made} /> : null}
-          </Pressable>
-        </Pressable>
+          </Tap>
+        </Tap>
       </Modal>
 
       <Text style={st.lt}>Your chats</Text>
@@ -145,7 +146,7 @@ function Feed() {
           const u = unread(id);
           const live = (c.here || 0) > 0;
           return (
-            <Pressable
+            <Tap
               style={({ pressed }) => [st.card, pressed && { backgroundColor: C.soft }]}
               onPress={() => router.push({ pathname: '/chat/[id]', params: s.mine[id] ? { id } : { id, invited: '1' } })}
               accessibilityLabel={`${c.name}${u ? `, ${u} unread` : ''}${live ? ', live now' : ''}`}>
@@ -169,7 +170,7 @@ function Feed() {
                 </Text>}
               </View>
               {u > 0 ? <Pill n={u} /> : null}
-            </Pressable>
+            </Tap>
           );
         }}
       />

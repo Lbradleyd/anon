@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/Tap';
 import { C, F, themed } from './theme';
 import { Initial } from './Profile';
 import { addFriend, addedBy, cancelReq, friendNote, ignoreReq, isFriend, myFriends, mutTxt, mutualN, reqsIn, searchPeople, sentReqs, suggest, unFriend, useStore } from './useStore';
@@ -26,21 +27,21 @@ function Row({ id, inList }: { id: string; inList?: boolean }) {
       </View>
       {fr ? (
         inList ? (
-          <Pressable style={[st.sm, sure ? st.out : st.ghost]} onPress={() => (sure ? unFriend(id) : setSure(true))} accessibilityLabel={sure ? `Confirm remove ${p.name}` : `Remove ${p.name}`}>
+          <Tap style={[st.sm, sure ? st.out : st.ghost]} onPress={() => (sure ? unFriend(id) : setSure(true))} accessibilityLabel={sure ? `Confirm remove ${p.name}` : `Remove ${p.name}`}>
             <Text style={sure ? st.outT : st.ghostT}>{sure ? 'Remove?' : 'Remove'}</Text>
-          </Pressable>
+          </Tap>
         ) : <Text style={st.ok}>✓ Friends</Text>
       ) : sent ? (
-        <Pressable style={[st.sm, sure ? st.out : st.ghost]} onPress={() => (sure ? cancelReq(id) : setSure(true))} accessibilityLabel={sure ? `Confirm cancel request to ${p.name}` : `Requested. Cancel request to ${p.name}`}>
+        <Tap style={[st.sm, sure ? st.out : st.ghost]} onPress={() => (sure ? cancelReq(id) : setSure(true))} accessibilityLabel={sure ? `Confirm cancel request to ${p.name}` : `Requested. Cancel request to ${p.name}`}>
           <Text style={sure ? st.outT : st.ghostT}>{sure ? 'Cancel?' : 'Requested'}</Text>
-        </Pressable>
+        </Tap>
       ) : inc ? (
         <>
-          <Pressable style={[st.sm, st.pri]} onPress={() => addFriend(id)} accessibilityLabel={`Add back ${p.name}`}><Text style={st.priT}>Add back</Text></Pressable>
-          <Pressable style={st.x} onPress={() => ignoreReq(id)} accessibilityLabel={`Ignore ${p.name}`}><Text style={st.xT}>✕</Text></Pressable>
+          <Tap style={[st.sm, st.pri]} onPress={() => addFriend(id)} accessibilityLabel={`Add back ${p.name}`}><Text style={st.priT}>Add back</Text></Tap>
+          <Tap style={st.x} onPress={() => ignoreReq(id)} accessibilityLabel={`Ignore ${p.name}`}><Text style={st.xT}>✕</Text></Tap>
         </>
       ) : (
-        <Pressable style={[st.sm, st.pri]} onPress={() => addFriend(id)} accessibilityLabel={`Add ${p.name}`}><Text style={st.priT}>Add</Text></Pressable>
+        <Tap style={[st.sm, st.pri]} onPress={() => addFriend(id)} accessibilityLabel={`Add ${p.name}`}><Text style={st.priT}>Add</Text></Tap>
       )}
     </View>
   );
@@ -63,7 +64,7 @@ function keepRows(seen: string[], ids: string[]) {
 // Invite someone who isn't on Anon yet: the share sheet with the web link.
 const invite = () => Share.share({ message: 'Join me on Anon, anonymous group chat for friends: https://claude.ai/artifact/9S6vo5sqSKc4ayAFgsWoSQ' }).catch(() => {});
 const Invite = ({ t }: { t: string }) => (
-  <Pressable style={st.inv} onPress={invite} accessibilityRole="button"><Text style={st.outT}>📨 {t}</Text></Pressable>
+  <Tap style={st.inv} onPress={invite} accessibilityRole="button"><Text style={st.outT}>📨 {t}</Text></Tap>
 );
 
 const Note = () => (friendNote ? <Text style={st.note} accessibilityLiveRegion="polite">{friendNote}</Text> : null);
@@ -99,8 +100,8 @@ export function AddFriends({ onClose, onList }: { onClose: () => void; onList: (
       </ScrollView>
       <Note />
       <View style={st.btns}>
-        <Pressable style={[st.btn, st.ghost]} onPress={onList}><Text style={st.ghostT}>My friends · {n}</Text></Pressable>
-        <Pressable style={[st.btn, st.pri]} onPress={onClose}><Text style={st.priT}>Done</Text></Pressable>
+        <Tap style={[st.btn, st.ghost]} onPress={onList}><Text style={st.ghostT}>My friends · {n}</Text></Tap>
+        <Tap style={[st.btn, st.pri]} onPress={onClose}><Text style={st.priT}>Done</Text></Tap>
       </View>
     </>
   );
@@ -127,8 +128,8 @@ export function FriendsList({ onClose, onAdd }: { onClose: () => void; onAdd: ()
       </ScrollView>
       <Note />
       <View style={st.btns}>
-        <Pressable style={[st.btn, st.ghost]} onPress={onClose}><Text style={st.ghostT}>Done</Text></Pressable>
-        <Pressable style={[st.btn, st.pri]} onPress={onAdd}><Text style={st.priT}>Add friends</Text></Pressable>
+        <Tap style={[st.btn, st.ghost]} onPress={onClose}><Text style={st.ghostT}>Done</Text></Tap>
+        <Tap style={[st.btn, st.pri]} onPress={onAdd}><Text style={st.priT}>Add friends</Text></Tap>
       </View>
     </>
   );

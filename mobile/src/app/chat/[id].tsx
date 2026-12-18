@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/Tap';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -182,44 +183,44 @@ function ChatScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[st.head, { paddingTop: ins.top + 8 }]}>
-        <Pressable style={st.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityLabel="Back to chats">
+        <Tap flat style={st.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityLabel="Back to chats">
           <Text style={st.backT}>←</Text>
-        </Pressable>
+        </Tap>
         <View style={[st.gi, { backgroundColor: HUES[h % HUES.length] }]}>
           <Text style={st.giT}>{c.name.trim()[0].toUpperCase()}</Text>
         </View>
-        <Pressable style={{ flex: 1, minWidth: 0 }} onPress={openInfo} accessibilityRole="button" accessibilityLabel={'Chat info: ' + c.name}>
+        <Tap style={{ flex: 1, minWidth: 0 }} onPress={openInfo} accessibilityRole="button" accessibilityLabel={'Chat info: ' + c.name}>
           <Text style={st.h2} numberOfLines={1}>{c.name}</Text>
           <Text style={st.sub} numberOfLines={1}>
             {n} member{n === 1 ? '' : 's'} · {off ? 'anon off' : n < MIN ? `${MIN - n} more to unlock anon` : 'anon unlocked'}
             {c.here ? <Text style={{ color: C.o2 }}>{`  ● ${c.here} here now`}</Text> : null}
           </Text>
-        </Pressable>
-        <Pressable style={[st.ghost, { width: 40, paddingHorizontal: 0, alignItems: 'center' }]} onPress={() => (setMenu(false), setAdding(true))} accessibilityLabel="Add people">
+        </Tap>
+        <Tap style={[st.ghost, { width: 40, paddingHorizontal: 0, alignItems: 'center' }]} onPress={() => (setMenu(false), setAdding(true))} accessibilityLabel="Add people">
           <InviteIcon />
-        </Pressable>
-        <Pressable style={[st.ghost, { width: 40, paddingHorizontal: 0 }]} onPress={() => setMenu(!menu)} accessibilityLabel="Chat options" accessibilityState={{ expanded: menu }}>
+        </Tap>
+        <Tap style={[st.ghost, { width: 40, paddingHorizontal: 0 }]} onPress={() => setMenu(!menu)} accessibilityLabel="Chat options" accessibilityState={{ expanded: menu }}>
           <Text style={st.ghostT}>⋯</Text>
-        </Pressable>
+        </Tap>
       </View>
       {menu ? (
         <View style={[st.pMenu, st.cMenu, { top: ins.top + 62 }]} accessibilityRole="menu">
-          <Pressable style={st.pItem} onPress={() => (setMenu(false), setTest(!state.test))} accessibilityRole="menuitem" accessibilityState={{ checked: state.test }}>
+          <Tap style={st.pItem} onPress={() => (setMenu(false), setTest(!state.test))} accessibilityRole="menuitem" accessibilityState={{ checked: state.test }}>
             <Text style={st.ghostT}>Test mode: {state.test ? 'on' : 'off'}</Text>
-          </Pressable>
-          <Pressable style={st.pItem} onPress={() => (setMenu(false), setAdding(true))} accessibilityRole="menuitem">
+          </Tap>
+          <Tap style={st.pItem} onPress={() => (setMenu(false), setAdding(true))} accessibilityRole="menuitem">
             <Text style={st.ghostT}>Add people</Text>
-          </Pressable>
-          <Pressable style={st.pItem} onPress={openInfo} accessibilityRole="menuitem">
+          </Tap>
+          <Tap style={st.pItem} onPress={openInfo} accessibilityRole="menuitem">
             <Text style={st.ghostT}>Chat info</Text>
-          </Pressable>
+          </Tap>
         </View>
       ) : null}
 
       <Modal visible={info} transparent animationType="fade" onRequestClose={() => setInfo(false)}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <Pressable style={st.iSheet} onPress={() => setInfo(false)}>
-            <Pressable style={st.iBox} onPress={() => {}} accessibilityLabel="Chat info">
+          <Tap style={st.iSheet} onPress={() => setInfo(false)}>
+            <Tap flat style={st.iBox} onPress={() => {}} accessibilityLabel="Chat info">
               <View style={[st.gi, { width: 56, height: 56, borderRadius: 18, backgroundColor: HUES[h % HUES.length] }]}>
                 <Text style={[st.giT, { fontSize: 24 }]}>{c.name.trim()[0].toUpperCase()}</Text>
               </View>
@@ -268,10 +269,10 @@ function ChatScreen() {
               <Text style={[st.hint, { fontSize: 12 }]} accessibilityLabel="Storage">{`${all.length} message${all.length === 1 ? '' : 's'} · stored in ${docCount(id)} doc${docCount(id) === 1 ? '' : 's'}`}</Text>
               <View style={st.mList} accessibilityLabel="Members">
                 <Text style={st.mH}>{ppl.length ? `Members · ${ppl.length}` : 'Members'}</Text>
-                <Pressable style={({ pressed }) => [st.mRow, pressed && { backgroundColor: C.soft }]} onPress={() => (setInfo(false), setAdding(true))} accessibilityRole="button" accessibilityLabel="Add people">
+                <Tap style={({ pressed }) => [st.mRow, pressed && { backgroundColor: C.soft }]} onPress={() => (setInfo(false), setAdding(true))} accessibilityRole="button" accessibilityLabel="Add people">
                   <View style={st.mAdd}><Text style={st.mAddT}>+</Text></View>
                   <Text style={[st.mName, { color: C.o2, fontFamily: F[700] }]}>Add people</Text>
-                </Pressable>
+                </Tap>
                 {ppl.length ? (
                   <ScrollView style={{ maxHeight: 180 }}>
                     {ppl.map((u) => (
@@ -288,9 +289,9 @@ function ChatScreen() {
               {ren !== null ? (
                 <View style={[st.pRow, { alignSelf: 'stretch' }]}>
                   <TextInput style={[st.pIn, { flex: 1 }]} value={ren} onChangeText={setRen} maxLength={40} autoFocus accessibilityLabel="Chat name" placeholderTextColor={C.mut} />
-                  <Pressable style={[st.pri, { flex: 0, paddingHorizontal: 18 }]} onPress={() => (renameChat(id, ren) ? (setRen(null), flash('Chat renamed')) : flash('Add a name'))}>
+                  <Tap style={[st.pri, { flex: 0, paddingHorizontal: 18 }]} onPress={() => (renameChat(id, ren) ? (setRen(null), flash('Chat renamed')) : flash('Add a name'))}>
                     <Text style={st.priT}>Save</Text>
-                  </Pressable>
+                  </Tap>
                 </View>
               ) : null}
               {reps ? (
@@ -307,17 +308,17 @@ function ChatScreen() {
                               {m.reports} report{m.reports === 1 ? '' : 's'} · {m.mode === 'anon' ? m.alias : m.name || 'someone'} · {ago(m.ts)}
                             </Text>
                             <View style={st.repBtns}>
-                              <Pressable style={st.repPri} onPress={() => (delMsg(id, m.id), flash('Message removed'))}>
+                              <Tap style={st.repPri} onPress={() => (delMsg(id, m.id), flash('Message removed'))}>
                                 <Text style={[st.priT, { fontSize: 13 }]}>Delete</Text>
-                              </Pressable>
+                              </Tap>
                               {m.mode === 'anon' && m.aid ? (
-                                <Pressable style={st.repOut} onPress={() => (muteAlias(id, m.aid!, !mt), flash((m.alias || '') + (mt ? ' unmuted' : ' muted')))}>
+                                <Tap style={st.repOut} onPress={() => (muteAlias(id, m.aid!, !mt), flash((m.alias || '') + (mt ? ' unmuted' : ' muted')))}>
                                   <Text style={[st.outT, { fontSize: 13 }]}>{mt ? 'Unmute ' : 'Mute '}{m.alias}</Text>
-                                </Pressable>
+                                </Tap>
                               ) : null}
-                              <Pressable style={st.repGhost} onPress={() => (dismissReport(id, m.id), flash('Report dismissed'))}>
+                              <Tap style={st.repGhost} onPress={() => (dismissReport(id, m.id), flash('Report dismissed'))}>
                                 <Text style={[st.ghostT, { fontSize: 13 }]}>Dismiss</Text>
-                              </Pressable>
+                              </Tap>
                             </View>
                           </View>
                         );
@@ -326,50 +327,50 @@ function ChatScreen() {
                       <Text style={st.jP}>No open reports. Nice and kind in here.</Text>
                     )}
                   </ScrollView>
-                  <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setReps(false)}>
+                  <Tap style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setReps(false)}>
                     <Text style={st.ghostT}>Back</Text>
-                  </Pressable>
+                  </Tap>
                 </>
               ) : leaving && me ? (
                 <>
                   <Text style={st.jP}>{own ? 'You created this chat. If you leave, nobody can rename it or remove messages' + (off ? '.' : `, and ${me.alias} is gone for good.`) : off ? 'You can be added back by anyone in the chat.' : `${me.alias} is gone for good. If you rejoin you get a new secret name.`}</Text>
-                  <Pressable style={[st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={doLeave}>
+                  <Tap style={[st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={doLeave}>
                     <Text style={st.priT}>Leave {c.name}</Text>
-                  </Pressable>
-                  <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setLeaving(false)}>
+                  </Tap>
+                  <Tap style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setLeaving(false)}>
                     <Text style={st.ghostT}>Cancel</Text>
-                  </Pressable>
+                  </Tap>
                 </>
               ) : (
                 <>
                   {own ? (
-                    <Pressable style={[st.out, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setRen(null), setReps(true))} accessibilityLabel={`Reports, ${reported.length} open`}>
+                    <Tap style={[st.out, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setRen(null), setReps(true))} accessibilityLabel={`Reports, ${reported.length} open`}>
                       <Text style={st.outT}>Reports{reported.length ? ` (${reported.length})` : ''}</Text>
-                    </Pressable>
+                    </Tap>
                   ) : null}
                   {own ? (
-                    <Pressable style={[st.out, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setRen(ren === null ? c.name : null)}>
+                    <Tap style={[st.out, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setRen(ren === null ? c.name : null)}>
                       <Text style={st.outT}>Rename chat</Text>
-                    </Pressable>
+                    </Tap>
                   ) : null}
                   {me ? (
-                    <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setRen(null), setLeaving(true))}>
+                    <Tap style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setRen(null), setLeaving(true))}>
                       <Text style={[st.ghostT, { color: C.o2 }]}>Leave chat</Text>
-                    </Pressable>
+                    </Tap>
                   ) : null}
-                  <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setInfo(false)}>
+                  <Tap style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setInfo(false)}>
                     <Text style={st.ghostT}>Done</Text>
-                  </Pressable>
+                  </Tap>
                 </>
               )}
-            </Pressable>
-          </Pressable>
+            </Tap>
+          </Tap>
         </KeyboardAvoidingView>
       </Modal>
 
       <Modal visible={adding} transparent animationType="fade" onRequestClose={() => setAdding(false)}>
-        <Pressable style={st.iSheet} onPress={() => setAdding(false)}>
-          <Pressable style={[st.iBox, { alignItems: 'stretch' }]} onPress={() => {}} accessibilityLabel="Add people">
+        <Tap style={st.iSheet} onPress={() => setAdding(false)}>
+          <Tap flat style={[st.iBox, { alignItems: 'stretch' }]} onPress={() => {}} accessibilityLabel="Add people">
             {adding ? (
               <NewChat
                 addTo={id}
@@ -381,25 +382,25 @@ function ChatScreen() {
                 }}
               />
             ) : null}
-          </Pressable>
-        </Pressable>
+          </Tap>
+        </Tap>
       </Modal>
 
       <Modal visible={!!rep} transparent animationType="fade" onRequestClose={() => setRep(null)}>
-        <Pressable style={st.iSheet} onPress={() => setRep(null)}>
-          <Pressable style={st.iBox} onPress={() => {}} accessibilityLabel="Message options">
+        <Tap style={st.iSheet} onPress={() => setRep(null)}>
+          <Tap flat style={st.iBox} onPress={() => {}} accessibilityLabel="Message options">
             <View style={st.rxPick}>
               {RX.map((e) => (
-                <Pressable key={e} style={st.rxP} accessibilityLabel={'React ' + e} onPress={() => (rep && react(id, rep.id, e), setRep(null))}>
+                <Tap haptic="thud" key={e} style={st.rxP} accessibilityLabel={'React ' + e} onPress={() => (rep && react(id, rep.id, e), setRep(null))}>
                   <Text style={{ fontSize: 26 }}>{e}</Text>
-                </Pressable>
+                </Tap>
               ))}
             </View>
             <Text style={st.jH}>{own ? 'Message options' : repMine ? 'React' : 'Report message?'}</Text>
             <Text style={st.jP}>{own ? 'You created this chat, so you can remove any message for everyone.' : repMine ? 'Reactions show counts only, never who.' : "The chat creator will review it. The sender won't know it was you."}</Text>
             <Text style={st.rQuote} numberOfLines={4}>{(rep ? preview(rep) : '').slice(0, 200) || '(no text)'}</Text>
             {own ? (
-              <Pressable
+              <Tap
                 style={[st.pri, { alignSelf: 'stretch', flex: 0 }]}
                 onPress={() => {
                   if (rep) delMsg(id, rep.id);
@@ -407,10 +408,10 @@ function ChatScreen() {
                   flash('Message removed');
                 }}>
                 <Text style={st.priT}>Delete for everyone</Text>
-              </Pressable>
+              </Tap>
             ) : null}
             {own && !repMine && rep?.mode === 'anon' && rep.aid ? (
-              <Pressable
+              <Tap
                 style={[st.out, { alignSelf: 'stretch', flex: 0 }]}
                 onPress={() => {
                   if (rep?.aid) muteAlias(id, rep.aid, !repMuted);
@@ -418,10 +419,10 @@ function ChatScreen() {
                   flash(`${rep?.alias} ${repMuted ? 'unmuted' : 'muted'}`);
                 }}>
                 <Text style={st.outT}>{(repMuted ? 'Unmute ' : 'Mute ') + rep.alias}</Text>
-              </Pressable>
+              </Tap>
             ) : null}
             {repMine ? null : (
-              <Pressable
+              <Tap
                 style={[own ? st.out : st.pri, { alignSelf: 'stretch', flex: 0 }]}
                 onPress={() => {
                   if (rep) report(id, rep.ts, rep.id);
@@ -429,21 +430,21 @@ function ChatScreen() {
                   flash('Reported. Thanks for keeping it kind.');
                 }}>
                 <Text style={own ? st.outT : st.priT}>Report</Text>
-              </Pressable>
+              </Tap>
             )}
-            <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setRep(null)}>
+            <Tap style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setRep(null)}>
               <Text style={st.ghostT}>Cancel</Text>
-            </Pressable>
-          </Pressable>
-        </Pressable>
+            </Tap>
+          </Tap>
+        </Tap>
       </Modal>
 
       <ChatEventSheet open={!!evPick} pre={evPick?.pre} canAnon={open} off={off} onClose={() => setEvPick(null)} onSend={postEvent} onNew={() => (setEvPick(null), setNewEv(dkey(Date.now())))} />
       <NewEvent day={newEv} onClose={() => setNewEv(null)} onDone={(_start, msg) => { setNewEv(null); setEvPick({ pre: lastEv }); flash(msg); }} flash={flash} />
       <Modal visible={!!poll} transparent animationType="fade" onRequestClose={() => setPoll(null)}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <Pressable style={st.iSheet} onPress={() => setPoll(null)}>
-            <Pressable style={[st.iBox, { alignItems: 'stretch' }]} onPress={() => {}} accessibilityLabel="New poll">
+          <Tap style={st.iSheet} onPress={() => setPoll(null)}>
+            <Tap flat style={[st.iBox, { alignItems: 'stretch' }]} onPress={() => {}} accessibilityLabel="New poll">
               <Text style={[st.jH, { textAlign: 'left' }]}>New poll</Text>
               <Text style={[st.jP, { textAlign: 'left' }]}>Votes will show counts only, never who.</Text>
               <TextInput style={st.pIn} value={poll?.q || ''} onChangeText={(q) => poll && setPoll({ ...poll, q })} placeholder="Ask a question" placeholderTextColor={C.mut} maxLength={140} autoFocus accessibilityLabel="Poll question" />
@@ -458,42 +459,42 @@ function ChatScreen() {
                     maxLength={60}
                     accessibilityLabel={'Option ' + (i + 1)}
                   />
-                  <Pressable
+                  <Tap
                     style={[st.pX, poll!.opts.length <= 2 && { opacity: 0.4 }]}
                     disabled={poll!.opts.length <= 2}
                     onPress={() => poll && setPoll({ ...poll, opts: poll.opts.filter((_, j) => j !== i) })}
                     accessibilityLabel="Remove option">
                     <Text style={st.ghostT}>×</Text>
-                  </Pressable>
+                  </Tap>
                 </View>
               ))}
               {poll && poll.opts.length < 4 ? (
-                <Pressable onPress={() => setPoll({ ...poll, opts: [...poll.opts, ''] })} style={{ alignSelf: 'center', padding: 6 }}>
+                <Tap onPress={() => setPoll({ ...poll, opts: [...poll.opts, ''] })} style={{ alignSelf: 'center', padding: 6 }}>
                   <Text style={st.linkT}>+ Add option</Text>
-                </Pressable>
+                </Tap>
               ) : null}
               {off ? (
                 <>
                   <Text style={[st.hint, { fontSize: 12 }]}>Anonymous messages are off here, so the poll shows your name. Votes stay anonymous.</Text>
-                  <Pressable style={[st.pri, { flex: 0 }]} onPress={() => postPoll('named')} accessibilityLabel="Send poll">
+                  <Tap haptic="thud" style={[st.pri, { flex: 0 }]} onPress={() => postPoll('named')} accessibilityLabel="Send poll">
                     <Text style={st.priT}>Send poll</Text>
-                  </Pressable>
+                  </Tap>
                 </>
               ) : (
               <View style={st.btns}>
-                <Pressable style={[st.pri, !open && { opacity: 0.45 }]} disabled={!open} onPress={() => postPoll('anon')}>
+                <Tap style={[st.pri, !open && { opacity: 0.45 }]} disabled={!open} onPress={() => postPoll('anon')}>
                   <Text style={st.priT}>Send as Anon</Text>
-                </Pressable>
-                <Pressable style={st.out} onPress={() => postPoll('named')}>
+                </Tap>
+                <Tap style={st.out} onPress={() => postPoll('named')}>
                   <Text style={st.outT}>Send as me</Text>
-                </Pressable>
+                </Tap>
               </View>
               )}
-              <Pressable style={[st.jGhost, { flex: 0 }]} onPress={() => setPoll(null)}>
+              <Tap style={[st.jGhost, { flex: 0 }]} onPress={() => setPoll(null)}>
                 <Text style={st.ghostT}>Cancel</Text>
-              </Pressable>
-            </Pressable>
-          </Pressable>
+              </Tap>
+            </Tap>
+          </Tap>
         </KeyboardAvoidingView>
       </Modal>
 
@@ -532,23 +533,23 @@ function ChatScreen() {
             )}
             {!off && leftOut ? (
             <View style={[st.btns, { alignSelf: 'stretch', marginTop: 8 }]}>
-              <Pressable style={st.jGhost} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
+              <Tap style={st.jGhost} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
                 <Text style={st.ghostT}>Not now</Text>
-              </Pressable>
-              <Pressable style={st.pri} onPress={() => setNoAnon(false)} accessibilityLabel="Include me in anonymous chats">
+              </Tap>
+              <Tap style={st.pri} onPress={() => setNoAnon(false)} accessibilityLabel="Include me in anonymous chats">
                 <Text style={st.priT}>Include me</Text>
-              </Pressable>
+              </Tap>
             </View>
             ) : (
             <View style={[st.btns, { alignSelf: 'stretch', marginTop: 8 }]}>
               {off ? null : (
-              <Pressable style={st.jGhost} onPress={() => setR(roll())}>
+              <Tap style={st.jGhost} onPress={() => setR(roll())}>
                 <Text style={st.ghostT}>Reroll</Text>
-              </Pressable>
+              </Tap>
               )}
-              <Pressable style={st.pri} onPress={() => joinChat(id, r)}>
+              <Tap style={st.pri} onPress={() => joinChat(id, r)}>
                 <Text style={st.priT}>Join chat</Text>
-              </Pressable>
+              </Tap>
             </View>
             )}
           </View>
@@ -590,9 +591,9 @@ function ChatScreen() {
         ListHeaderComponent={
           shown.length ? (
             more ? (
-              <Pressable style={st.earlier} onPress={loadEarlier} accessibilityRole="button" accessibilityLabel="Load earlier messages">
+              <Tap style={st.earlier} onPress={loadEarlier} accessibilityRole="button" accessibilityLabel="Load earlier messages">
                 <Text style={st.earlierT}>Load earlier messages</Text>
-              </Pressable>
+              </Tap>
             ) : (
               <Text style={st.start}>This is the start of {c.name}</Text>
             )
@@ -628,7 +629,7 @@ function ChatScreen() {
                   {m.mode === 'named' ? <Text style={st.namedTag}> named </Text> : null}
                   {mu ? <Text style={st.mutedTag}> muted </Text> : null} · {ago(m.ts)}
                 </Text>
-                <Pressable
+                <Tap
                   style={isCard(m) ? [st.card, mine && st.cardMe, m.type === 'event' && st.evCard] : [st.b, mine && st.bMe]}
                   onLongPress={() => setRep(m)}
                   delayLongPress={350}
@@ -641,15 +642,15 @@ function ChatScreen() {
                     ev: (x) => <EventCard id={x.ev || ''} title={x.title} onOpen={showEvent} flash={flash} />,
                     link: (eid) => <LinkCard id={eid} onOpen={showEvent} />,
                   })}
-                </Pressable>
+                </Tap>
                 {RX.some((e) => (m.rx?.[e] || 0) > 0) ? (
                   <View style={[st.rxs, mine && { justifyContent: 'flex-end' }]}>
                     {RX.filter((e) => (m.rx?.[e] || 0) > 0).map((e) => {
                       const on = myRx[id + '/' + m.id] === e;
                       return (
-                        <Pressable key={e} style={[st.rx, on && st.rxOn]} onPress={() => react(id, m.id, e)} accessibilityLabel={`${e} ${m.rx![e]}`}>
+                        <Tap haptic="thud" key={e} style={[st.rx, on && st.rxOn]} onPress={() => react(id, m.id, e)} accessibilityLabel={`${e} ${m.rx![e]}`}>
                           <Text style={[st.rxT, on && { color: C.o }]}>{e + ' ' + m.rx![e]}</Text>
-                        </Pressable>
+                        </Tap>
                       );
                     })}
                   </View>
@@ -660,13 +661,13 @@ function ChatScreen() {
         })())}
       />
       {away || fresh ? (
-        <Pressable
+        <Tap
           style={st.jump}
           onPress={() => (setFresh(0), list.current?.scrollToEnd({ animated: true }))}
           accessibilityRole="button"
           accessibilityLabel={fresh ? `${fresh} new messages, jump to latest` : 'Jump to latest'}>
           <Text style={st.jumpT}>{fresh ? `↓ ${fresh} new message${fresh === 1 ? '' : 's'}` : '↓ Latest'}</Text>
-        </Pressable>
+        </Tap>
       ) : null}
       </View>
 
@@ -694,37 +695,37 @@ function ChatScreen() {
               </Text>
             </>
           )}
-          <Pressable onPress={() => setNameEd(state.myName)} accessibilityRole="button" hitSlop={8} style={{ marginLeft: 'auto' }}>
+          <Tap onPress={() => setNameEd(state.myName)} accessibilityRole="button" hitSlop={8} style={{ marginLeft: 'auto' }}>
             <Text style={[st.linkT, { fontSize: 13 }]}>{state.myName ? 'Change name' : 'Set your name'}</Text>
-          </Pressable>
+          </Tap>
         </View>
         {plus ? (
           <View style={st.pMenu} accessibilityRole="menu">
-            <Pressable style={st.pItem} onPress={() => (setPlus(false), setPoll({ q: '', opts: ['', ''] }))} accessibilityRole="menuitem">
+            <Tap style={st.pItem} onPress={() => (setPlus(false), setPoll({ q: '', opts: ['', ''] }))} accessibilityRole="menuitem">
               <Text style={st.ghostT}>📊  Poll</Text>
-            </Pressable>
-            <Pressable style={st.pItem} onPress={() => (setPlus(false), setEvPick({}))} accessibilityRole="menuitem">
+            </Tap>
+            <Tap style={st.pItem} onPress={() => (setPlus(false), setEvPick({}))} accessibilityRole="menuitem">
               <Text style={st.ghostT}>📅  Event</Text>
-            </Pressable>
+            </Tap>
           </View>
         ) : null}
         <View style={st.tRow}>
-        <Pressable style={st.plus} onPress={() => setPlus(!plus)} accessibilityLabel="More: poll or event" accessibilityState={{ expanded: plus }}>
+        <Tap style={st.plus} onPress={() => setPlus(!plus)} accessibilityLabel="More: poll or event" accessibilityState={{ expanded: plus }}>
           <Text style={st.plusT}>+</Text>
-        </Pressable>
+        </Tap>
         <TextInput style={[st.input, { flex: 1, minWidth: 0 }]} value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={C.mut} multiline maxLength={1000} />
         {/* Both send buttons stay on the composer row; short labels, full names for VoiceOver. */}
         {off ? (
-        <Pressable style={[st.pri, st.sendSm]} onPress={() => go('named')} accessibilityLabel="Send">
+        <Tap haptic="thud" style={[st.pri, st.sendSm]} onPress={() => go('named')} accessibilityLabel="Send">
           <Text style={st.priT}>Send</Text>
-        </Pressable>
+        </Tap>
         ) : (<>
-        <Pressable style={[st.pri, st.sendSm, !open && { opacity: 0.45 }]} disabled={!open} onPress={() => go('anon')} accessibilityLabel="Send as Anon" accessibilityState={{ disabled: !open }}>
+        <Tap haptic="thud" style={[st.pri, st.sendSm, !open && { opacity: 0.45 }]} disabled={!open} onPress={() => go('anon')} accessibilityLabel="Send as Anon" accessibilityState={{ disabled: !open }}>
           <Text style={st.priT}>Anon</Text>
-        </Pressable>
-        <Pressable style={[st.out, st.sendSm]} onPress={() => go('named')} accessibilityLabel="Send as me">
+        </Tap>
+        <Tap haptic="thud" style={[st.out, st.sendSm]} onPress={() => go('named')} accessibilityLabel="Send as me">
           <Text style={st.outT}>Me</Text>
-        </Pressable>
+        </Tap>
         </>)}
         </View>
         <View style={st.hintRow}>
@@ -736,9 +737,9 @@ function ChatScreen() {
               : `Anon unlocks at ${MIN} (${n} now).`}
           </Text>
           {!open && !off ? (
-            <Pressable onPress={() => setTest(true)} accessibilityRole="button" hitSlop={8}>
+            <Tap onPress={() => setTest(true)} accessibilityRole="button" hitSlop={8}>
               <Text style={[st.linkT, { fontSize: 12 }]}>Try it now (test mode)</Text>
-            </Pressable>
+            </Tap>
           ) : null}
         </View>
       </View>
@@ -746,21 +747,21 @@ function ChatScreen() {
       )}
       <Modal visible={nameEd !== null} transparent animationType="fade" onRequestClose={() => setNameEd(null)}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <Pressable style={st.iSheet} onPress={() => setNameEd(null)}>
-            <Pressable style={[st.iBox, { alignItems: 'stretch' }]} onPress={() => {}} accessibilityLabel="Your name">
+          <Tap style={st.iSheet} onPress={() => setNameEd(null)}>
+            <Tap flat style={[st.iBox, { alignItems: 'stretch' }]} onPress={() => {}} accessibilityLabel="Your name">
               <Text style={[st.h2, { textAlign: 'center' }]}>{state.myName ? 'Change your name' : 'Set your name'}</Text>
               <Text style={[st.hint, { fontSize: 13, textAlign: 'center' }]}>Shown only on messages you send as yourself. Anon messages never show it.</Text>
               <TextInput style={st.pIn} value={nameEd || ''} onChangeText={setNameEd} maxLength={24} autoFocus placeholder="First name" placeholderTextColor={C.mut} accessibilityLabel="First name" returnKeyType="done"
                 onSubmitEditing={() => { const v = (nameEd || '').trim(); if (v) (setName(v), setNameEd(null), flash('Name saved')); }} />
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Pressable style={st.out} onPress={() => setNameEd(null)}><Text style={st.outT}>Cancel</Text></Pressable>
-                <Pressable style={[st.pri, !(nameEd || '').trim() && { opacity: 0.45 }]} disabled={!(nameEd || '').trim()}
+                <Tap style={st.out} onPress={() => setNameEd(null)}><Text style={st.outT}>Cancel</Text></Tap>
+                <Tap style={[st.pri, !(nameEd || '').trim() && { opacity: 0.45 }]} disabled={!(nameEd || '').trim()}
                   onPress={() => { setName((nameEd || '').trim()); setNameEd(null); flash('Name saved'); }}>
                   <Text style={st.priT}>Save</Text>
-                </Pressable>
+                </Tap>
               </View>
-            </Pressable>
-          </Pressable>
+            </Tap>
+          </Tap>
         </KeyboardAvoidingView>
       </Modal>
       {toast ? (

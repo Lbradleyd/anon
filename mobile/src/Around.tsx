@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Tap } from '@/Tap';
 import { C, F, themed } from './theme';
 import { dkey, type Trip } from './data';
 import { NameAv } from './Avatar';
@@ -53,7 +54,7 @@ export function AroundSec({ onAway, Del }: { onAway: () => void; Del: (p: { t: T
     <View>
       <View style={s.head}>
         <Text style={s.h}>Who's around</Text>
-        <Pressable style={s.away} onPress={onAway} accessibilityRole="button"><Text style={s.awayT}>✈️ I'm away</Text></Pressable>
+        <Tap style={s.away} onPress={onAway} accessibilityRole="button"><Text style={s.awayT}>✈️ I'm away</Text></Tap>
       </View>
       <View style={s.sum}>
         <View style={s.pill}><Text style={s.pillT}>{rows.length - out} in town</Text></View>

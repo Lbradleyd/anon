@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Modal, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/Tap';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R, themed } from './theme';
 import { ago, dkey, evIdIn, store, type Cal, type Circle, type Ev, type Post, type Trip } from './data';
@@ -24,7 +25,7 @@ function PostRow({ p, onOpen, onReport, onMake, flash }: { p: Post; onOpen: () =
   const rn = p.replies || 0;
   const rep = !!reportedPosts[p.id];
   return (
-    <Pressable style={st.post} onPress={onOpen} accessibilityLabel={`Post. ${rn} repl${rn === 1 ? 'y' : 'ies'}. Open replies`}>
+    <Tap style={st.post} onPress={onOpen} accessibilityLabel={`Post. ${rn} repl${rn === 1 ? 'y' : 'ies'}. Open replies`}>
       {anon ? (
         <Avatar seed={p.seed || 0} size={42} />
       ) : (
@@ -42,16 +43,16 @@ function PostRow({ p, onOpen, onReport, onMake, flash }: { p: Post; onOpen: () =
         {p.event ? <EventChip id={p.event} flash={flash} /> : null}
         {!p.event && evIdIn(p.text) ? <LinkCard id={evIdIn(p.text)!} /> : null}
         <View style={st.acts}>
-          <Pressable style={st.act} onPress={() => likePost(p.id)} accessibilityRole="button" accessibilityState={{ selected: lk }} accessibilityLabel={`Like. ${p.likes} like${p.likes === 1 ? '' : 's'}`}>
+          <Tap haptic="thud" style={st.act} onPress={() => likePost(p.id)} accessibilityRole="button" accessibilityState={{ selected: lk }} accessibilityLabel={`Like. ${p.likes} like${p.likes === 1 ? '' : 's'}`}>
             <Text style={[st.heart, lk && { color: C.o2 }]}>{lk ? '♥' : '♡'}</Text>
             <Text style={[st.actT, lk && { color: C.o2 }]}>{p.likes}</Text>
-          </Pressable>
-          <Pressable style={st.act} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Reply. ${rn} repl${rn === 1 ? 'y' : 'ies'}`}>
+          </Tap>
+          <Tap style={st.act} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Reply. ${rn} repl${rn === 1 ? 'y' : 'ies'}`}>
             <ReplyIcon color={C.mut} />
             <Text style={st.actT}>{rn}</Text>
-          </Pressable>
+          </Tap>
           {p.mine ? (
-            <Pressable
+            <Tap
               style={st.act}
               accessibilityRole="button"
               onPress={() => {
@@ -61,15 +62,15 @@ function PostRow({ p, onOpen, onReport, onMake, flash }: { p: Post; onOpen: () =
                 } else delPost(p.id);
               }}>
               <Text style={[st.actT, sure && { color: C.o2 }]}>{sure ? 'Tap again to delete' : 'Delete'}</Text>
-            </Pressable>
+            </Tap>
           ) : (
-            <Pressable style={st.act} onPress={rep ? undefined : onReport} disabled={rep} accessibilityRole="button">
+            <Tap style={st.act} onPress={rep ? undefined : onReport} disabled={rep} accessibilityRole="button">
               <Text style={st.actT}>{rep ? 'Reported' : 'Report'}</Text>
-            </Pressable>
+            </Tap>
           )}
         </View>
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -115,7 +116,7 @@ function HomePlan({ x }: { x: Plan }) {
     sub = (n ? n + ' busy day' + (n > 1 ? 's' : '') + ' ahead' : 'Free on every day shared') + ' · Busy only, never the plan';
   }
   return (
-    <Pressable style={st.hplan} onPress={() => S.openDay(x.day)} accessibilityRole="button" accessibilityLabel={`${who}${rest}. Open Calendar on ${fmtDay(x.day)}`}>
+    <Tap style={st.hplan} onPress={() => S.openDay(x.day)} accessibilityRole="button" accessibilityLabel={`${who}${rest}. Open Calendar on ${fmtDay(x.day)}`}>
       <Text style={{ fontSize: 22 }}>{ic}</Text>
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <Text style={st.hps} numberOfLines={1}>Plans · {CIRC[circ]} · {ago(x.ts)}</Text>
@@ -123,7 +124,7 @@ function HomePlan({ x }: { x: Plan }) {
         <Text style={st.hps} numberOfLines={1}>{sub}</Text>
       </View>
       <Text style={st.hpa}>›</Text>
-    </Pressable>
+    </Tap>
   );
 }
 type Item = { t: 'p'; p: Post } | { t: 'e'; e: Ev } | { t: 'l'; l: Plan };
@@ -134,25 +135,25 @@ const CDESC: Record<Circle, string> = { friends: 'Your close people. The default
 function AudSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={st.sheet} onPress={onClose}>
-        <Pressable style={st.box} onPress={() => {}}>
+      <Tap flat style={st.sheet} onPress={onClose}>
+        <Tap flat style={st.box} onPress={() => {}}>
           <Text style={st.sh}>Posting to</Text>
           <Text style={st.sp}>Only people in this circle see the post. We'll remember your pick.</Text>
           {(['friends', 'community'] as Circle[]).map((c) => {
             const on = state.aud === c;
             return (
-              <Pressable key={c} style={[st.opt, on && { borderColor: C.o }]} onPress={() => { setAud(c); onClose(); }} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+              <Tap key={c} style={[st.opt, on && { borderColor: C.o }]} onPress={() => { setAud(c); onClose(); }} accessibilityRole="radio" accessibilityState={{ checked: on }}>
                 <View style={{ flex: 1 }}>
                   <Text style={st.optT}>{CIRC[c]}</Text>
                   <Text style={st.optD}>{CDESC[c]}</Text>
                 </View>
                 <Text style={[st.optT, { color: on ? C.o2 : C.mut }]}>{on ? '●' : '○'}</Text>
-              </Pressable>
+              </Tap>
             );
           })}
-          <Pressable style={[st.ghost, { marginTop: 4, alignItems: 'center' }]} onPress={onClose}><Text style={st.ghostT}>Done</Text></Pressable>
-        </Pressable>
-      </Pressable>
+          <Tap style={[st.ghost, { marginTop: 4, alignItems: 'center' }]} onPress={onClose}><Text style={st.ghostT}>Done</Text></Tap>
+        </Tap>
+      </Tap>
     </Modal>
   );
 }
@@ -161,15 +162,15 @@ function AudSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
 function ReportSheet({ p, onClose, onDone }: { p: Post | null; onClose: () => void; onDone: () => void }) {
   return (
     <Modal visible={!!p} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={st.sheet} onPress={onClose}>
-        <Pressable style={st.box} onPress={() => {}}>
+      <Tap flat style={st.sheet} onPress={onClose}>
+        <Tap flat style={st.box} onPress={() => {}}>
           <Text style={st.sh}>Report post?</Text>
           <Text style={st.sp}>It gets flagged for review. Whoever posted it won't know it was you.</Text>
           <Text style={st.quote} numberOfLines={4}>{p?.text || p?.idea?.title}</Text>
-          <Pressable style={[st.pri, { alignItems: 'center' }]} onPress={() => { if (p) reportPost(p.id); onDone(); }} accessibilityRole="button"><Text style={st.priT}>Report</Text></Pressable>
-          <Pressable style={[st.ghost, { marginTop: 8, alignItems: 'center' }]} onPress={onClose} accessibilityRole="button"><Text style={st.ghostT}>Cancel</Text></Pressable>
-        </Pressable>
-      </Pressable>
+          <Tap style={[st.pri, { alignItems: 'center' }]} onPress={() => { if (p) reportPost(p.id); onDone(); }} accessibilityRole="button"><Text style={st.priT}>Report</Text></Tap>
+          <Tap style={[st.ghost, { marginTop: 8, alignItems: 'center' }]} onPress={onClose} accessibilityRole="button"><Text style={st.ghostT}>Cancel</Text></Tap>
+        </Tap>
+      </Tap>
     </Modal>
   );
 }
@@ -189,6 +190,7 @@ export function Home() {
   const [ideaOpen, setIdeaOpen] = useState(false);
   const [fromIdea, setFromIdea] = useState<Post | null>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const listRef = useRef<FlatList<Item>>(null);
   const noteT = useRef<ReturnType<typeof setTimeout>>(undefined);
   const flash = (m: string) => {
     setNote(m);
@@ -240,19 +242,9 @@ export function Home() {
     <View>
       <View style={st.head}>
         <Text style={st.brand}>anon</Text>
-        <Pressable accessibilityLabel="Your profile" onPress={() => setProf(true)}>
+        <Tap accessibilityLabel="Your profile" onPress={() => setProf(true)}>
           <Initial size={40} />
-        </Pressable>
-      </View>
-      <View style={st.chips} accessibilityLabel="Show posts from">
-        {chips.map(([k, l]) => {
-          const on = state.circle === k;
-          return (
-            <Pressable key={k} style={[st.chip, on && { backgroundColor: C.o }]} onPress={() => setCircle(k)} accessibilityRole="button" accessibilityState={{ selected: on }}>
-              <Text style={[st.chipT, on && { color: '#fff' }]}>{l}</Text>
-            </Pressable>
-          );
-        })}
+        </Tap>
       </View>
       <View style={st.comp}>
         <TextInput
@@ -268,23 +260,23 @@ export function Home() {
         />
         {ev ? <EventChip id={ev} onRemove={() => setEv(null)} /> : null}
         <View style={st.crow}>
-          <Pressable style={st.aud} onPress={() => setAudOpen(true)} accessibilityRole="button" accessibilityLabel={`Posting to ${CIRC[state.aud]}. Tap to choose circle`}>
+          <Tap style={st.aud} onPress={() => setAudOpen(true)} accessibilityRole="button" accessibilityLabel={`Posting to ${CIRC[state.aud]}. Tap to choose circle`}>
             <Text style={st.audT}>To: {CIRC[state.aud]} ▾</Text>
-          </Pressable>
-          <Pressable style={st.aud} onPress={() => setAttach(true)} accessibilityRole="button" accessibilityLabel={ev ? 'Change attached event' : 'Attach event'}>
+          </Tap>
+          <Tap style={st.aud} onPress={() => setAttach(true)} accessibilityRole="button" accessibilityLabel={ev ? 'Change attached event' : 'Attach event'}>
             <Text style={st.audT}>📅 {ev ? 'Change' : 'Event'}</Text>
-          </Pressable>
-          <Pressable style={st.aud} onPress={() => setIdeaOpen(true)} accessibilityRole="button" accessibilityLabel="Ask Would you go?">
+          </Tap>
+          <Tap style={st.aud} onPress={() => setIdeaOpen(true)} accessibilityRole="button" accessibilityLabel="Ask Would you go?">
             <Text style={st.audT}>🙋 Would you go?</Text>
-          </Pressable>
+          </Tap>
           {text.length > 400 ? <Text style={[st.cnt, text.length > 480 && { color: C.o2 }]}>{MAX - text.length} left</Text> : null}
           <View style={st.btns}>
-            <Pressable style={st.ghost} onPress={() => share('anon')} accessibilityRole="button">
+            <Tap haptic="thud" style={st.ghost} onPress={() => share('anon')} accessibilityRole="button">
               <Text style={st.ghostT}>Post as Anon</Text>
-            </Pressable>
-            <Pressable style={st.pri} onPress={() => share('named')} accessibilityRole="button">
+            </Tap>
+            <Tap haptic="thud" style={st.pri} onPress={() => share('named')} accessibilityRole="button">
               <Text style={st.priT}>Post as me</Text>
-            </Pressable>
+            </Tap>
           </View>
         </View>
         <Text style={st.hint}>{note || 'Anon posts get a fresh secret name and never show yours.'}</Text>
@@ -319,9 +311,10 @@ export function Home() {
       {thread ? <Thread pid={thread} onBack={() => setThread(null)} onProfile={() => setProf(true)} onReport={setRep} /> : <FlatList
         data={items}
         keyExtractor={(x) => (x.t === 'p' ? 'p' + x.p.id : x.t === 'e' ? 'e' + x.e.id : 'l' + (x.l.k === 'trip' ? x.l.tr.id : x.l.c.id))}
+        ref={listRef}
         ListHeaderComponent={header}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 92 }}
+        contentContainerStyle={{ paddingBottom: 20 }}
         renderItem={({ item }) =>
           item.t === 'e' ? (
             <HomeEvent e={item.e} flash={flash} />
@@ -341,6 +334,26 @@ export function Home() {
           />
         }
       />}
+      {thread ? null : (
+        // Thumb dock (Bradley 2026-12-18), like web's #homeDock: Write + whose posts you see, next to the + button.
+        <View style={st.dock}>
+          <View style={st.drow}>
+            <Tap style={st.dnav} onPress={() => { listRef.current?.scrollToOffset({ offset: 0, animated: true }); setTimeout(() => input.current?.focus(), 150); }} accessibilityRole="button" accessibilityLabel="Write a post">
+              <Text style={{ fontSize: 18 }}>✏️</Text>
+            </Tap>
+            <View style={st.seg} accessibilityRole="radiogroup" accessibilityLabel="Show posts from">
+              {chips.map(([k, l]) => {
+                const on = state.circle === k;
+                return (
+                  <Tap key={k} style={[st.segB, on && st.segOn]} onPress={() => setCircle(k)} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+                    <Text style={[st.segT, on && { color: '#fff' }]} numberOfLines={1}>{l}</Text>
+                  </Tap>
+                );
+              })}
+            </View>
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -348,7 +361,13 @@ export function Home() {
 const st = themed(() => StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10 },
   brand: { fontSize: 32, fontFamily: F[800], color: C.o, letterSpacing: -0.6 },
-  chips: { flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: 12 },
+  dock: { borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.pane, paddingHorizontal: 12, paddingVertical: 8 },
+  drow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 74 },
+  dnav: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  seg: { flex: 1, minWidth: 0, flexDirection: 'row', backgroundColor: C.soft, borderRadius: 999, padding: 3, height: 44 },
+  segB: { flex: 1, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
+  segOn: { backgroundColor: C.o, shadowColor: C.o, shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
+  segT: { fontFamily: F[700], fontSize: 13, color: C.mut },
   chip: { minHeight: 36, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.soft, justifyContent: 'center' },
   chipT: { fontFamily: F[600], fontSize: 14, color: C.ink },
   comp: { marginHorizontal: 16, marginBottom: 14, backgroundColor: C.pane, borderWidth: 1, borderColor: C.line, borderRadius: R, padding: 12, paddingBottom: 10 },

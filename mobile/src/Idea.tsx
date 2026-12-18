@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/Tap';
 import { C, F, R, themed } from './theme';
 import { type Circle, type Post } from './data';
 import { EventChip } from './EventChip';
@@ -19,7 +20,7 @@ export function IdeaBox({ p, onMake, flash }: { p: Post; onMake?: () => void; fl
     const on = pick === k;
     const pct = tot ? Math.round((c * 100) / tot) : 0;
     return (
-      <Pressable
+      <Tap haptic="thud"
         key={k}
         style={[st.opt, on && { borderColor: C.o2 }]}
         onPress={() => { if (ideaVote(p.id, k) === 'yes') flash?.('Counted. Nobody sees who.'); }}
@@ -29,7 +30,7 @@ export function IdeaBox({ p, onMake, flash }: { p: Post; onMake?: () => void; fl
         <View style={[st.bar, { width: `${pct}%` }]} />
         <Text style={[st.optT, on && { fontFamily: F[700] }]}>{(on ? '✓ ' : '') + l}</Text>
         <Text style={st.optN}>{c}</Text>
-      </Pressable>
+      </Tap>
     );
   };
   return (
@@ -51,9 +52,9 @@ export function IdeaBox({ p, onMake, flash }: { p: Post; onMake?: () => void; fl
           <View style={st.foot}>
             <Text style={st.footT}>{y} would go · counts only, never who</Text>
             {p.mine && onMake ? (
-              <Pressable onPress={onMake} accessibilityRole="button" hitSlop={6}>
+              <Tap onPress={onMake} accessibilityRole="button" hitSlop={6}>
                 <Text style={st.make}>Make it an event</Text>
-              </Pressable>
+              </Tap>
             ) : null}
           </View>
         </View>
@@ -81,8 +82,8 @@ export function IdeaSheet({ open, onClose, onDone, flash }: { open: boolean; onC
   };
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={st.sheet} onPress={onClose}>
-        <Pressable style={st.sbox} onPress={() => {}}>
+      <Tap flat style={st.sheet} onPress={onClose}>
+        <Tap flat style={st.sbox} onPress={() => {}}>
           <Text style={st.sh}>Would you go?</Text>
           <Text style={st.sp}>Float an idea to {CIRC[state.aud]}. People tap I'd go or Not for me and see counts, never who. If enough say yes, make it an event.</Text>
           <Text style={st.flab}>Idea</Text>
@@ -92,12 +93,12 @@ export function IdeaSheet({ open, onClose, onDone, flash }: { open: boolean; onC
           <Text style={st.flab}>Where</Text>
           <TextInput style={st.in} value={place} onChangeText={setPlace} maxLength={60} placeholder="Where (optional)" placeholderTextColor={C.mut} />
           <View style={st.btns}>
-            <Pressable style={[st.ghost, { flex: 1 }]} onPress={() => go('anon')} accessibilityRole="button"><Text style={st.ghostT}>Ask as Anon</Text></Pressable>
-            <Pressable style={[st.pri, { flex: 1 }]} onPress={() => go('named')} accessibilityRole="button"><Text style={st.priT}>Ask as me</Text></Pressable>
+            <Tap style={[st.ghost, { flex: 1 }]} onPress={() => go('anon')} accessibilityRole="button"><Text style={st.ghostT}>Ask as Anon</Text></Tap>
+            <Tap style={[st.pri, { flex: 1 }]} onPress={() => go('named')} accessibilityRole="button"><Text style={st.priT}>Ask as me</Text></Tap>
           </View>
           <Text style={st.hint}>Asking as Anon shows a secret name, never yours.</Text>
-        </Pressable>
-      </Pressable>
+        </Tap>
+      </Tap>
     </Modal>
   );
 }

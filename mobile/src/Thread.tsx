@@ -1,5 +1,6 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/Tap';
 import { C, F, R, themed } from './theme';
 import { ago, evIdIn, store, type Post, type Reply } from './data';
 import { Avatar, NameAv, ReplyIcon } from './Avatar';
@@ -24,7 +25,7 @@ function Face({ anon, seed, name, size }: { anon: boolean; seed?: number; name?:
 function Sure({ label, onYes, big }: { label: string; onYes: () => void; big?: boolean }) {
   const [sure, setSure] = useState(false);
   return (
-    <Pressable
+    <Tap
       style={big ? st.act : st.rdel}
       accessibilityRole="button"
       onPress={() => {
@@ -34,7 +35,7 @@ function Sure({ label, onYes, big }: { label: string; onYes: () => void; big?: b
         } else onYes();
       }}>
       <Text style={[big ? st.actT : st.rdelT, sure && { color: C.o2 }]}>{sure ? `Tap again to ${label.toLowerCase()}` : label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -59,9 +60,9 @@ function ReplyRow({ pid, r, opOwn, onReport, flash }: { pid: string; r: Reply; o
           ) : (
             <>
               {opOwn ? <Sure label="Remove" onYes={() => { delReply(pid, r.id); flash('Reply removed'); }} /> : null}
-              <Pressable style={st.rdel} onPress={rep ? undefined : onReport} disabled={rep} accessibilityRole="button">
+              <Tap style={st.rdel} onPress={rep ? undefined : onReport} disabled={rep} accessibilityRole="button">
                 <Text style={[st.rdelT, rep && { opacity: 0.6 }]}>{rep ? 'Reported' : 'Report'}</Text>
-              </Pressable>
+              </Tap>
               {opOwn && r.reports ? <Text style={st.rflag}>⚑ {r.reports} report{r.reports > 1 ? 's' : ''}</Text> : null}
             </>
           )}
@@ -75,15 +76,15 @@ function ReplyRow({ pid, r, opOwn, onReport, flash }: { pid: string; r: Reply; o
 function ReportReply({ r, onClose, onDone }: { r: Reply | null; onClose: () => void; onDone: () => void }) {
   return (
     <Modal visible={!!r} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={st.sheet} onPress={onClose}>
-        <Pressable style={st.box} onPress={() => {}}>
+      <Tap flat style={st.sheet} onPress={onClose}>
+        <Tap flat style={st.box} onPress={() => {}}>
           <Text style={st.sh}>Report reply?</Text>
           <Text style={st.sp}>It gets flagged for review. Whoever wrote it won't know it was you.</Text>
           <Text style={st.quote} numberOfLines={4}>{r?.text}</Text>
-          <Pressable style={[st.pri, { alignItems: 'center' }]} onPress={onDone} accessibilityRole="button"><Text style={st.priT}>Report</Text></Pressable>
-          <Pressable style={[st.ghost, { marginTop: 8, alignItems: 'center' }]} onPress={onClose} accessibilityRole="button"><Text style={st.ghostT}>Cancel</Text></Pressable>
-        </Pressable>
-      </Pressable>
+          <Tap style={[st.pri, { alignItems: 'center' }]} onPress={onDone} accessibilityRole="button"><Text style={st.priT}>Report</Text></Tap>
+          <Tap style={[st.ghost, { marginTop: 8, alignItems: 'center' }]} onPress={onClose} accessibilityRole="button"><Text style={st.ghostT}>Cancel</Text></Tap>
+        </Tap>
+      </Tap>
     </Modal>
   );
 }
@@ -106,7 +107,7 @@ export function Thread({ pid, onBack, onProfile, onReport }: { pid: string; onBa
   if (!p)
     return (
       <View style={{ flex: 1 }}>
-        <Pressable style={st.back} onPress={onBack} accessibilityRole="button"><Text style={st.backT}>‹ Home</Text></Pressable>
+        <Tap flat style={st.back} onPress={onBack} accessibilityRole="button"><Text style={st.backT}>‹ Home</Text></Tap>
         <Empty icon="🫥" title="Post not found" text="It may have been deleted." btn="Back to Home" onPress={onBack} />
       </View>
     );
@@ -129,7 +130,7 @@ export function Thread({ pid, onBack, onProfile, onReport }: { pid: string; onBa
   const head = (
     <View>
       <View style={st.top}>
-        <Pressable style={st.back} onPress={onBack} accessibilityRole="button" accessibilityLabel="Back to Home"><Text style={st.backT}>‹ Home</Text></Pressable>
+        <Tap flat style={st.back} onPress={onBack} accessibilityRole="button" accessibilityLabel="Back to Home"><Text style={st.backT}>‹ Home</Text></Tap>
         <Text style={st.title}>Post</Text>
         <View style={{ width: 70 }} />
       </View>
@@ -148,20 +149,20 @@ export function Thread({ pid, onBack, onProfile, onReport }: { pid: string; onBa
         <Text style={st.counts}>{p.likes} like{p.likes === 1 ? '' : 's'} · {n} repl{n === 1 ? 'y' : 'ies'}</Text>
         {/* Same actions as the post's Home card (web's opActs()). */}
         <View style={st.acts}>
-          <Pressable style={st.act} onPress={() => likePost(pid)} accessibilityRole="button" accessibilityState={{ selected: lk }} accessibilityLabel={lk ? 'Unlike' : 'Like'}>
+          <Tap haptic="thud" style={st.act} onPress={() => likePost(pid)} accessibilityRole="button" accessibilityState={{ selected: lk }} accessibilityLabel={lk ? 'Unlike' : 'Like'}>
             <Text style={[st.heart, lk && { color: C.o2 }]}>{lk ? '♥' : '♡'}</Text>
             <Text style={[st.actT, lk && { color: C.o2 }]}>{lk ? 'Liked' : 'Like'}</Text>
-          </Pressable>
-          <Pressable style={st.act} onPress={() => input.current?.focus()} accessibilityRole="button" accessibilityLabel="Write a reply">
+          </Tap>
+          <Tap style={st.act} onPress={() => input.current?.focus()} accessibilityRole="button" accessibilityLabel="Write a reply">
             <ReplyIcon color={C.mut} />
             <Text style={st.actT}>Reply</Text>
-          </Pressable>
+          </Tap>
           {p.mine ? (
             <Sure big label="Delete" onYes={() => { delPost(pid); onBack(); }} />
           ) : (
-            <Pressable style={st.act} onPress={rep ? undefined : () => onReport(p)} disabled={rep} accessibilityRole="button">
+            <Tap style={st.act} onPress={rep ? undefined : () => onReport(p)} disabled={rep} accessibilityRole="button">
               <Text style={[st.actT, rep && { opacity: 0.6 }]}>{rep ? 'Reported' : 'Report'}</Text>
-            </Pressable>
+            </Tap>
           )}
         </View>
       </View>
@@ -196,8 +197,8 @@ export function Thread({ pid, onBack, onProfile, onReport }: { pid: string; onBa
         <View style={st.row}>
           <Text style={st.hint} numberOfLines={1}>{note || (myA ? `Anon replies here show as ${myA.alias}` : 'Anon replies get their own secret name')}</Text>
           {text.length > 240 ? <Text style={[st.cnt, text.length > 285 && { color: C.o2 }]}>{MAX - text.length} left</Text> : null}
-          <Pressable style={st.ghost} onPress={() => send('anon')} accessibilityRole="button"><Text style={st.ghostT}>Anon</Text></Pressable>
-          <Pressable style={st.pri} onPress={() => send('named')} accessibilityRole="button"><Text style={st.priT}>Me</Text></Pressable>
+          <Tap haptic="thud" style={st.ghost} onPress={() => send('anon')} accessibilityRole="button"><Text style={st.ghostT}>Anon</Text></Tap>
+          <Tap haptic="thud" style={st.pri} onPress={() => send('named')} accessibilityRole="button"><Text style={st.priT}>Me</Text></Tap>
         </View>
       </View>
     </KeyboardAvoidingView>

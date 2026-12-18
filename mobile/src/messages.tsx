@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Tap } from '@/Tap';
 import { C, F, themed } from './theme';
 import { evIdIn, type Msg } from './data';
 
@@ -33,7 +34,7 @@ export const renderers: Record<string, R> = {
         {o.map((t, i) => {
           const pct = tot ? Math.round((v[i] * 100) / tot) : 0, on = pick === i;
           return (
-            <Pressable
+            <Tap haptic="thud"
               key={i}
               style={[st.opt, on && st.optOn]}
               disabled={!x || shut}
@@ -44,7 +45,7 @@ export const renderers: Record<string, R> = {
               <View style={[st.bar, shut && st.barShut, { width: `${pct}%` }]} />
               <Text style={[st.optT, on && { fontFamily: F[700] }]}>{(on ? '✓ ' : '') + t}</Text>
               <Text style={st.optN}>{tot ? `${v[i]} · ${pct}%` : '0'}</Text>
-            </Pressable>
+            </Tap>
           );
         })}
         <View style={st.pfRow}>
@@ -52,9 +53,9 @@ export const renderers: Record<string, R> = {
             {`${tot} vote${tot === 1 ? '' : 's'} · ` + (shut ? 'voting closed' : pick !== undefined ? 'tap another to change' : 'tap to vote') + ' · counts only'}
           </Text>
           {canClose ? (
-            <Pressable onPress={x!.close} accessibilityRole="button" hitSlop={8}>
+            <Tap onPress={x!.close} accessibilityRole="button" hitSlop={8}>
               <Text style={st.close}>Close poll</Text>
-            </Pressable>
+            </Tap>
           ) : null}
         </View>
       </View>

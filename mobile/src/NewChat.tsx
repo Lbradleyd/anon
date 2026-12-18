@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/Tap';
 import { C, F, MIN, themed } from './theme';
 import { Initial } from './Profile';
 import { ME } from './data';
@@ -48,14 +49,14 @@ export function NewChat({ onClose, onMade, addTo }: { onClose: () => void; onMad
         <Text style={st.lab}>Allow anonymous messages</Text>
         <View accessibilityRole="radiogroup" style={{ gap: 8, alignSelf: 'stretch' }}>
           {([[true, 'On', meOut ? "You're left out of anonymous chats. Change it in your profile." : `People can send under their secret name. Unlocks at ${MIN} members.`], [false, 'Off', 'Everyone sends as themselves. Polls stay anonymous.']] as const).map(([v, t, sub]) => (
-            <Pressable key={t} style={[st.opt, anon === v && st.optOn, v && meOut && { opacity: 0.45 }]} disabled={v && meOut} onPress={() => setAnon(v)} accessibilityRole="radio" accessibilityState={{ checked: anon === v, disabled: v && meOut }} accessibilityLabel={`Anonymous messages ${t}. ${sub}`}>
+            <Tap key={t} style={[st.opt, anon === v && st.optOn, v && meOut && { opacity: 0.45 }]} disabled={v && meOut} onPress={() => setAnon(v)} accessibilityRole="radio" accessibilityState={{ checked: anon === v, disabled: v && meOut }} accessibilityLabel={`Anonymous messages ${t}. ${sub}`}>
               <Text style={st.coi}>{v ? '🎭' : '👤'}</Text>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={st.optT}>{t}</Text>
                 <Text style={st.sub}>{sub}</Text>
               </View>
               <View style={[st.rad, anon === v && st.radOn]} />
-            </Pressable>
+            </Tap>
           ))}
         </View>
         {out.length ? (
@@ -64,8 +65,8 @@ export function NewChat({ onClose, onMade, addTo }: { onClose: () => void; onMad
           </Text>
         ) : null}
         <View style={st.btns}>
-          <Pressable style={[st.btn, st.ghost]} onPress={() => setStep(1)}><Text style={st.ghostT}>Back</Text></Pressable>
-          <Pressable style={[st.btn, st.pri, !ok && { opacity: 0.45 }]} disabled={!ok} onPress={make} accessibilityState={{ disabled: !ok }}><Text style={st.priT}>Create chat</Text></Pressable>
+          <Tap style={[st.btn, st.ghost]} onPress={() => setStep(1)}><Text style={st.ghostT}>Back</Text></Tap>
+          <Tap style={[st.btn, st.pri, !ok && { opacity: 0.45 }]} disabled={!ok} onPress={make} accessibilityState={{ disabled: !ok }}><Text style={st.priT}>Create chat</Text></Tap>
         </View>
       </>
     );
@@ -83,14 +84,14 @@ export function NewChat({ onClose, onMade, addTo }: { onClose: () => void; onMad
     const grey = addOn && noAnon(id);
     const sub = grey ? 'Left out of anonymous chats' : sub0;
     return (
-      <Pressable style={({ pressed }) => [st.row, pressed && !grey && { backgroundColor: C.soft }, grey && { opacity: 0.45 }]} disabled={grey} onPress={() => toggle(id)} accessibilityRole="checkbox" accessibilityState={{ checked: on, disabled: grey }} accessibilityLabel={`${pn(id)}, ${sub}`}>
+      <Tap style={({ pressed }) => [st.row, pressed && !grey && { backgroundColor: C.soft }, grey && { opacity: 0.45 }]} disabled={grey} onPress={() => toggle(id)} accessibilityRole="checkbox" accessibilityState={{ checked: on, disabled: grey }} accessibilityLabel={`${pn(id)}, ${sub}`}>
         <Initial size={38} name={pn(id)} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={st.name} numberOfLines={1}>{pn(id)}</Text>
           <Text style={st.sub} numberOfLines={1}>{sub}</Text>
         </View>
         <View style={[st.chk, on && st.chkOn]}>{on ? <Text style={st.chkT}>✓</Text> : null}</View>
-      </Pressable>
+      </Tap>
     );
   };
   return (
@@ -102,9 +103,9 @@ export function NewChat({ onClose, onMade, addTo }: { onClose: () => void; onMad
       {sel.length ? (
         <View style={st.chips}>
           {sel.map((id) => (
-            <Pressable key={id} style={st.chip} onPress={() => toggle(id)} accessibilityLabel={'Remove ' + pn(id)}>
+            <Tap key={id} style={st.chip} onPress={() => toggle(id)} accessibilityLabel={'Remove ' + pn(id)}>
               <Text style={st.chipT}>{pn(id)}  ✕</Text>
-            </Pressable>
+            </Tap>
           ))}
         </View>
       ) : null}
@@ -116,8 +117,8 @@ export function NewChat({ onClose, onMade, addTo }: { onClose: () => void; onMad
         {!fl.length && !ff.length ? <Text style={st.none}>{t ? `No friend or friend of a friend named "${q.trim()}".` : addTo ? 'All your friends and friends of friends are already in this chat.' : 'Add friends first, then start a chat with them.'}</Text> : null}
       </ScrollView>
       <View style={st.btns}>
-        <Pressable style={[st.btn, st.ghost]} onPress={onClose}><Text style={st.ghostT}>Cancel</Text></Pressable>
-        <Pressable style={[st.btn, st.pri, !sel.length && { opacity: 0.45 }]} disabled={!sel.length} onPress={() => (addTo ? add() : setStep(2))}><Text style={st.priT}>{addTo ? (sel.length ? `Add · ${sel.length}` : 'Add') : sel.length ? `Next · ${sel.length}` : 'Next'}</Text></Pressable>
+        <Tap style={[st.btn, st.ghost]} onPress={onClose}><Text style={st.ghostT}>Cancel</Text></Tap>
+        <Tap style={[st.btn, st.pri, !sel.length && { opacity: 0.45 }]} disabled={!sel.length} onPress={() => (addTo ? add() : setStep(2))}><Text style={st.priT}>{addTo ? (sel.length ? `Add · ${sel.length}` : 'Add') : sel.length ? `Next · ${sel.length}` : 'Next'}</Text></Tap>
       </View>
     </>
   );

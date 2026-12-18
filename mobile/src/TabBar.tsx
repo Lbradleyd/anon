@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Tap } from '@/Tap';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { C, F, themed } from './theme';
@@ -36,11 +37,11 @@ export function TabBar() {
         const on = state.tab === t;
         const c = on ? C.o2 : C.mut;
         return (
-          <Pressable key={t} style={st.tab} onPress={() => setTab(t)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label + (t === 'msgs' && dot ? ', new messages' : '')}>
+          <Tap key={t} style={st.tab} onPress={() => setTab(t)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label + (t === 'msgs' && dot ? ', new messages' : '')}>
             {ICONS[t](c, on ? 2.6 : 2)}
             <Text style={[st.lbl, { color: c }]}>{label}</Text>
             {t === 'msgs' && dot ? <View style={st.dot} /> : null}
-          </Pressable>
+          </Tap>
         );
       })}
     </View>

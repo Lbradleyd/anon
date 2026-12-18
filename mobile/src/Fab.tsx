@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { AccessibilityInfo, Animated, Easing, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Modal, StyleSheet, Text, View } from 'react-native';
+import { Tap } from '@/Tap';
 import Svg, { Path } from 'react-native-svg';
 import { C, F, themed } from './theme';
 import { AddFriends, FriendsList } from './Friends';
@@ -31,7 +32,7 @@ function Dial({ at, onPick, onClose }: { at: { x: number; y: number }; onPick: (
   const spin = fade.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '45deg'] });
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade }]}>
-      <Pressable style={[StyleSheet.absoluteFill, st.dim]} onPress={onClose} accessibilityLabel="Close" />
+      <Tap flat style={[StyleSheet.absoluteFill, st.dim]} onPress={onClose} accessibilityLabel="Close" />
       <View style={[st.glow, { left: at.x + S / 2 - 220, top: at.y + S / 2 - 220 }]} pointerEvents="none" />
       <View style={[st.stack, { left: 0, top: at.y - OPTS.length * (S + 14) }]} pointerEvents="box-none" accessibilityRole="menu">
         {[...OPTS].reverse().map(([k, ic, t, sub], ri) => {
@@ -40,22 +41,22 @@ function Dial({ at, onPick, onClose }: { at: { x: number; y: number }; onPick: (
           const anim = { opacity: p, transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }, { scale: p.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] };
           return (
             <Animated.View key={k} style={[st.row, { width: at.x + S }, anim]}>
-              <Pressable style={({ pressed }) => [st.di, pressed && { transform: [{ scale: 1.06 }] }]} onPress={() => onPick(k)} accessibilityRole="menuitem" accessibilityLabel={`${t}. ${sub}`}>
+              <Tap haptic="thud" style={({ pressed }) => [st.di, pressed && { transform: [{ scale: 1.06 }] }]} onPress={() => onPick(k)} accessibilityRole="menuitem" accessibilityLabel={`${t}. ${sub}`}>
                 <View style={st.dl}>
                   <Text style={st.dlT}>{t}</Text>
                   <Text style={st.dlS}>{sub}</Text>
                 </View>
                 <View style={st.db}><Text style={{ fontSize: 26 }}>{ic}</Text></View>
-              </Pressable>
+              </Tap>
             </Animated.View>
           );
         })}
       </View>
-      <Pressable style={[st.fab, st.dx, { left: at.x, top: at.y }]} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close">
+      <Tap style={[st.fab, st.dx, { left: at.x, top: at.y }]} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close">
         <Animated.View style={{ transform: [{ rotate: spin }] }}>
           <Svg width={28} height={28} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round"><Path d="M12 5v14M5 12h14" /></Svg>
         </Animated.View>
-      </Pressable>
+      </Tap>
     </Animated.View>
   );
 }
@@ -78,24 +79,24 @@ export function Fab() {
   };
   return (
     <>
-      <Pressable ref={ref} style={({ pressed }) => [st.fab, pressed && { opacity: 0.85 }]} onPress={openDial} accessibilityRole="button" accessibilityLabel="Create" accessibilityState={{ expanded: open === 'menu' }}>
+      <Tap haptic="thud" ref={ref} style={({ pressed }) => [st.fab, pressed && { opacity: 0.85 }]} onPress={openDial} accessibilityRole="button" accessibilityLabel="Create" accessibilityState={{ expanded: open === 'menu' }}>
         <Svg width={28} height={28} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" style={open ? { transform: [{ rotate: '45deg' }] } : undefined}>
           <Path d="M12 5v14M5 12h14" />
         </Svg>
-      </Pressable>
+      </Tap>
       <Modal visible={open === 'menu'} transparent animationType="none" statusBarTranslucent onRequestClose={() => setOpen(null)}>
         {open === 'menu' && <Dial at={at} onPick={pick} onClose={() => setOpen(null)} />}
       </Modal>
       <Modal visible={open === 'friend' || open === 'list'} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
-        <Pressable style={st.back} onPress={() => setOpen(null)}>
-          <Pressable style={st.box} onPress={() => {}}>
+        <Tap flat style={st.back} onPress={() => setOpen(null)}>
+          <Tap flat style={st.box} onPress={() => {}}>
             {open === 'list' ? (
               <FriendsList onClose={() => setOpen(null)} onAdd={() => setOpen('friend')} />
             ) : (
               <AddFriends onClose={() => setOpen(null)} onList={() => setOpen('list')} />
             )}
-          </Pressable>
-        </Pressable>
+          </Tap>
+        </Tap>
       </Modal>
     </>
   );

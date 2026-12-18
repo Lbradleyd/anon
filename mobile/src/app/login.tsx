@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Tap } from '@/Tap';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, R, F, themed } from '@/theme';
@@ -183,14 +184,14 @@ export default function Login() {
           </Text>
         )}
         {!!ok && <Text style={st.ok}>{ok}</Text>}
-        <Pressable style={[st.pri, step === 2 && locked && { opacity: 0.4 }]} disabled={step === 2 && locked} onPress={next}>
+        <Tap style={[st.pri, step === 2 && locked && { opacity: 0.4 }]} disabled={step === 2 && locked} onPress={next}>
           <Text style={st.priT}>{copy[2]}</Text>
-        </Pressable>
+        </Tap>
         {step === 2 &&
           (left > 0 ? (
             <Text style={st.wait}>Resend code in 0:{String(left).padStart(2, '0')}</Text>
           ) : (
-            <Pressable
+            <Tap
               onPress={() => {
                 sendCode();
                 setErr('');
@@ -198,17 +199,17 @@ export default function Login() {
                 setOk(`New code sent to ${fmtPh(phone)}`);
               }}>
               <Text style={st.link}>Resend code</Text>
-            </Pressable>
+            </Tap>
           ))}
         {step === 2 && (
-          <Pressable onPress={() => { setCode(''); setErr(''); setOk(''); setBad(false); setStep(1); }}>
+          <Tap onPress={() => { setCode(''); setErr(''); setOk(''); setBad(false); setStep(1); }}>
             <Text style={st.link}>Change number</Text>
-          </Pressable>
+          </Tap>
         )}
         {step === 1 && (
-          <Pressable onPress={() => { setErr(''); setStep(0); }}>
+          <Tap onPress={() => { setErr(''); setStep(0); }}>
             <Text style={st.link}>Back</Text>
-          </Pressable>
+          </Tap>
         )}
         {step === 0 && <Text style={st.demo}>Anon messages never carry your name. Your number stays private.</Text>}
         {step === 1 && <Text style={st.demo}>Preview build: no text is sent yet. Your code shows on the next screen.</Text>}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Tap } from '@/Tap';
 import { C, F, R, themed } from './theme';
 import { cov, dkey, store, type Ev, type Rsvp } from './data';
 import { CoverArt } from './Calendar';
@@ -16,7 +17,7 @@ export function EventChip({ id, onRemove, flash }: { id: string; onRemove?: () =
     return (
       <View style={[st.chip, { opacity: 0.7 }]}>
         <Text style={st.gone}>📅 This event was deleted</Text>
-        {onRemove ? <Pressable onPress={onRemove} hitSlop={8} accessibilityLabel="Remove event"><Text style={st.x}>×</Text></Pressable> : null}
+        {onRemove ? <Tap onPress={onRemove} hitSlop={8} accessibilityLabel="Remove event"><Text style={st.x}>×</Text></Tap> : null}
       </View>
     );
   const d = new Date(e.start);
@@ -28,7 +29,7 @@ export function EventChip({ id, onRemove, flash }: { id: string; onRemove?: () =
     flash?.(going ? 'RSVP removed' : "You're going 🎉");
   };
   return (
-    <Pressable style={st.chip} onPress={onRemove ? undefined : () => openEvent(e.id)} accessibilityRole="button" accessibilityLabel={`Event: ${e.title}, ${fmtShort(e.start)} ${fmtTime(e.start)}. ${e.going} going. Open on Calendar`}>
+    <Tap style={st.chip} onPress={onRemove ? undefined : () => openEvent(e.id)} accessibilityRole="button" accessibilityLabel={`Event: ${e.title}, ${fmtShort(e.start)} ${fmtTime(e.start)}. ${e.going} going. Open on Calendar`}>
       <View style={st.date}>
         <Text style={st.mon}>{d.toLocaleDateString([], { month: 'short' }).toUpperCase()}</Text>
         <Text style={st.day}>{d.getDate()}</Text>
@@ -38,13 +39,13 @@ export function EventChip({ id, onRemove, flash }: { id: string; onRemove?: () =
         <Text style={st.sub} numberOfLines={1}>{fmtShort(e.start)} · {fmtTime(e.start)}{e.place ? ' · ' + e.place : ''}</Text>
       </View>
       {onRemove ? (
-        <Pressable onPress={onRemove} hitSlop={8} accessibilityRole="button" accessibilityLabel="Remove event"><Text style={st.x}>×</Text></Pressable>
+        <Tap onPress={onRemove} hitSlop={8} accessibilityRole="button" accessibilityLabel="Remove event"><Text style={st.x}>×</Text></Tap>
       ) : (
-        <Pressable style={[st.go, going && { backgroundColor: C.o }]} onPress={past ? undefined : toggle} disabled={past} accessibilityRole="button" accessibilityState={{ selected: going }} accessibilityLabel={`Going. ${e.going}`}>
+        <Tap haptic="thud" style={[st.go, going && { backgroundColor: C.o }]} onPress={past ? undefined : toggle} disabled={past} accessibilityRole="button" accessibilityState={{ selected: going }} accessibilityLabel={`Going. ${e.going}`}>
           <Text style={[st.goT, going && { color: '#fff' }]}>{going ? '✓ Going' : mine ? (mine === 'maybe' ? 'Maybe' : "Can't") : 'Going'} · {e.going}</Text>
-        </Pressable>
+        </Tap>
       )}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -55,7 +56,7 @@ export function LinkCard({ id, still, onOpen }: { id: string; still?: boolean; o
   if (!e) return <View style={[lc.card, lc.gone]}><Text style={lc.goneT}>📅 Anon event · no longer available</Text></View>;
   const circ = e.circle === 'community' ? 'Community' : 'Friends';
   return (
-    <Pressable disabled={still} onPress={() => (onOpen || openEvent)(e.id)} style={lc.card} accessibilityRole={still ? undefined : 'link'} accessibilityLabel={`Event link: ${e.title}, ${fmtShort(e.start)} ${fmtTime(e.start)}. ${e.going} going${still ? '' : '. Open on Calendar'}`}>
+    <Tap disabled={still} onPress={() => (onOpen || openEvent)(e.id)} style={lc.card} accessibilityRole={still ? undefined : 'link'} accessibilityLabel={`Event link: ${e.title}, ${fmtShort(e.start)} ${fmtTime(e.start)}. ${e.going} going${still ? '' : '. Open on Calendar'}`}>
       <View>
         <CoverArt cover={e.cover} h={84} flat />
         <Text style={lc.go}>{e.going ? `${e.going} going` : 'Be the first to go'}</Text>
@@ -65,7 +66,7 @@ export function LinkCard({ id, still, onOpen }: { id: string; still?: boolean; o
         <Text style={lc.t} numberOfLines={1}>{e.title}</Text>
         <Text style={lc.s} numberOfLines={1}>{fmtShort(e.start)}, {fmtTime(e.start)}{e.place ? ' · ' + e.place : ''}</Text>
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 const lc = themed(() => StyleSheet.create({
@@ -90,15 +91,15 @@ export function AttachSheet({ open, onClose, onPick, onNew }: { open: boolean; o
   const list = [...up.filter(yours), ...up.filter((e) => !yours(e))].slice(0, 12);
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={st.sheet} onPress={onClose}>
-        <Pressable style={st.box} onPress={() => {}}>
+      <Tap flat style={st.sheet} onPress={onClose}>
+        <Tap flat style={st.box} onPress={() => {}}>
           <Text style={st.sh}>Attach an event</Text>
           <Text style={st.sp}>Your post shows the event with its date and a Going button.</Text>
           <ScrollView style={{ maxHeight: 320 }}>
             {list.length ? list.map((e) => {
               const d = new Date(e.start);
               return (
-                <Pressable key={e.id} style={st.row} onPress={() => onPick(e.id)} accessibilityRole="button" accessibilityLabel={`Attach ${e.title}`}>
+                <Tap key={e.id} style={st.row} onPress={() => onPick(e.id)} accessibilityRole="button" accessibilityLabel={`Attach ${e.title}`}>
                   <View style={st.date}>
                     <Text style={st.mon}>{d.toLocaleDateString([], { month: 'short' }).toUpperCase()}</Text>
                     <Text style={st.day}>{d.getDate()}</Text>
@@ -107,14 +108,14 @@ export function AttachSheet({ open, onClose, onPick, onNew }: { open: boolean; o
                     <Text style={st.title} numberOfLines={1}>{cov(e)[0] + ' ' + e.title}</Text>
                     <Text style={st.sub} numberOfLines={1}>{fmtTime(e.start)}{e.place ? ' · ' + e.place : ''}{yours(e) ? (e.mine ? ' · Yours' : ' · RSVP’d') : ''}</Text>
                   </View>
-                </Pressable>
+                </Tap>
               );
             }) : <Text style={[st.sp, { marginBottom: 8 }]}>No upcoming events yet. Make one.</Text>}
           </ScrollView>
-          <Pressable style={st.pri} onPress={onNew} accessibilityRole="button"><Text style={st.priT}>+ New event</Text></Pressable>
-          <Pressable style={st.ghost} onPress={onClose} accessibilityRole="button"><Text style={st.ghostT}>Cancel</Text></Pressable>
-        </Pressable>
-      </Pressable>
+          <Tap style={st.pri} onPress={onNew} accessibilityRole="button"><Text style={st.priT}>+ New event</Text></Tap>
+          <Tap style={st.ghost} onPress={onClose} accessibilityRole="button"><Text style={st.ghostT}>Cancel</Text></Tap>
+        </Tap>
+      </Tap>
     </Modal>
   );
 }
@@ -130,20 +131,20 @@ export function EventCard({ id, title, onOpen, flash, wide }: { id: string; titl
   const label = `Event: ${e.title}, ${fmtShort(e.start)} ${fmtTime(e.start)}. Open on Calendar`;
   return (
     <View style={wide ? { width: '100%' } : { width: 260 }}>
-      <Pressable onPress={() => onOpen(e.id)} accessibilityRole="button" accessibilityLabel={label}>
+      <Tap onPress={() => onOpen(e.id)} accessibilityRole="button" accessibilityLabel={label}>
         <CoverArt cover={e.cover} h={96} pill="📅 Event" flat />
-      </Pressable>
+      </Tap>
       <View style={{ padding: 12 }}>
-        <Pressable onPress={() => onOpen(e.id)} accessibilityRole="button" accessibilityLabel={label}>
+        <Tap onPress={() => onOpen(e.id)} accessibilityRole="button" accessibilityLabel={label}>
           <Text style={st.cT}>{e.title}</Text>
-        </Pressable>
+        </Tap>
         <Text style={st.sub}>{fmtShort(e.start)} · {fmtTime(e.start)}</Text>
         {e.place ? <Text style={st.sub}>📍 {e.place}</Text> : null}
         <View style={st.rs} accessibilityRole="radiogroup" accessibilityLabel={'RSVP to ' + e.title}>
           {RS.map(([k, l]) => {
             const on = mine?.k === k;
             return (
-              <Pressable
+              <Tap haptic="thud"
                 key={k}
                 style={[st.rb, on && { backgroundColor: C.o }, past && { opacity: 0.5 }]}
                 disabled={past}
@@ -156,7 +157,7 @@ export function EventCard({ id, title, onOpen, flash, wide }: { id: string; titl
                 accessibilityLabel={`${l}. ${e[k] || 0}`}>
                 <Text style={[st.rbT, on && { color: '#fff' }]}>{l}</Text>
                 <Text style={[st.rbN, on && { color: '#fff' }]}>{e[k] || 0}</Text>
-              </Pressable>
+              </Tap>
             );
           })}
         </View>
@@ -179,15 +180,15 @@ export function ChatEventSheet({ open, pre, canAnon, off, onClose, onSend, onNew
   const sel = pick && list.some((e) => e.id === pick) ? pick : list[0]?.id || null;
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={st.sheet} onPress={onClose}>
-        <Pressable style={st.box} onPress={() => {}} accessibilityLabel="Send an event">
+      <Tap flat style={st.sheet} onPress={onClose}>
+        <Tap flat style={st.box} onPress={() => {}} accessibilityLabel="Send an event">
           <Text style={st.sh}>Send an event</Text>
           <Text style={st.sp}>Everyone here can RSVP right in the chat. Counts match Calendar, never who.</Text>
           <ScrollView style={{ maxHeight: 300 }}>
             {list.length ? list.map((e) => {
               const d = new Date(e.start), on = sel === e.id;
               return (
-                <Pressable key={e.id} style={[st.row, on && { borderColor: C.o2, borderWidth: 2 }]} onPress={() => setPick(e.id)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${e.title}, ${fmtShort(e.start)} ${fmtTime(e.start)}`}>
+                <Tap key={e.id} style={[st.row, on && { borderColor: C.o2, borderWidth: 2 }]} onPress={() => setPick(e.id)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${e.title}, ${fmtShort(e.start)} ${fmtTime(e.start)}`}>
                   <View style={st.date}>
                     <Text style={st.mon}>{d.toLocaleDateString([], { month: 'short' }).toUpperCase()}</Text>
                     <Text style={st.day}>{d.getDate()}</Text>
@@ -196,22 +197,22 @@ export function ChatEventSheet({ open, pre, canAnon, off, onClose, onSend, onNew
                     <Text style={st.title} numberOfLines={1}>{cov(e)[0] + ' ' + e.title}</Text>
                     <Text style={st.sub} numberOfLines={1}>{fmtTime(e.start)}{e.place ? ' · ' + e.place : ''}{yours(e) ? (e.mine ? ' · Yours' : ' · RSVP’d') : ''}</Text>
                   </View>
-                </Pressable>
+                </Tap>
               );
             }) : <Text style={[st.sp, { marginBottom: 8 }]}>No upcoming events yet. Make one.</Text>}
           </ScrollView>
-          <Pressable style={st.ghost} onPress={onNew} accessibilityRole="button"><Text style={st.ghostT}>+ New event</Text></Pressable>
+          <Tap style={st.ghost} onPress={onNew} accessibilityRole="button"><Text style={st.ghostT}>+ New event</Text></Tap>
           {off ? (
-            <Pressable style={[st.pri, !sel && { opacity: 0.45 }]} disabled={!sel} onPress={() => sel && onSend(sel, 'named')} accessibilityRole="button" accessibilityLabel="Send"><Text style={st.priT}>Send</Text></Pressable>
+            <Tap style={[st.pri, !sel && { opacity: 0.45 }]} disabled={!sel} onPress={() => sel && onSend(sel, 'named')} accessibilityRole="button" accessibilityLabel="Send"><Text style={st.priT}>Send</Text></Tap>
           ) : (
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Pressable style={[st.pri, { flex: 1 }, (!canAnon || !sel) && { opacity: 0.45 }]} disabled={!canAnon || !sel} onPress={() => sel && onSend(sel, 'anon')} accessibilityRole="button" accessibilityLabel="Send as Anon"><Text style={st.priT}>Send as Anon</Text></Pressable>
-            <Pressable style={[st.outB, { flex: 1 }, !sel && { opacity: 0.45 }]} disabled={!sel} onPress={() => sel && onSend(sel, 'named')} accessibilityRole="button" accessibilityLabel="Send as me"><Text style={st.outT}>Send as me</Text></Pressable>
+            <Tap style={[st.pri, { flex: 1 }, (!canAnon || !sel) && { opacity: 0.45 }]} disabled={!canAnon || !sel} onPress={() => sel && onSend(sel, 'anon')} accessibilityRole="button" accessibilityLabel="Send as Anon"><Text style={st.priT}>Send as Anon</Text></Tap>
+            <Tap style={[st.outB, { flex: 1 }, !sel && { opacity: 0.45 }]} disabled={!sel} onPress={() => sel && onSend(sel, 'named')} accessibilityRole="button" accessibilityLabel="Send as me"><Text style={st.outT}>Send as me</Text></Tap>
           </View>
           )}
-          <Pressable style={st.ghost} onPress={onClose} accessibilityRole="button"><Text style={st.ghostT}>Cancel</Text></Pressable>
-        </Pressable>
-      </Pressable>
+          <Tap style={st.ghost} onPress={onClose} accessibilityRole="button"><Text style={st.ghostT}>Cancel</Text></Tap>
+        </Tap>
+      </Tap>
     </Modal>
   );
 }

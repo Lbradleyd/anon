@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { Modal, PanResponder, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { Tap } from '@/Tap';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -137,7 +138,7 @@ export function Calendar() {
   const EvRow = ({ e, compact }: { e: Ev; compact?: boolean }) => {
     const d = new Date(e.start), mine = myRsvp[e.id]?.k;
     return (
-      <Pressable style={[st.ev, compact && { marginBottom: 0 }]} onPress={() => setOpen(e.id)} accessibilityRole="button" accessibilityLabel={`${e.title}, ${fmtWhen(e.start)}`}>
+      <Tap style={[st.ev, compact && { marginBottom: 0 }]} onPress={() => setOpen(e.id)} accessibilityRole="button" accessibilityLabel={`${e.title}, ${fmtWhen(e.start)}`}>
         {compact ? null : <View style={st.edate}>
           <Text style={st.emon}>{d.toLocaleDateString([], { month: 'short' }).toUpperCase()}</Text>
           <Text style={st.eday}>{d.getDate()}</Text>
@@ -147,7 +148,7 @@ export function Calendar() {
           <Text style={st.es} numberOfLines={2}>{fmtTime(e.start) + (e.place ? ' · ' + e.place : '') + ' · ' + CIRC[e.circle]}</Text>
         </View>
         <Text style={st.ego}>{mine ? 'You: ' + RS.find((r) => r[0] === mine)![1] : `${e.going} going`}</Text>
-      </Pressable>
+      </Tap>
     );
   };
   const TripRow = ({ t }: { t: Trip }) => (
@@ -166,9 +167,6 @@ export function Calendar() {
       <ScrollView contentContainerStyle={{ paddingTop: ins.top, paddingBottom: 20 }}>
         <View style={st.head}>
           <Text style={st.h}>Calendar</Text>
-          <View style={{ flexDirection: 'row', gap: 6 }}>
-            <Pressable style={st.ghostS} onPress={() => (state.myName ? setTripOpen(true) : flash('Add your name first'))}><Text style={st.ghostT}>✈️ I'm away</Text></Pressable>
-          </View>
         </View>
         <View style={st.mlab}>
           <Text style={st.month} accessibilityLiveRegion="polite">{vLabel}</Text>
@@ -186,7 +184,7 @@ export function Calendar() {
               const k = `${y}-${pad2(m + 1)}-${pad2(n)}`, evs = byDay[k] || [], aw = awayOn(k).length, bz = busyOn(k).length, mb = myBusy(k), today = k === tk;
               return (
                 <View key={i} style={st.cellW}>
-                  <Pressable
+                  <Tap
                     onPress={() => setSel(sel === k ? null : k)}
                     accessibilityRole="button"
                     accessibilityState={{ selected: sel === k }}
@@ -196,7 +194,7 @@ export function Calendar() {
                     {bz ? <Text style={[st.bz, today && { color: '#fff' }]}>{bz}</Text> : null}
                     <Text style={[st.num, k < tk && { color: C.mut }, today && { color: '#fff', fontFamily: F[800] }]}>{n}</Text>
                     <View style={st.dots}>{evs.slice(0, 3).map((e) => <View key={e.id} style={[st.dot, today && { backgroundColor: '#fff' }]} />)}</View>
-                  </Pressable>
+                  </Tap>
                 </View>
               );
             })}
@@ -214,10 +212,10 @@ export function Calendar() {
               const d = new Date(k + 'T12:00'), evs = byDay[k] || [], aw = awayOn(k), bz = busyOn(k).length, mb = myBusy(k), today = k === tk;
               return (
                 <View key={k} style={[st.wday, sel === k && { borderColor: C.o2 }, k < tk && { opacity: 0.7 }]}>
-                  <Pressable style={[st.wdh, today && { backgroundColor: C.o }]} onPress={() => { setSel(k); setView('day'); }} accessibilityRole="button" accessibilityLabel={'Open ' + fmtDay(k)}>
+                  <Tap style={[st.wdh, today && { backgroundColor: C.o }]} onPress={() => { setSel(k); setView('day'); }} accessibilityRole="button" accessibilityLabel={'Open ' + fmtDay(k)}>
                     <Text style={[st.wdhS, today && { color: '#fff' }]}>{d.toLocaleDateString([], { weekday: 'short' })}</Text>
                     <Text style={[st.wdhB, today && { color: '#fff' }]}>{d.getDate()}</Text>
-                  </Pressable>
+                  </Tap>
                   <View style={st.wdb}>
                     {evs.map((e) => <EvRow key={e.id} e={e} compact />)}
                     {aw.length ? <Text style={st.es}>✈️ {aw.map((t) => t.name).join(', ')} away</Text> : null}
@@ -225,7 +223,7 @@ export function Calendar() {
                     {!evs.length && !aw.length && !bz && !mb ? (
                       <View style={st.wfree}>
                         <Text style={st.es}>{k < tk ? 'Nothing planned' : 'Free'}</Text>
-                        {k >= tk ? <Pressable style={st.add} onPress={() => setNewOpen(k)} accessibilityLabel={'Add an event on ' + fmtDay(k)}><Text style={st.addT}>+ Add</Text></Pressable> : null}
+                        {k >= tk ? <Tap style={st.add} onPress={() => setNewOpen(k)} accessibilityLabel={'Add an event on ' + fmtDay(k)}><Text style={st.addT}>+ Add</Text></Tap> : null}
                       </View>
                     ) : null}
                   </View>
@@ -241,7 +239,7 @@ export function Calendar() {
                 <Text style={st.dvt}>{new Date(an + 'T12:00').toLocaleDateString([], { weekday: 'long' })}</Text>
                 <Text style={st.es}>{new Date(an + 'T12:00').toLocaleDateString([], { month: 'long', year: 'numeric' }) + (an === tk ? ' · Today' : '')}</Text>
               </View>
-              {an >= tk ? <Pressable style={st.priS} onPress={() => setNewOpen(an)}><Text style={st.priT}>+ Add</Text></Pressable> : null}
+              {an >= tk ? <Tap style={st.priS} onPress={() => setNewOpen(an)}><Text style={st.priT}>+ Add</Text></Tap> : null}
             </View>
             <View style={st.sec}>
             {(byDay[an] || []).length ? byDay[an].map((e) => <EvRow key={e.id} e={e} />) : <Text style={st.none}>No events this day.</Text>}
@@ -261,7 +259,7 @@ export function Calendar() {
           <View style={st.sec}>
             <View style={st.secH}>
               <Text style={st.sh}>{fmtDay(sel)}</Text>
-              {sel >= tk ? <Pressable style={st.add} onPress={() => setNewOpen(sel)}><Text style={st.addT}>+ Add</Text></Pressable> : null}
+              {sel >= tk ? <Tap style={st.add} onPress={() => setNewOpen(sel)}><Text style={st.addT}>+ Add</Text></Tap> : null}
             </View>
             {(byDay[sel] || []).length ? byDay[sel].map((e) => <EvRow key={e.id} e={e} />) : <Text style={st.none}>No events this day.</Text>}
             {awayOn(sel).map((t) => <TripRow key={t.id} t={t} />)}
@@ -281,7 +279,7 @@ export function Calendar() {
               <Text style={{ fontSize: 28 }}>🎉</Text>
               <Text style={st.sh}>Nothing planned yet</Text>
               <Text style={[st.none, { textAlign: 'center' }]}>Make an event for Friends or Community. People RSVP Going, Maybe or Can't.</Text>
-              <Pressable style={st.priS} onPress={() => setNewOpen(tk)}><Text style={st.priT}>Make an event</Text></Pressable>
+              <Tap style={st.priS} onPress={() => setNewOpen(tk)}><Text style={st.priT}>Make an event</Text></Tap>
             </View>
           )}
         </View>}
@@ -291,9 +289,9 @@ export function Calendar() {
         <View style={st.sec}>
           <View style={st.secH}>
             <Text style={st.sh}>Shared calendars</Text>
-            <Pressable style={st.add} onPress={() => (state.myName ? setShareOpen(true) : flash('Add your name first'))}><Text style={st.addT}>{meCal ? 'Edit mine' : 'Share mine'}</Text></Pressable>
+            <Tap style={st.add} onPress={() => (state.myName ? setShareOpen(true) : flash('Add your name first'))}><Text style={st.addT}>{meCal ? 'Edit mine' : 'Share mine'}</Text></Tap>
           </View>
-          <Pressable style={[st.ghost, { marginBottom: 10 }]} onPress={() => setFindOpen(true)} accessibilityRole="button"><Text style={st.ghostT}>🔎 Find a day</Text></Pressable>
+          <Tap style={[st.ghost, { marginBottom: 10 }]} onPress={() => setFindOpen(true)} accessibilityRole="button"><Text style={st.ghostT}>🔎 Find a day</Text></Tap>
           {meCal ? (
             <View style={[st.trip, { borderStyle: 'solid', borderColor: C.o }]}>
               <Text>🗓️</Text>
@@ -316,35 +314,39 @@ export function Calendar() {
       </ScrollView>
       <View style={st.dock}>
         <View style={st.srow}>
-          <Pressable style={[st.tdy, onToday && { opacity: 0.45 }]} onPress={goToday} accessibilityRole="button" accessibilityLabel="Go to today" accessibilityState={{ disabled: onToday }}>
+          <Tap style={[st.tdy, onToday && { opacity: 0.45 }]} onPress={goToday} accessibilityRole="button" accessibilityLabel="Go to today" accessibilityState={{ disabled: onToday }}>
             <Text style={st.tdyI}>◎</Text>
             <Text style={st.tdyT}>Today</Text>
-          </Pressable>
+          </Tap>
           <ScrollView ref={stripRef} horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ gap: SD_GAP, paddingVertical: 2 }} onLayout={(e) => setStripW(e.nativeEvent.layout.width)} snapToInterval={SD_W + SD_GAP} decelerationRate="fast" accessibilityLabel="Days, slide to see more">
             {stripKs.map((k) => {
               const d = new Date(k + 'T12:00'), n = (byDay[k] || []).length, today = k === tk, on = k === sel;
               return (
-                <Pressable key={k} onPress={() => { tick(); if (view === 'month' && sel === k) setSel(null); else pick(k); }} accessibilityRole="button" accessibilityState={{ selected: on }}
+                <Tap key={k} onPress={() => { tick(); if (view === 'month' && sel === k) setSel(null); else pick(k); }} accessibilityRole="button" accessibilityState={{ selected: on }}
                   accessibilityLabel={fmtDay(k) + (n ? `, ${n} event${n > 1 ? 's' : ''}` : '')}
                   style={({ pressed }) => [st.sd, awayOn(k).length > 0 && !today && st.away, today && { backgroundColor: C.o }, on && { borderColor: C.o2, transform: [{ translateY: -2 }] }, pressed && { transform: [{ scale: 0.94 }] }]}>
                   <Text style={[st.sdS, today && { color: '#fff' }]}>{d.toLocaleDateString([], { weekday: 'short' }).slice(0, 3)}</Text>
                   <Text style={[st.sdB, k < tk && { color: C.mut }, today && { color: '#fff' }]}>{d.getDate()}</Text>
                   <View style={st.dots}>{Array.from({ length: Math.min(n, 3) }, (_, i) => <View key={i} style={[st.dot, today && { backgroundColor: '#fff' }]} />)}</View>
-                </Pressable>
+                </Tap>
               );
             })}
           </ScrollView>
+          <Tap style={st.tdy} onPress={() => (state.myName ? setTripOpen(true) : flash('Add your name first'))} accessibilityRole="button" accessibilityLabel="I'm away: post a trip">
+            <Text style={st.tdyI}>✈️</Text>
+            <Text style={[st.tdyT, { color: C.ink }]}>Away</Text>
+          </Tap>
         </View>
         <View style={st.crow}>
-          <Pressable style={({ pressed }) => [st.nav, pressed && { transform: [{ scale: 0.92 }] }]} onPress={() => shift(-1)} accessibilityLabel={'Previous ' + view}><Text style={st.navT}>‹</Text></Pressable>
+          <Tap style={({ pressed }) => [st.nav, pressed && { transform: [{ scale: 0.92 }] }]} onPress={() => shift(-1)} accessibilityLabel={'Previous ' + view}><Text style={st.navT}>‹</Text></Tap>
           <View style={st.seg} accessibilityRole="radiogroup" accessibilityLabel="Calendar view">
             {(['month', 'week', 'day'] as CalView[]).map((v) => (
-              <Pressable key={v} style={[st.segB, view === v && st.segOn]} onPress={() => setView(v)} accessibilityRole="radio" accessibilityState={{ checked: view === v }}>
+              <Tap key={v} style={[st.segB, view === v && st.segOn]} onPress={() => setView(v)} accessibilityRole="radio" accessibilityState={{ checked: view === v }}>
                 <Text style={[st.segT, view === v && { color: '#fff' }]}>{v === 'month' ? 'Month' : v === 'week' ? 'Week' : 'Day'}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </View>
-          <Pressable style={({ pressed }) => [st.nav, pressed && { transform: [{ scale: 0.92 }] }]} onPress={() => shift(1)} accessibilityLabel={'Next ' + view}><Text style={st.navT}>›</Text></Pressable>
+          <Tap style={({ pressed }) => [st.nav, pressed && { transform: [{ scale: 0.92 }] }]} onPress={() => shift(1)} accessibilityLabel={'Next ' + view}><Text style={st.navT}>›</Text></Tap>
         </View>
       </View>
       {note ? <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{note}</Text></View> : null}
@@ -389,16 +391,16 @@ function FindSheet({ open, start, onClose, onShare, onPick }: { open: boolean; s
   const top = rows[0]?.free || 0;
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={st.sheet} onPress={onClose}>
-        <Pressable style={[st.box, { maxHeight: '92%' }]} onPress={() => {}}>
+      <Tap flat style={st.sheet} onPress={onClose}>
+        <Tap flat style={[st.box, { maxHeight: '92%' }]} onPress={() => {}}>
           <Text style={st.bh}>🔎 Find a day</Text>
           <Text style={st.bp}>See which days most of a circle is free, from shared calendars and trips. Tap a day to start an event.</Text>
           <Text style={st.flab}>Circle</Text>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {(['friends', 'community'] as Circle[]).map((c) => (
-              <Pressable key={c} style={[st.chip, circ === c && { backgroundColor: C.o }]} onPress={() => setCirc(c)} accessibilityRole="radio" accessibilityState={{ checked: circ === c }}>
+              <Tap key={c} style={[st.chip, circ === c && { backgroundColor: C.o }]} onPress={() => setCirc(c)} accessibilityRole="radio" accessibilityState={{ checked: circ === c }}>
                 <Text style={[st.chipT, circ === c && { color: '#fff' }]}>{CIRC[c]}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </View>
           <View style={{ flexDirection: 'row' }}>
@@ -407,15 +409,15 @@ function FindSheet({ open, start, onClose, onShare, onPick }: { open: boolean; s
           <Text style={st.flab}>For</Text>
           <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
             {[1, 2, 3, 4].map((w) => (
-              <Pressable key={w} style={[st.chip, weeks === w && { backgroundColor: C.o }]} onPress={() => setWeeks(w)} accessibilityRole="radio" accessibilityState={{ checked: weeks === w }}>
+              <Tap key={w} style={[st.chip, weeks === w && { backgroundColor: C.o }]} onPress={() => setWeeks(w)} accessibilityRole="radio" accessibilityState={{ checked: weeks === w }}>
                 <Text style={[st.chipT, weeks === w && { color: '#fff' }]}>{w + (w > 1 ? ' wks' : ' wk')}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </View>
           {!m ? (
             <View style={{ marginTop: 12, gap: 8 }}>
               <Text style={[st.none, { textAlign: 'center' }]}>No one shares a calendar with {CIRC[circ]} yet. Share yours and ask friends to share theirs.</Text>
-              <Pressable style={st.pri} onPress={onShare}><Text style={st.priT}>Share mine</Text></Pressable>
+              <Tap style={st.pri} onPress={onShare}><Text style={st.priT}>Share mine</Text></Tap>
             </View>
           ) : (
             <>
@@ -424,7 +426,7 @@ function FindSheet({ open, start, onClose, onShare, onPick }: { open: boolean; s
                 {rows.map((r) => {
                   const out = [...r.away.map((n) => n + ' (away)'), ...r.busy];
                   return (
-                    <Pressable key={r.k} onPress={() => onPick(r.k, circ)} accessibilityRole="button" accessibilityLabel={`${fmtDay(r.k)}, ${r.free} of ${m} free. Start an event`}
+                    <Tap key={r.k} onPress={() => onPick(r.k, circ)} accessibilityRole="button" accessibilityLabel={`${fmtDay(r.k)}, ${r.free} of ${m} free. Start an event`}
                       style={[st.fday, r.free === top && top > 0 && { borderColor: C.o }]}>
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={st.et2}><Text style={{ fontFamily: F[700] }}>{fmtDay(r.k)}</Text></Text>
@@ -432,14 +434,14 @@ function FindSheet({ open, start, onClose, onShare, onPick }: { open: boolean; s
                         <View style={st.fbar}><View style={[st.fbarI, { width: `${Math.round((r.free / m) * 100)}%` }]} /></View>
                       </View>
                       <Text style={st.fn}>{r.free} of {m}{'\n'}free</Text>
-                    </Pressable>
+                    </Tap>
                   );
                 })}
               </ScrollView>
             </>
           )}
-        </Pressable>
-      </Pressable>
+        </Tap>
+      </Tap>
     </Modal>
   );
 }
@@ -469,23 +471,23 @@ function ShareSheet({ open, me, onClose, onDone }: { open: boolean; me: Cal | nu
   const toggle = (k: string) => setBusy((b) => (b.includes(k) ? b.filter((x) => x !== k) : [...b, k]));
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={st.sheet} onPress={onClose}>
-        <Pressable style={st.box} onPress={() => {}}>
+      <Tap flat style={st.sheet} onPress={onClose}>
+        <Tap flat style={st.box} onPress={() => {}}>
           <Text style={st.bh}>Share my calendar</Text>
           <Text style={st.bp}>Friends see "Busy" on the days you mark, never what you're doing. Trips you post show as away.</Text>
           <Text style={st.flab}>Share with</Text>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {(['friends', 'community'] as Circle[]).map((c) => (
-              <Pressable key={c} style={[st.chip, circ === c && { backgroundColor: C.o }]} onPress={() => setCirc(c)} accessibilityRole="radio" accessibilityState={{ checked: circ === c }}>
+              <Tap key={c} style={[st.chip, circ === c && { backgroundColor: C.o }]} onPress={() => setCirc(c)} accessibilityRole="radio" accessibilityState={{ checked: circ === c }}>
                 <Text style={[st.chipT, circ === c && { color: '#fff' }]}>{CIRC[c]}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </View>
           <Text style={st.flab}>Busy days</Text>
           <View style={st.mnavS}>
-            <Pressable style={st.navS} onPress={() => nav(-1)} accessibilityLabel="Previous month"><Text style={st.navT}>‹</Text></Pressable>
+            <Tap style={st.navS} onPress={() => nav(-1)} accessibilityLabel="Previous month"><Text style={st.navT}>‹</Text></Tap>
             <Text style={[st.month, { fontSize: 14 }]}>{new Date(y, m, 1).toLocaleDateString([], { month: 'long', year: 'numeric' })}</Text>
-            <Pressable style={st.navS} onPress={() => nav(1)} accessibilityLabel="Next month"><Text style={st.navT}>›</Text></Pressable>
+            <Tap style={st.navS} onPress={() => nav(1)} accessibilityLabel="Next month"><Text style={st.navT}>›</Text></Tap>
           </View>
           <View style={st.mini}>
             {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x, i) => <View key={'d' + i} style={st.miniW}><Text style={[st.dow, { fontSize: 11 }]}>{x}</Text></View>)}
@@ -494,10 +496,10 @@ function ShareSheet({ open, me, onClose, onDone }: { open: boolean; me: Cal | nu
               const k = `${y}-${pad2(m + 1)}-${pad2(n)}`, on = busy.includes(k), past = k < tk;
               return (
                 <View key={i} style={st.miniW}>
-                  <Pressable disabled={past} onPress={() => toggle(k)} accessibilityRole="button" accessibilityState={{ selected: on, disabled: past }} accessibilityLabel={fmtDay(k) + (on ? ', busy' : '')}
+                  <Tap disabled={past} onPress={() => toggle(k)} accessibilityRole="button" accessibilityState={{ selected: on, disabled: past }} accessibilityLabel={fmtDay(k) + (on ? ', busy' : '')}
                     style={[st.miniC, on && { backgroundColor: C.o }, past && { opacity: 0.35 }]}>
                     <Text style={[st.chipT, { fontSize: 13 }, on && { color: '#fff' }]}>{n}</Text>
-                  </Pressable>
+                  </Tap>
                 </View>
               );
             })}
@@ -505,16 +507,16 @@ function ShareSheet({ open, me, onClose, onDone }: { open: boolean; me: Cal | nu
           <Text style={st.hint}>{busy.length ? `${busy.length} busy day${busy.length > 1 ? 's' : ''} marked` : "Tap the days you're busy."}</Text>
           <View style={st.fbtns}>
             {me ? (
-              <Pressable style={[st.ghost, { flex: 1 }]} onPress={() => { if (!sure) return setSure(true); stopCal(); onDone('Stopped sharing your calendar'); }}>
+              <Tap style={[st.ghost, { flex: 1 }]} onPress={() => { if (!sure) return setSure(true); stopCal(); onDone('Stopped sharing your calendar'); }}>
                 <Text style={[st.ghostT, sure && { color: C.o2 }]}>{sure ? 'Tap again' : 'Stop sharing'}</Text>
-              </Pressable>
+              </Tap>
             ) : (
-              <Pressable style={[st.ghost, { flex: 1 }]} onPress={onClose}><Text style={st.ghostT}>Cancel</Text></Pressable>
+              <Tap style={[st.ghost, { flex: 1 }]} onPress={onClose}><Text style={st.ghostT}>Cancel</Text></Tap>
             )}
-            <Pressable style={[st.pri, { flex: 1 }]} onPress={() => { saveCal(circ, busy); onDone('Calendar shared with ' + CIRC[circ]); }}><Text style={st.priT}>{me ? 'Save' : 'Share'}</Text></Pressable>
+            <Tap style={[st.pri, { flex: 1 }]} onPress={() => { saveCal(circ, busy); onDone('Calendar shared with ' + CIRC[circ]); }}><Text style={st.priT}>{me ? 'Save' : 'Share'}</Text></Tap>
           </View>
-        </Pressable>
-      </Pressable>
+        </Tap>
+      </Tap>
     </Modal>
   );
 }
@@ -542,9 +544,9 @@ export function CoverArt({ cover, h = 120, pill, flat }: { cover?: Cover; h?: nu
 function TwoTap({ label, sureLabel = 'Tap again', onDo }: { label: string; sureLabel?: string; onDo: () => void }) {
   const [sure, setSure] = useState(false);
   return (
-    <Pressable onPress={() => { if (sure) return onDo(); setSure(true); setTimeout(() => setSure(false), 3000); }} hitSlop={8}>
+    <Tap onPress={() => { if (sure) return onDo(); setSure(true); setTimeout(() => setSure(false), 3000); }} hitSlop={8}>
       <Text style={[st.del, sure && { color: C.o2 }]}>{sure ? sureLabel : label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -553,9 +555,9 @@ function Stepper({ label, value, onPrev, onNext }: { label: string; value: strin
     <View style={{ flex: 1 }}>
       <Text style={st.flab}>{label}</Text>
       <View style={st.step}>
-        <Pressable onPress={onPrev} hitSlop={6} accessibilityLabel={`Earlier ${label}`}><Text style={st.stepB}>‹</Text></Pressable>
+        <Tap onPress={onPrev} hitSlop={6} accessibilityLabel={`Earlier ${label}`}><Text style={st.stepB}>‹</Text></Tap>
         <Text style={st.stepV} numberOfLines={1}>{value}</Text>
-        <Pressable onPress={onNext} hitSlop={6} accessibilityLabel={`Later ${label}`}><Text style={st.stepB}>›</Text></Pressable>
+        <Tap onPress={onNext} hitSlop={6} accessibilityLabel={`Later ${label}`}><Text style={st.stepB}>›</Text></Tap>
       </View>
     </View>
   );
@@ -591,16 +593,16 @@ export function NewEvent({ day, pre, edit, onClose, onDone, flash }: { day: stri
   };
   return (
     <Modal visible={!!day || !!edit} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={st.sheet} onPress={onClose}>
-        <Pressable style={st.box} onPress={() => {}}>
+      <Tap flat style={st.sheet} onPress={onClose}>
+        <Tap flat style={st.box} onPress={() => {}}>
           <CoverArt cover={cover} h={72} />
           <Text style={st.bh}>{edit ? 'Edit event' : 'New event'}</Text>
           <Text style={st.flab}>Cover</Text>
           <View style={st.covs} accessibilityRole="radiogroup">
             {(Object.keys(COVERS) as Cover[]).map((k) => (
-              <Pressable key={k} onPress={() => setCover(k)} accessibilityRole="radio" accessibilityLabel={COVERS[k][1]} accessibilityState={{ checked: cover === k }} style={[st.cov, { backgroundColor: COVERS[k][2] }, cover === k && st.covOn]}>
+              <Tap key={k} onPress={() => setCover(k)} accessibilityRole="radio" accessibilityLabel={COVERS[k][1]} accessibilityState={{ checked: cover === k }} style={[st.cov, { backgroundColor: COVERS[k][2] }, cover === k && st.covOn]}>
                 <Text style={{ fontSize: 22 }}>{COVERS[k][0]}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </View>
           <Text style={st.flab}>What</Text>
@@ -614,25 +616,25 @@ export function NewEvent({ day, pre, edit, onClose, onDone, flash }: { day: stri
           <Text style={st.flab}>Open to</Text>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {(['friends', 'community'] as Circle[]).map((c) => (
-              <Pressable key={c} style={[st.chip, circ === c && { backgroundColor: C.o }]} onPress={() => setCirc(c)} accessibilityRole="radio" accessibilityState={{ checked: circ === c }}>
+              <Tap key={c} style={[st.chip, circ === c && { backgroundColor: C.o }]} onPress={() => setCirc(c)} accessibilityRole="radio" accessibilityState={{ checked: circ === c }}>
                 <Text style={[st.chipT, circ === c && { color: '#fff' }]}>{CIRC[c]}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </View>
           {edit ? (
             <View style={st.fbtns}>
-              <Pressable style={[st.ghost, { flex: 1 }]} onPress={onClose}><Text style={st.ghostT}>Cancel</Text></Pressable>
-              <Pressable style={[st.pri, { flex: 1 }]} onPress={() => go(edit.mode)}><Text style={st.priT}>Save changes</Text></Pressable>
+              <Tap style={[st.ghost, { flex: 1 }]} onPress={onClose}><Text style={st.ghostT}>Cancel</Text></Tap>
+              <Tap style={[st.pri, { flex: 1 }]} onPress={() => go(edit.mode)}><Text style={st.priT}>Save changes</Text></Tap>
             </View>
           ) : (
             <View style={st.fbtns}>
-              <Pressable style={[st.ghost, { flex: 1 }]} onPress={() => go('anon')}><Text style={st.ghostT}>Host as Anon</Text></Pressable>
-              <Pressable style={[st.pri, { flex: 1 }]} onPress={() => go('named')}><Text style={st.priT}>Host as me</Text></Pressable>
+              <Tap style={[st.ghost, { flex: 1 }]} onPress={() => go('anon')}><Text style={st.ghostT}>Host as Anon</Text></Tap>
+              <Tap style={[st.pri, { flex: 1 }]} onPress={() => go('named')}><Text style={st.priT}>Host as me</Text></Tap>
             </View>
           )}
           <Text style={st.hint}>{edit ? (edit.mode === 'anon' ? `Still hosted as ${edit.alias}. Guests keep their RSVPs.` : 'Still hosted by you. Guests keep their RSVPs.') : 'Hosting as Anon shows a secret name, never yours.'}</Text>
-        </Pressable>
-      </Pressable>
+        </Tap>
+      </Tap>
     </Modal>
   );
 }
@@ -647,8 +649,8 @@ function TripSheet({ open, start, onClose, onDone }: { open: boolean; start: str
   const tk = dkey(Date.now());
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={st.sheet} onPress={onClose}>
-        <Pressable style={st.box} onPress={() => {}}>
+      <Tap flat style={st.sheet} onPress={onClose}>
+        <Tap flat style={st.box} onPress={() => {}}>
           <Text style={st.bh}>I'm away</Text>
           <Text style={st.bp}>Friends see "{state.myName} is away" on those days so they can plan around it.</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -660,17 +662,17 @@ function TripSheet({ open, start, onClose, onDone }: { open: boolean; start: str
           <Text style={st.flab}>Show to</Text>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {(['friends', 'community'] as Circle[]).map((c) => (
-              <Pressable key={c} style={[st.chip, circ === c && { backgroundColor: C.o }]} onPress={() => setCirc(c)} accessibilityRole="radio" accessibilityState={{ checked: circ === c }}>
+              <Tap key={c} style={[st.chip, circ === c && { backgroundColor: C.o }]} onPress={() => setCirc(c)} accessibilityRole="radio" accessibilityState={{ checked: circ === c }}>
                 <Text style={[st.chipT, circ === c && { color: '#fff' }]}>{CIRC[c]}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </View>
           <View style={st.fbtns}>
-            <Pressable style={[st.ghost, { flex: 1 }]} onPress={onClose}><Text style={st.ghostT}>Cancel</Text></Pressable>
-            <Pressable style={[st.pri, { flex: 1 }]} onPress={() => { addTrip(from, to, place.trim(), circ); onDone(circ); }}><Text style={st.priT}>Save</Text></Pressable>
+            <Tap style={[st.ghost, { flex: 1 }]} onPress={onClose}><Text style={st.ghostT}>Cancel</Text></Tap>
+            <Tap style={[st.pri, { flex: 1 }]} onPress={() => { addTrip(from, to, place.trim(), circ); onDone(circ); }}><Text style={st.priT}>Save</Text></Tap>
           </View>
-        </Pressable>
-      </Pressable>
+        </Tap>
+      </Tap>
     </Modal>
   );
 }
@@ -695,8 +697,8 @@ function EvSheet({ e, onClose, flash, onEdit }: { e: Ev | null; onClose: () => v
   };
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={st.sheet} onPress={onClose}>
-        <Pressable style={[st.box, { maxHeight: '92%' }]} onPress={() => {}}>
+      <Tap flat style={st.sheet} onPress={onClose}>
+        <Tap flat style={[st.box, { maxHeight: '92%' }]} onPress={() => {}}>
           <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
           <CoverArt cover={e.cover} pill={CIRC[e.circle]} />
           <Text style={[st.bh, { textAlign: 'left' }]}>{e.title}</Text>
@@ -709,10 +711,10 @@ function EvSheet({ e, onClose, flash, onEdit }: { e: Ev | null; onClose: () => v
             {RS.map(([k, l]) => {
               const on = mine?.k === k;
               return (
-                <Pressable key={k} disabled={past} style={[st.rb, on && { backgroundColor: C.o }, past && { opacity: 0.5 }]} onPress={() => pick(k)} accessibilityRole="button" accessibilityState={{ selected: on, disabled: past }} accessibilityLabel={`${l}. ${e[k]}`}>
+                <Tap haptic="thud" key={k} disabled={past} style={[st.rb, on && { backgroundColor: C.o }, past && { opacity: 0.5 }]} onPress={() => pick(k)} accessibilityRole="button" accessibilityState={{ selected: on, disabled: past }} accessibilityLabel={`${l}. ${e[k]}`}>
                   <Text style={[st.rbT, on && { color: '#fff' }]}>{l}</Text>
                   <Text style={[st.rbN, on && { color: '#fff' }]}>{e[k]}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </View>
@@ -739,21 +741,21 @@ function EvSheet({ e, onClose, flash, onEdit }: { e: Ev | null; onClose: () => v
           ) : <Text style={st.names}>No RSVPs yet. Anon RSVPs only add to the count.</Text>}
           <View style={st.eshare}>
             <Text style={st.elink} numberOfLines={1} selectable>{evLink(e.id)}</Text>
-            <Pressable style={st.outS} onPress={share} accessibilityRole="button" accessibilityLabel="Share event link"><Text style={st.outT}>🔗 Share link</Text></Pressable>
+            <Tap style={st.outS} onPress={share} accessibilityRole="button" accessibilityLabel="Share event link"><Text style={st.outT}>🔗 Share link</Text></Tap>
           </View>
           <Text style={[st.gh, { marginBottom: 0 }]}>Link preview</Text>
           <Text style={st.gs}>What friends see when you paste the link in a chat or post.</Text>
           <LinkCard id={e.id} still />
           {e.mine ? (
             <View style={st.eown}>
-              {past ? <View /> : <Pressable style={st.outS} onPress={() => onEdit(e)} accessibilityRole="button"><Text style={st.outT}>✏️ Edit event</Text></Pressable>}
+              {past ? <View /> : <Tap style={st.outS} onPress={() => onEdit(e)} accessibilityRole="button"><Text style={st.outT}>✏️ Edit event</Text></Tap>}
               <TwoTap label="Delete event" sureLabel="Tap again to delete" onDo={() => { delEvent(e.id); onClose(); flash('Event deleted'); }} />
             </View>
           ) : null}
-          <Pressable style={[st.ghost, { marginTop: 12, alignItems: 'center' }]} onPress={onClose}><Text style={st.ghostT}>Done</Text></Pressable>
+          <Tap style={[st.ghost, { marginTop: 12, alignItems: 'center' }]} onPress={onClose}><Text style={st.ghostT}>Done</Text></Tap>
           </ScrollView>
-        </Pressable>
-      </Pressable>
+        </Tap>
+      </Tap>
     </Modal>
   );
 }

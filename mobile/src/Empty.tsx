@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Tap } from '@/Tap';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { C, F, themed } from './theme';
 
@@ -13,9 +14,9 @@ export function Empty({ icon, title, text, btn, onPress, err, outline }: { icon:
       <Text style={st.h}>{title}</Text>
       <Text style={st.p}>{text}</Text>
       {btn && onPress ? (
-        <Pressable style={outline ? st.out : st.pri} onPress={onPress} accessibilityRole="button">
+        <Tap style={outline ? st.out : st.pri} onPress={onPress} accessibilityRole="button">
           <Text style={outline ? st.outT : st.priT}>{btn}</Text>
-        </Pressable>
+        </Tap>
       ) : null}
     </View>
   );

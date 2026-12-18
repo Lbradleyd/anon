@@ -215,7 +215,14 @@ body:has(.gate) .fab{display:none}
 .cseg button{position:relative;z-index:1;background:none;min-height:0;height:38px;padding:0;font-size:14px;font-weight:700;color:var(--mut);border-radius:999px}
 .cseg button[aria-checked=true]{color:#fff}
 .srow .ctoday{flex:none;width:52px;min-height:58px;margin:2px 0;padding:0;border-radius:14px;flex-direction:column;gap:2px;font-size:11px;font-weight:700;background:var(--soft);color:var(--o2)}.srow .ctoday span{font-size:16px}
-.srow .ctoday[aria-disabled=true]{opacity:.45}
+.srow .ctoday[aria-disabled=true]{opacity:.45}.srow .caway{color:var(--ink)}
+.hdock .cseg::before{transform:translateX(var(--hx,0))}.hdock .cseg[data-v=friends]{--hx:100%}.hdock .cseg[data-v=community]{--hx:200%}
+.hdock .cseg .chip{min-height:0;height:38px;padding:0 4px;font-size:13px;font-weight:700;background:none;color:var(--mut)}.hdock .cseg .chip[aria-checked=true]{background:none;color:#fff}
+.hdock .hwrite{font-size:18px}.hdock .cseg{gap:0;overflow:visible}
+/* pressed states: everything you tap shrinks a little (Bradley 2026-12-18: "feel traction") */
+button{transition:transform .12s ease,background-color .15s,opacity .15s}button:not(:disabled):not([aria-disabled=true]):active{transform:scale(.96)}
+.post,.hev{transition:transform .12s ease}.post:active,.hev:active{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){button:active,.post:active,.hev:active{transform:none}}
 @media (prefers-reduced-motion:reduce){.cseg::before,.cstrip .sd{transition:none}}
 .wkv{display:flex;flex-direction:column;gap:6px;margin:0 16px}
 .wday{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:16px;background:var(--pane);border:2px solid transparent}
@@ -785,12 +792,15 @@ function buildHome(){
  const ivB=h('button',{className:'aud',id:'ideaBtn',type:'button',ariaHaspopup:'dialog',ariaLabel:'Ask Would you go?',on:{click:ideaSheet}},'🙋 Would you go?');
  $('#home').replaceChildren(h('div',{className:'ptop'},h('div',{className:'hhead'},h('div',{className:'brand'},'anon'),h('button',{className:'uicon',id:'userBtn2',ariaLabel:'Your profile',on:{click:profile}},'?'))),
   h('div',{className:'pscroll',id:'homeScroll'},h('div',{className:'hcol'},
-  h('div',{className:'circ',role:'group',ariaLabel:'Show posts from'},[['all','Everyone'],['friends','Friends'],['community','Community']].map(([k,l])=>
-   h('button',{className:'chip','data-c':k,'aria-pressed':String(circle===k),on:{click:()=>setCircle(k)}},l))),
   h('div',{className:'pcomp'},ta,h('div',{id:'postEv'}),h('div',{className:'pcrow'},audB,attB,ivB,cnt,h('div',{className:'pbtns'},
    h('button',{className:'ghost',id:'postAnon',on:{click:()=>sharePost('anon')}},'Post as Anon'),h('button',{className:'pri',id:'postMe',on:{click:()=>sharePost('named')}},'Post as me'))),
    h('div',{className:'hint'},'Anon posts get a fresh secret name and never show yours.')),
-  h('div',{className:'posts',id:'posts'}))));drawAtt();drawUser()}
+  h('div',{className:'posts',id:'posts'}))),
+  // thumb dock (Bradley 2026-12-18): what you're viewing + a Write button sit at the bottom, next to the + button
+  h('div',{className:'pbot cdockw'},h('div',{className:'cdock hdock',id:'homeDock'},h('div',{className:'crow'},
+   h('button',{className:'cnav hwrite',id:'writeBtn',ariaLabel:'Write a post',on:{click:()=>{const sc=$('#homeScroll');if(sc)sc.scrollTo({top:0,behavior:'smooth'});ta.focus({preventScroll:true})}}},'✏️'),
+   h('div',{className:'cseg circ',role:'radiogroup',ariaLabel:'Show posts from','data-v':circle},[['all','Everyone'],['friends','Friends'],['community','Community']].map(([k,l])=>
+    h('button',{className:'chip',role:'radio','data-c':k,'aria-checked':String(circle===k),'aria-pressed':String(circle===k),on:{click:()=>setCircle(k)}},l)))))));drawAtt();drawUser()}
 // ---- link a post to an event ----
 // A post keeps only the event's id; the chip reads the live event, so date, counts and RSVP match Calendar.
 let attEv=null;
@@ -820,7 +830,7 @@ function attachSheet(){const tk=dkey(Date.now()),up=events.filter(e=>dkey(e.star
     h('span',{className:'ego'},myEvents.includes(e._id)?'Yours':myRsvp[e._id]?'RSVP\'d':''))}):h('div',{className:'cnone'},'No upcoming events yet. Make one.')),
   h('div',{className:'col'},h('button',{className:'pri',id:'attNew',on:{click:()=>{close();newEvent(null,id=>{attEv=id;drawAtt()})}}},'+ New event'),h('button',{className:'ghost',on:{click:()=>close()}},'Cancel')));
  const close=calSheet('Attach an event',box);(box.querySelector('.ev')||$('#attNew')).focus()}
-function setCircle(k){circle=k;ls.set('anon.circle',k);for(const b of document.querySelectorAll('.circ .chip'))b.setAttribute('aria-pressed',String(b.dataset.c===k));drawPosts()}
+function setCircle(k){circle=k;ls.set('anon.circle',k);const g=$('.circ');if(g)g.dataset.v=k;for(const b of document.querySelectorAll('.circ .chip')){b.setAttribute('aria-pressed',String(b.dataset.c===k));b.setAttribute('aria-checked',String(b.dataset.c===k))}drawPosts()}
 function watchPosts(){if(unsubPosts||!db)return;
  unsubPosts=db.collection('posts').orderBy('ts','desc').limit(100).onSnapshot(s=>{postErr=false;posts=s.docs.map(d=>({...d.data(),_id:d.id}));thread?drawThread():drawPosts()},()=>{postErr=true;unsubPosts=null;drawPosts()})}
 function drawPosts(){const box=$('#posts');if(!box)return;box.replaceChildren();
@@ -1041,7 +1051,10 @@ function watchCal(){if(!db)return;
 // Swipe the month grid / week / day left or right to move. buzz() = a light haptic tap where the browser supports it.
 let calView=ls.get('anon.calview','month');if(!['month','week','day'].includes(calView))calView='month';
 let calStripAt=null;
-const buzz=(n=8)=>{try{navigator.vibrate&&navigator.vibrate(n)}catch{}};
+let buzzAt=0;const buzz=(n=8)=>{const t=Date.now();if(t-buzzAt<30)return;buzzAt=t;try{navigator.vibrate&&navigator.vibrate(n)}catch{}};
+// Every tap gives a light buzz; the big actions (send, post, like, RSVP, react, vote, +) a firmer one. Capture phase, so it fires before a sheet closes.
+const BUZZ_HARD='.pri,#fab,#sendOne,#sendAnon,#sendMe,#postAnon,#postMe,.like,.rsvp button,.cemo,.cpill,.popt,.iopts button,.dial button';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role=button],.post,.hev');if(!b||b.disabled||b.getAttribute('aria-disabled')==='true')return;buzz(b.matches(BUZZ_HARD)?14:8)},true);
 const addD=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return dkey(d.getTime())};
 const wkStart=k=>addD(k,-new Date(k+'T12:00').getDay());
 function calAnchor(){const tk=dkey(Date.now());if(calSel)return calSel;const {y,m}=calM,mk=`${y}-${pad2(m+1)}`;return tk.startsWith(mk)?tk:mk+'-01'}
@@ -1078,7 +1091,7 @@ function calDock(tk,onToday){const unit={month:'month',week:'week',day:'day'}[ca
    h('small',{},d.toLocaleDateString([],{weekday:'short'}).slice(0,3)),h('b',{},String(d.getDate())),h('span',{className:'edots',ariaHidden:'true'},Array.from({length:Math.min(n,3)},()=>h('i'))))}));
  const seg=h('div',{className:'cseg',role:'radiogroup',ariaLabel:'Calendar view','data-v':calView},[['month','Month'],['week','Week'],['day','Day']].map(([v,l])=>h('button',{role:'radio','aria-checked':String(calView===v),'data-v':v,on:{click:()=>calSetView(v)}},l)));
  return {strip,el:h('div',{className:'pbot cdockw'},h('div',{className:'cdock',id:'calDock'},
-  h('div',{className:'srow'},h('button',{className:'ctoday',id:'calToday','aria-disabled':String(onToday),ariaLabel:'Go to today',on:{click:()=>{buzz();const n=new Date();calM={y:n.getFullYear(),m:n.getMonth()};calSel=tk;drawCal()}}},h('span',{ariaHidden:'true'},'◎'),'Today'),strip),
+  h('div',{className:'srow'},h('button',{className:'ctoday',id:'calToday','aria-disabled':String(onToday),ariaLabel:'Go to today',on:{click:()=>{buzz();const n=new Date();calM={y:n.getFullYear(),m:n.getMonth()};calSel=tk;drawCal()}}},h('span',{ariaHidden:'true'},'◎'),'Today'),strip,h('button',{className:'ctoday caway',id:'awayBtn',ariaLabel:'I\'m away: post a trip',on:{click:()=>tripSheet()}},h('span',{ariaHidden:'true'},'✈️'),'Away')),
   h('div',{className:'crow'},h('button',{className:'cnav',id:'calPrev',ariaLabel:'Previous '+unit,on:{click:()=>calShift(-1)}},'‹'),seg,h('button',{className:'cnav',id:'calNext',ariaLabel:'Next '+unit,on:{click:()=>calShift(1)}},'›'))))}}
 function drawCal(){const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now.getMonth()};const {y,m}=calM,tk=dkey(Date.now());
  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
@@ -1092,7 +1105,7 @@ function drawCal(){const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now
   const lab=[new Date(y,m,i).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}),k===tk?'today':'',ev.length?`${ev.length} event${ev.length>1?'s':''}`:'',aw.length?`${aw.length} away`:'',bz?`${bz} busy`:'',mb?'you\'re busy':''].filter(Boolean).join(', ');
   cells.push(h('button',{className:['day',k===tk?'today':k<tk?'past':'',calSel===k?'sel':'',aw.length?'away':'',mb?'mybusy':''].join(' '),'data-day':k,ariaLabel:lab,'aria-pressed':String(calSel===k),on:{click:()=>{calSel=calSel===k?null:k;drawCal()}}},
    bz?h('i',{className:'bz',ariaHidden:'true'},String(bz)):'',h('span',{},String(i)),h('span',{className:'edots',ariaHidden:'true'},ev.slice(0,3).map(()=>h('i')))))}
- const head=h('div',{className:'hhead'},h('h2',{},'Calendar'),h('div',{className:'calbar'},h('button',{className:'ghost',id:'awayBtn',on:{click:()=>tripSheet()}},'✈️ I\'m away')));
+ const head=h('div',{className:'hhead'},h('h2',{},'Calendar'));
  const mlab=h('div',{className:'mnav'},h('b',{id:'calMonth',ariaLive:'polite'},label),h('span',{className:'mhint',ariaHidden:'true'},matchMedia('(hover:none)').matches?'Swipe or use the bar below':'Use the bar below to move around'));
  const legend=h('div',{className:'clegend',id:'calLegend',ariaHidden:'true'},h('span',{},h('i',{className:'lg-ev'}),'Event'),h('span',{},h('i',{className:'lg-away'}),'Someone away'),h('span',{},h('b',{},'2'),'Friends busy'),h('span',{},h('i',{className:'lg-mine'}),'You\'re busy'));
  const view=calView==='week'?weekView(byDay,tk):calView==='day'?dayView(byDay,tk):h('div',{},h('div',{className:'mgrid',id:'mgrid',role:'group',ariaLabel:label},cells),legend);
