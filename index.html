@@ -212,7 +212,7 @@ button.frow.pkrow{width:100%;background:none;border-radius:0;color:var(--ink);fo
 .tog .sw{flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .15s}.tog .sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}.tog[aria-checked=true] .sw{background:var(--o)}.tog[aria-checked=true] .sw::after{transform:translateX(18px)}
 .pkseg{display:grid;gap:8px;margin-top:6px}.pkseg .copt{margin:0}.pkseg .copt small{display:block;color:var(--mut);font-size:13px;font-weight:400}.pkseg .copt[aria-checked=true]{border-color:var(--o);background:var(--soft)}
 .pkwho{font-size:13px;color:var(--mut);margin-top:10px}.newadd{color:var(--o2);font-weight:700}
-.frnone{color:var(--mut);font-size:14px;text-align:center;padding:14px 4px}
+.frnone{color:var(--mut);font-size:14px;text-align:center;padding:14px 4px}.frinv{display:block;margin:2px auto 6px;min-height:40px;padding:0 18px;font-size:14px}.frsh input[type=search]{width:100%}.frsh input[hidden]{display:none}.frow .frt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #frQ{margin-top:4px}
 .uicon[data-req]{position:relative}.uicon[data-req]::after{content:'';position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:var(--o);border:2px solid var(--bg)}
 #testBtn{white-space:nowrap;flex:none}.fhead .brand{min-width:0}
@@ -1258,7 +1258,11 @@ const addedBy=(a,b)=>!!people[a]?.friends?.includes(b);
 const isFriend=id=>addedBy(myUid(),id)&&addedBy(id,myUid());
 const friendsOf=id=>(people[id]?.friends||[]).filter(f=>addedBy(f,id)&&people[f]);
 const myFriends=()=>myUid()?friendsOf(myUid()):[];
-const mutualN=id=>{const mf=new Set(myFriends());return friendsOf(id).filter(f=>mf.has(f)).length};
+const mutuals=id=>{const mf=new Set(myFriends());return friendsOf(id).filter(f=>mf.has(f)).sort((a,b)=>pname(a).localeCompare(pname(b)))};
+const mutualN=id=>mutuals(id).length;
+// "Friends with Maya" / "Friends with Maya + 2 more": who connects you, never more than one name.
+const mutTxt=id=>{const m=mutuals(id);return m.length?'Friends with '+pname(m[0])+(m.length>1?` + ${m.length-1} more`:''):''};
+const sentReqs=()=>(meDoc().friends||[]).filter(id=>id!==myUid()&&people[id]&&!addedBy(id,myUid())).sort((a,b)=>pname(a).localeCompare(pname(b)));
 const reqsIn=()=>Object.keys(people).filter(id=>id!==myUid()&&addedBy(id,myUid())&&!addedBy(myUid(),id)&&!meDoc().hidden?.includes(id));
 const suggest=()=>{const d=meDoc(),seen=new Set([myUid(),...(d.friends||[]),...(d.hidden||[]),...reqsIn()]),n={};
  for(const f of myFriends())for(const g of friendsOf(f))if(!seen.has(g))n[g]=(n[g]||0)+1;
@@ -1291,28 +1295,38 @@ function unFriend(id){const d=meDoc();setMine({friends:(d.friends||[]).filter(x=
 function ignoreReq(id){const d=meDoc();setMine({hidden:[...new Set([...(d.hidden||[]),id])]})}
 // One row per person: face, name, why (Friends / Added you / N mutual friends), and the next action.
 function personRow(id,inList){const p=people[id];if(!p)return'';const fr=isFriend(id),sent=addedBy(myUid(),id)&&!fr,inc=addedBy(id,myUid())&&!addedBy(myUid(),id),m=mutualN(id);
- const sub=fr?'Friends'+(m?` · ${m} mutual`:''):inc?'Added you'+(m?` · ${m} mutual`:''):m?`${m} mutual friend${m>1?'s':''}`:'On Anon';
+ const sub=fr?'Friends'+(m?` · ${m} mutual`:''):inc?'Added you'+(m?' · '+mutTxt(id).replace('Friends with','with'):''):sent?'Request sent'+(m?' · '+mutTxt(id).replace('Friends with','with'):''):m?mutTxt(id):'On Anon';
  let act;
- if(fr)act=inList?h('button',{className:'ghost frrm',on:{click:e=>{const b=e.currentTarget;if(b.dataset.sure)return unFriend(id);b.dataset.sure='1';b.textContent='Remove?';b.className='out frrm'}}},'Remove'):h('span',{className:'frok'},'✓ Friends');
- else if(sent)act=h('button',{className:'ghost frreq',title:'Tap to cancel',on:{click:()=>cancelReq(id)}},'Requested');
+ if(fr)act=inList?h('button',{className:'ghost frrm',ariaLabel:'Remove '+p.name,on:{click:e=>{const b=e.currentTarget;if(b.dataset.sure)return unFriend(id);b.dataset.sure='1';b.textContent='Remove?';b.className='out frrm';b.ariaLabel='Confirm remove '+p.name;
+  setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.textContent='Remove';b.className='ghost frrm';b.ariaLabel='Remove '+p.name}},3000)}}},'Remove'):h('span',{className:'frok'},'✓ Friends');
+ else if(sent)act=h('button',{className:'ghost frreq',title:'Tap to cancel',ariaLabel:'Requested. Cancel request to '+p.name,on:{click:e=>{const b=e.currentTarget;if(b.dataset.sure)return cancelReq(id);b.dataset.sure='1';b.textContent='Cancel?';b.className='out frreq';setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.textContent='Requested';b.className='ghost frreq'}},3000)}}},'Requested');
  else if(inc)act=[h('button',{className:'pri fradd',on:{click:()=>addFriend(id)}},'Add back'),h('button',{className:'frx',ariaLabel:'Ignore '+p.name,title:'Ignore',on:{click:()=>ignoreReq(id)}},'✕')];
  else act=h('button',{className:'pri fradd',on:{click:()=>addFriend(id)}},'Add');
  return h('div',{className:'frow','data-uid':id},nameAv(p.name),h('span',{className:'frt'},h('b',{},p.name),h('small',{},sub)),act)}
-const frSec=(t,ids,inList)=>ids.length?[h('h4',{},t),h('div',{},ids.map(id=>personRow(id,inList)))]:[];
+const frSec=(t,ids,inList)=>ids.length?[h('h4',{},t+' · '+ids.length),h('div',{},ids.map(id=>personRow(id,inList)))]:[];
+// Rows you've seen in a sheet stay put after you act on them (Add back → ✓ Friends, Add → Requested) until it closes;
+// ignored / removed people drop out.
+const keepRows=(seen,ids)=>{for(const id of ids)if(!seen.includes(id))seen.push(id);const hid=meDoc().hidden||[];return seen.filter(id=>people[id]&&!hid.includes(id))};
+// Invite someone who isn't on Anon yet: share sheet on phones, else copy the link.
+async function inviteToAnon(){const text='Join me on Anon, anonymous group chat for friends: '+WEB;
+ try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Anon',text,url:WEB});return}}catch(x){if(x?.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);toast('Invite link copied')}catch{toast('Copy this link: '+WEB)}}
 // "Add friends" sheet (New friend in the + menu): search by name or number, requests, people you may know.
 function friendSheet(){if(!user)return gate();
  const q=h('input',{id:'frQ',type:'search',placeholder:'Search by name or phone number',ariaLabel:'Search people',autocomplete:'off',on:{input:()=>draw()}});
- const body=h('div',{id:'frBody'});let seq=0;
+ const body=h('div',{id:'frBody'}),seenRq=[],seenSg=[];let seq=0;
  const draw=async()=>{const t=q.value.trim(),me=myUid(),my=++seq;
   if(!db){body.replaceChildren(h('div',{className:'frnone'},'Can\'t reach friends right now. Open Anon on claude.ai while signed in.'));return}
-  if(t){let ids;const d=digits(t);
-   if(/^[\d\s()+.-]+$/.test(t)){if(d.length<10){body.replaceChildren(h('div',{className:'frnone'},'Type the full 10-digit number.'));return}
+  if(t){let ids;const d=digits(t).replace(/^1(?=\d{10}$)/,'');
+   if(/^[\d\s()+.-]+$/.test(t)){if(d.length<10){body.replaceChildren(h('div',{className:'frnone'},`Type the full 10-digit number (${d.length} of 10).`));return}
     const ph=await phHash(d);if(my!==seq)return;ids=Object.keys(people).filter(id=>id!==me&&people[id].ph===ph)}
    else{const l=t.toLowerCase();ids=Object.keys(people).filter(id=>id!==me&&(people[id].name||'').toLowerCase().includes(l)).sort((a,b)=>mutualN(b)-mutualN(a)).slice(0,20)}
-   body.replaceChildren(...(ids.length?[h('h4',{},'Results'),h('div',{},ids.map(id=>personRow(id)))]:[h('div',{className:'frnone',id:'frNone'},/\d/.test(t)?'No one on Anon with that number yet. Send them the link to join.':`No one named "${t}" yet.`)]));return}
-  const rq=reqsIn(),sg=suggest();
+   body.replaceChildren(...(ids.length?frSec('Results',ids):[h('div',{className:'frnone',id:'frNone'},/\d/.test(t)?'No one on Anon with that number yet.':`No one named "${t}" yet.`),
+    h('button',{className:'out frinv',id:'frInv',on:{click:inviteToAnon}},'📨 Invite them to Anon')]));return}
+  const rq=keepRows(seenRq,reqsIn()),sg=keepRows(seenSg,suggest().filter(id=>!seenRq.includes(id)));
   body.replaceChildren(...frSec('Requests',rq),...frSec('People you may know',sg),
-   rq.length||sg.length?'':h('div',{className:'frnone'},myFriends().length?'No new suggestions. Search for someone by name or number.':'Search for friends by name or number. Once you both add each other, friends of friends show up here.'))};
+   ...(rq.length||sg.length?[]:[h('div',{className:'frnone'},myFriends().length?'No new suggestions. Search for someone by name or number.':'Search for friends by name or number. Once you both add each other, friends of friends show up here.'),
+    h('button',{className:'out frinv',on:{click:inviteToAnon}},'📨 Invite friends to Anon')]))};
  const box=h('div',{className:'box'},h('h3',{},'Add friends'),h('p',{},'Friends are mutual: you\'re friends once you both add each other. Your number stays private.'),q,body,
   h('div',{className:'fbtns'},h('button',{className:'ghost',id:'frList',on:{click:()=>{close();friendsList()}}},'My friends · '+myFriends().length),h('button',{className:'pri',id:'frDone',on:{click:()=>close()}},'Done')));
  const c0=calSheet('Add friends',box,'frsh'),close=()=>{frDraw=null;c0()};
@@ -1322,9 +1336,13 @@ function friendSheet(){if(!user)return gate();
 // Your friends list (Profile → Friends): requests on top, then friends A-Z with Remove.
 function friendsList(){if(!user)return gate();
  const body=h('div',{id:'flBody'});
- const draw=()=>{const fr=myFriends().sort((a,b)=>pname(a).localeCompare(pname(b)));
-  body.replaceChildren(...frSec('Requests',reqsIn()),...(fr.length?[h('h4',{},'Friends · '+fr.length),h('div',{},fr.map(id=>personRow(id,true)))]:[h('div',{className:'frnone'},'No friends yet. Add people you know and they show up here once they add you back.')]))};
- const box=h('div',{className:'box'},h('h3',{},'Your friends'),body,
+ const q=h('input',{id:'flQ',type:'search',placeholder:'Search your friends',ariaLabel:'Search your friends',autocomplete:'off',on:{input:()=>draw()}});
+ const draw=()=>{const all=myFriends().sort((a,b)=>pname(a).localeCompare(pname(b))),t=q.value.trim().toLowerCase(),fr=t?all.filter(id=>pname(id).toLowerCase().includes(t)):all;
+  q.hidden=all.length<4;const rq=t?[]:reqsIn(),sent=t?[]:sentReqs();
+  body.replaceChildren(...frSec('Requests',rq),
+   ...(all.length?[h('h4',{},'Friends · '+all.length),fr.length?h('div',{},fr.map(id=>personRow(id,true))):h('div',{className:'frnone',id:'flNone'},`No friend named "${q.value.trim()}".`)]:[h('div',{className:'frnone'},'No friends yet. Add people you know and they show up here once they add you back.')]),
+   ...frSec('Sent',sent))};
+ const box=h('div',{className:'box'},h('h3',{},'Your friends'),q,body,
   h('div',{className:'fbtns'},h('button',{className:'ghost',on:{click:()=>close()}},'Done'),h('button',{className:'pri',id:'flAdd',on:{click:()=>{close();friendSheet()}}},'Add friends')));
  const c0=calSheet('Your friends',box,'frsh'),close=()=>{frDraw=null;c0()};
  frDraw=draw;box.closest('.sheet').addEventListener('click',e=>{if(e.target===e.currentTarget)frDraw=null});draw()}

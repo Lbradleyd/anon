@@ -9,7 +9,6 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 
 ## Up next
 <!-- From the 2026-12-18 am check-in email ("Next 11 hours"); the check-in couldn't push, so the 9:44am build wrote them here. -->
-- [ ] 1:44pm `[both]` Polish: Friends + Add friends: search, requests, suggestions, Friends list. Done when the request flow matches end to end. (R13)
 - [ ] 2:44pm `[both]` Polish: New chat + Chat info: picker, On/Off step, members list, gate bar. Done when both match for an On and an Off chat. (R13)
 - [ ] 3:44pm `[both]` Polish: in-chat sheets: join card, poll, event, reactions/report, name sheet, creator tools. Done when each sheet matches. (R13)
 - [ ] 4:44pm `[web]` Desktop web layout: Home and Calendar use the width at 1280, sheets as centered dialogs. Done when no stretched rows or empty half-screens. (R13)
@@ -26,6 +25,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-18 `[both]` Polish: Friends + Add friends (R13): section headers carry counts (Requests · 2); rows you act on stay put until the sheet closes (Add back → ✓ Friends, Add → Requested); suggestions say who connects you ("Friends with Maya + 1 more", "Request sent · with Maya"); Requested asks "Cancel?" and Remove? reverts after 3 s; number search shows "(6 of 10)" and accepts a leading 1; no match → "📨 Invite them to Anon" (share sheet / copy link); Your friends gets a search box (4+ friends) and a Sent · N section.
 - [x] 2026-12-18 `[both]` Polish: login + Profile (R13): iOS login drops the card for web's layout (46px brand, 26px titles, separate +1 box, 2px inputs, plain footer), wrong code shakes with a red border, locked input dims; Profile on both: Light mode switch row (web was a plain button), red-outline Log out, 68px initial, Edit name with hint, Cancel and "Add a name" (Enter saves); web hides the + button behind the login.
 - [x] 2026-12-18 `[ios]` Light mode on iOS, part 2 (R13): Light / Dark is remembered (AsyncStorage `anon.theme`, like web's localStorage) and loaded before the first paint, so login and every screen open in the saved mode; checked Home, thread, Calendar, event sheet, speed dial, Messages, chat, join, New chat, Profile, Friends and login in Light.
 - [x] 2026-12-18 `[ios]` Light mode on iOS, part 1 (R13): Profile "Light mode" switch (white pages, red accents, same values as web light-dark()); Messages, chat, tab bar, Profile and sheet backdrops follow it, status bar flips; Initial / NameAv avatars use a per-instance gradient id + solid red fallback.

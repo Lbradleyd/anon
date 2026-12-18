@@ -523,6 +523,11 @@ export const isFriend = (id: string) => addedBy(ME, id) && addedBy(id, ME);
 export const friendsOf = (id: string) => (P()[id]?.friends || []).filter((f) => addedBy(f, id) && P()[f]);
 export const myFriends = () => friendsOf(ME).sort((a, b) => P()[a].name.localeCompare(P()[b].name));
 export const mutualN = (id: string) => { const mf = new Set(friendsOf(ME)); return friendsOf(id).filter((f) => mf.has(f)).length; };
+// Mutual friends A-Z, and "Friends with Maya" / "Friends with Maya + 2 more" (same as web's mutTxt()).
+export const mutuals = (id: string) => { const mf = new Set(friendsOf(ME)); return friendsOf(id).filter((f) => mf.has(f)).sort((a, b) => P()[a].name.localeCompare(P()[b].name)); };
+export const mutTxt = (id: string) => { const m = mutuals(id); return m.length ? 'Friends with ' + P()[m[0]].name + (m.length > 1 ? ` + ${m.length - 1} more` : '') : ''; };
+// Requests you sent that they haven't answered yet.
+export const sentReqs = () => P()[ME].friends.filter((id) => id !== ME && P()[id] && !addedBy(id, ME)).sort((a, b) => P()[a].name.localeCompare(P()[b].name));
 export const reqsIn = () => Object.keys(P()).filter((id) => id !== ME && addedBy(id, ME) && !addedBy(ME, id) && !store.hidden.includes(id));
 export function suggest() {
   const seen = new Set([ME, ...P()[ME].friends, ...store.hidden, ...reqsIn()]);
