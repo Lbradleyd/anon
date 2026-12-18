@@ -37,7 +37,7 @@ export function aroundList(): Around[] {
 }
 
 const shortDay = (k: string) => k === dkey(Date.now()) ? 'today' : k === dkey(Date.now() + 864e5) ? 'tomorrow' : new Date(k + 'T12:00').toLocaleDateString([], { month: 'short', day: 'numeric' });
-const fmtRange = (a: string, b: string) => {
+export const fmtRange = (a: string, b: string) => {
   const x = new Date(a + 'T12:00'), y = new Date(b + 'T12:00'), mo = (d: Date) => d.toLocaleDateString([], { month: 'short' });
   if (a === b) return `${mo(x)} ${x.getDate()}`;
   return x.getMonth() === y.getMonth() && x.getFullYear() === y.getFullYear() ? `${mo(x)} ${x.getDate()}-${y.getDate()}` : `${mo(x)} ${x.getDate()} – ${mo(y)} ${y.getDate()}`;

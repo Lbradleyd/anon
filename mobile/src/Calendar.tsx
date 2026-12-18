@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R, themed } from './theme';
 import { COVERS, cov, dkey, evLink, pad2, type Circle, type Cover, type Ev, type Cal, type Rsvp, type Trip } from './data';
 import { Initial } from './Profile';
-import { AroundSec } from './Around';
+import { AroundSec, fmtRange } from './Around';
+import { tick } from './haptics';
 import { LinkCard } from './EventChip';
 import { addEvent, addTrip, delEvent, delTrip, editEvent, myRsvp, postWait, saveCal, setRsvp, state, stopCal, useStore, want as fab } from './useStore';
 
@@ -17,6 +19,14 @@ const fmtDay = (k: string) => new Date(k + 'T12:00').toLocaleDateString([], { we
 const fmtWhen = (t: number) => new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const fmtTime = (t: number) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const addDays = (k: string, n: number) => { const d = new Date(k + 'T12:00'); d.setDate(d.getDate() + n); return dkey(d.getTime()); };
+const wkStart = (k: string) => addDays(k, -new Date(k + 'T12:00').getDay());
+// Thumb-first Calendar (Bradley 2026-12-18 2:11pm), matching web's calDock(): Month / Week / Day views, remembered,
+// moved with a bottom dock (day strip you slide through, ‹ Month · Week · Day ›, Today) or a left/right swipe.
+type CalView = 'month' | 'week' | 'day';
+const VIEW_KEY = 'anon.calview';
+let savedView: CalView = 'month';
+AsyncStorage.getItem(VIEW_KEY).then((v) => { if (v === 'week' || v === 'day' || v === 'month') savedView = v; }).catch(() => {});
+const SD_W = 46, SD_GAP = 6;
 
 export function Calendar() {
   const store = useStore();
@@ -25,6 +35,10 @@ export function Calendar() {
   const tk = dkey(Date.now());
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const [sel, setSel] = useState<string | null>(null);
+  const [view, setViewS] = useState<CalView>(savedView);
+  const stripRef = useRef<ScrollViewInstance>(null);
+  const [stripW, setStripW] = useState(0);
+  useEffect(() => { AsyncStorage.getItem(VIEW_KEY).then((v) => { if (v === 'week' || v === 'day' || v === 'month') { savedView = v; setViewS(v); } }).catch(() => {}); }, []);
   const [newOpen, setNewOpen] = useState<string | null>(null);
   const [tripOpen, setTripOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -82,18 +96,52 @@ export function Calendar() {
   const aheadN = (c: Cal) => c.busy.filter((k) => k >= tk).length;
   const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
   while (cells.length % 7) cells.push(null);
-  const shift = (d: number) => { const t = new Date(y, m + d, 1); setYm({ y: t.getFullYear(), m: t.getMonth() }); };
+  const anchor = () => { if (sel) return sel; const mk = `${y}-${pad2(m + 1)}`; return tk.startsWith(mk) ? tk : mk + '-01'; };
+  const pick = (k: string) => { const d = new Date(k + 'T12:00'); setSel(k); setYm({ y: d.getFullYear(), m: d.getMonth() }); };
+  const shift = (d: number) => {
+    tick();
+    if (view === 'month') { const t = new Date(y, m + d, 1); setYm({ y: t.getFullYear(), m: t.getMonth() }); }
+    else pick(addDays(anchor(), d * (view === 'week' ? 7 : 1)));
+  };
+  const setView = (v: CalView) => {
+    if (v === view) return;
+    tick();
+    savedView = v; AsyncStorage.setItem(VIEW_KEY, v).catch(() => {});
+    if (v !== 'month' && !sel) pick(anchor());
+    setViewS(v);
+  };
+  const goToday = () => { tick(); setYm({ y: now.getFullYear(), m: now.getMonth() }); setSel(tk); };
+  const an = anchor(), ws = wkStart(an);
+  const vLabel = view === 'month' ? label : view === 'week' ? fmtRange(ws, addDays(ws, 6)) : new Date(an + 'T12:00').toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  const onToday = view === 'month' ? onNow : view === 'week' ? ws === wkStart(tk) : an === tk;
+  const stripKs = view === 'month' ? Array.from({ length: days }, (_, i) => `${y}-${pad2(m + 1)}-${pad2(i + 1)}`) : Array.from({ length: 21 }, (_, i) => addDays(ws, i - 7));
+  // keep the picked day (or today) in the middle of the strip
+  const stripAt = view + '|' + (sel || '') + '|' + y + '-' + m;
+  useEffect(() => {
+    if (!stripW) return;
+    let i = stripKs.indexOf(sel || '');
+    if (i < 0) i = stripKs.indexOf(tk);
+    if (i < 0) i = view === 'month' ? 0 : 10;
+    stripRef.current?.scrollTo({ x: Math.max(0, i * (SD_W + SD_GAP) - stripW / 2 + SD_W / 2), animated: false });
+  }, [stripAt, stripW]);
+  // left / right swipe on the month grid, week or day moves by one month / week / day
+  const shiftRef = useRef(shift);
+  shiftRef.current = shift;
+  const swipe = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 20 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+    onPanResponderRelease: (_, g) => { if (Math.abs(g.dx) > 50) shiftRef.current(g.dx < 0 ? 1 : -1); },
+  })).current;
   const up = store.events.filter((e) => dkey(e.start) >= tk).slice(0, 12);
   const ev = store.events.find((e) => e.id === open) || null;
 
-  const EvRow = ({ e }: { e: Ev }) => {
+  const EvRow = ({ e, compact }: { e: Ev; compact?: boolean }) => {
     const d = new Date(e.start), mine = myRsvp[e.id]?.k;
     return (
-      <Pressable style={st.ev} onPress={() => setOpen(e.id)} accessibilityRole="button" accessibilityLabel={`${e.title}, ${fmtWhen(e.start)}`}>
-        <View style={st.edate}>
+      <Pressable style={[st.ev, compact && { marginBottom: 0 }]} onPress={() => setOpen(e.id)} accessibilityRole="button" accessibilityLabel={`${e.title}, ${fmtWhen(e.start)}`}>
+        {compact ? null : <View style={st.edate}>
           <Text style={st.emon}>{d.toLocaleDateString([], { month: 'short' }).toUpperCase()}</Text>
           <Text style={st.eday}>{d.getDate()}</Text>
-        </View>
+        </View>}
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={st.et} numberOfLines={1}>{cov(e)[0] + ' ' + e.title}</Text>
           <Text style={st.es} numberOfLines={2}>{fmtTime(e.start) + (e.place ? ' · ' + e.place : '') + ' · ' + CIRC[e.circle]}</Text>
@@ -115,52 +163,101 @@ export function Calendar() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ paddingTop: ins.top, paddingBottom: 92 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: ins.top, paddingBottom: 20 }}>
         <View style={st.head}>
           <Text style={st.h}>Calendar</Text>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             <Pressable style={st.ghostS} onPress={() => (state.myName ? setTripOpen(true) : flash('Add your name first'))}><Text style={st.ghostT}>✈️ I'm away</Text></Pressable>
           </View>
         </View>
-        <View style={st.mnav}>
-          <Pressable style={st.nav} onPress={() => shift(-1)} accessibilityLabel="Previous month"><Text style={st.navT}>‹</Text></Pressable>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={st.month} accessibilityLiveRegion="polite">{label}</Text>
-            {onNow ? null : <Pressable style={st.today} onPress={() => { setYm({ y: now.getFullYear(), m: now.getMonth() }); setSel(tk); }} accessibilityRole="button"><Text style={st.todayT}>Today</Text></Pressable>}
-          </View>
-          <Pressable style={st.nav} onPress={() => shift(1)} accessibilityLabel="Next month"><Text style={st.navT}>›</Text></Pressable>
+        <View style={st.mlab}>
+          <Text style={st.month} accessibilityLiveRegion="polite">{vLabel}</Text>
+          <Text style={st.mhint}>Swipe or use the bar below</Text>
         </View>
+        <View {...swipe.panHandlers}>
+        {view === 'month' ? (
+        <View>
         <View style={st.grid}>
-          {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x, i) => (
-            <View key={'d' + i} style={st.cellW}><Text style={st.dow}>{x}</Text></View>
-          ))}
-          {cells.map((n, i) => {
-            if (!n) return <View key={i} style={st.cellW} />;
-            const k = `${y}-${pad2(m + 1)}-${pad2(n)}`, evs = byDay[k] || [], aw = awayOn(k).length, bz = busyOn(k).length, mb = myBusy(k), today = k === tk;
-            return (
-              <View key={i} style={st.cellW}>
-                <Pressable
-                  onPress={() => setSel(sel === k ? null : k)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: sel === k }}
-                  accessibilityLabel={[fmtDay(k), today ? 'today' : '', evs.length ? `${evs.length} event${evs.length > 1 ? 's' : ''}` : '', aw ? `${aw} away` : '', bz ? `${bz} busy` : '', mb ? "you're busy" : ''].filter(Boolean).join(', ')}
-                  style={[st.cell, aw > 0 && !today && st.away, mb && !today && st.mybusy, today && { backgroundColor: C.o }, sel === k && { borderColor: C.o2 }]}
-                >
-                  {bz ? <Text style={[st.bz, today && { color: '#fff' }]}>{bz}</Text> : null}
-                  <Text style={[st.num, k < tk && { color: C.mut }, today && { color: '#fff', fontFamily: F[800] }]}>{n}</Text>
-                  <View style={st.dots}>{evs.slice(0, 3).map((e) => <View key={e.id} style={[st.dot, today && { backgroundColor: '#fff' }]} />)}</View>
-                </Pressable>
+            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x, i) => (
+              <View key={'d' + i} style={st.cellW}><Text style={st.dow}>{x}</Text></View>
+            ))}
+            {cells.map((n, i) => {
+              if (!n) return <View key={i} style={st.cellW} />;
+              const k = `${y}-${pad2(m + 1)}-${pad2(n)}`, evs = byDay[k] || [], aw = awayOn(k).length, bz = busyOn(k).length, mb = myBusy(k), today = k === tk;
+              return (
+                <View key={i} style={st.cellW}>
+                  <Pressable
+                    onPress={() => setSel(sel === k ? null : k)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: sel === k }}
+                    accessibilityLabel={[fmtDay(k), today ? 'today' : '', evs.length ? `${evs.length} event${evs.length > 1 ? 's' : ''}` : '', aw ? `${aw} away` : '', bz ? `${bz} busy` : '', mb ? "you're busy" : ''].filter(Boolean).join(', ')}
+                    style={[st.cell, aw > 0 && !today && st.away, mb && !today && st.mybusy, today && { backgroundColor: C.o }, sel === k && { borderColor: C.o2 }]}
+                  >
+                    {bz ? <Text style={[st.bz, today && { color: '#fff' }]}>{bz}</Text> : null}
+                    <Text style={[st.num, k < tk && { color: C.mut }, today && { color: '#fff', fontFamily: F[800] }]}>{n}</Text>
+                    <View style={st.dots}>{evs.slice(0, 3).map((e) => <View key={e.id} style={[st.dot, today && { backgroundColor: '#fff' }]} />)}</View>
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+          <View style={st.legend} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <View style={st.lg}><View style={st.dot} /><Text style={st.lgT}>Event</Text></View>
+            <View style={st.lg}><View style={[st.lgBox, { backgroundColor: C.soft, borderWidth: 1, borderColor: C.line }]} /><Text style={st.lgT}>Someone away</Text></View>
+            <View style={st.lg}><Text style={[st.lgT, { fontFamily: F[800], fontSize: 10 }]}>2</Text><Text style={st.lgT}>Friends busy</Text></View>
+            <View style={st.lg}><View style={[st.lgBox, { borderWidth: 2, borderColor: C.line }]} /><Text style={st.lgT}>You're busy</Text></View>
+          </View>
+        </View>
+        ) : view === 'week' ? (
+          <View style={st.wk}>
+            {Array.from({ length: 7 }, (_, i) => addDays(ws, i)).map((k) => {
+              const d = new Date(k + 'T12:00'), evs = byDay[k] || [], aw = awayOn(k), bz = busyOn(k).length, mb = myBusy(k), today = k === tk;
+              return (
+                <View key={k} style={[st.wday, sel === k && { borderColor: C.o2 }, k < tk && { opacity: 0.7 }]}>
+                  <Pressable style={[st.wdh, today && { backgroundColor: C.o }]} onPress={() => { setSel(k); setView('day'); }} accessibilityRole="button" accessibilityLabel={'Open ' + fmtDay(k)}>
+                    <Text style={[st.wdhS, today && { color: '#fff' }]}>{d.toLocaleDateString([], { weekday: 'short' })}</Text>
+                    <Text style={[st.wdhB, today && { color: '#fff' }]}>{d.getDate()}</Text>
+                  </Pressable>
+                  <View style={st.wdb}>
+                    {evs.map((e) => <EvRow key={e.id} e={e} compact />)}
+                    {aw.length ? <Text style={st.es}>✈️ {aw.map((t) => t.name).join(', ')} away</Text> : null}
+                    {bz || mb ? <Text style={st.es}>🗓️ {[bz ? bz + ' busy' : '', mb ? "you're busy" : ''].filter(Boolean).join(' · ')}</Text> : null}
+                    {!evs.length && !aw.length && !bz && !mb ? (
+                      <View style={st.wfree}>
+                        <Text style={st.es}>{k < tk ? 'Nothing planned' : 'Free'}</Text>
+                        {k >= tk ? <Pressable style={st.add} onPress={() => setNewOpen(k)} accessibilityLabel={'Add an event on ' + fmtDay(k)}><Text style={st.addT}>+ Add</Text></Pressable> : null}
+                      </View>
+                    ) : null}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        ) : (
+          <View>
+            <View style={st.dvh}>
+              <View style={[st.dvn, an === tk && { backgroundColor: C.o }]}><Text style={[st.dvnT, an === tk && { color: '#fff' }]}>{new Date(an + 'T12:00').getDate()}</Text></View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={st.dvt}>{new Date(an + 'T12:00').toLocaleDateString([], { weekday: 'long' })}</Text>
+                <Text style={st.es}>{new Date(an + 'T12:00').toLocaleDateString([], { month: 'long', year: 'numeric' }) + (an === tk ? ' · Today' : '')}</Text>
               </View>
-            );
-          })}
+              {an >= tk ? <Pressable style={st.priS} onPress={() => setNewOpen(an)}><Text style={st.priT}>+ Add</Text></Pressable> : null}
+            </View>
+            <View style={st.sec}>
+            {(byDay[an] || []).length ? byDay[an].map((e) => <EvRow key={e.id} e={e} />) : <Text style={st.none}>No events this day.</Text>}
+            {awayOn(an).map((t) => <TripRow key={t.id} t={t} />)}
+            {busyOn(an).length ? (
+              <View style={st.trip}>
+                <Text>🗓️</Text>
+                <Text style={[st.et2, { flex: 1 }]}><Text style={{ fontFamily: F[700] }}>{busyOn(an).map((c) => c.name).join(', ')}</Text>{busyOn(an).length > 1 ? ' are busy' : ' is busy'}</Text>
+              </View>
+            ) : null}
+            {myBusy(an) ? <Text style={st.none}>You marked this day busy.</Text> : null}
+            </View>
+          </View>
+        )}
         </View>
-        <View style={st.legend} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <View style={st.lg}><View style={st.dot} /><Text style={st.lgT}>Event</Text></View>
-          <View style={st.lg}><View style={[st.lgBox, { backgroundColor: C.soft, borderWidth: 1, borderColor: C.line }]} /><Text style={st.lgT}>Someone away</Text></View>
-          <View style={st.lg}><Text style={[st.lgT, { fontFamily: F[800], fontSize: 10 }]}>2</Text><Text style={st.lgT}>Friends busy</Text></View>
-          <View style={st.lg}><View style={[st.lgBox, { borderWidth: 2, borderColor: C.line }]} /><Text style={st.lgT}>You're busy</Text></View>
-        </View>
-        {sel ? (
+        {sel && view === 'month' ? (
           <View style={st.sec}>
             <View style={st.secH}>
               <Text style={st.sh}>{fmtDay(sel)}</Text>
@@ -177,7 +274,7 @@ export function Calendar() {
             {myBusy(sel) ? <Text style={st.none}>You marked this day busy.</Text> : null}
           </View>
         ) : null}
-        <View style={st.sec}>
+        {view === 'week' ? null : <View style={st.sec}>
           <Text style={[st.sh, { marginBottom: 8 }]}>Upcoming</Text>
           {up.length ? up.map((e) => <EvRow key={e.id} e={e} />) : (
             <View style={st.empty}>
@@ -187,7 +284,7 @@ export function Calendar() {
               <Pressable style={st.priS} onPress={() => setNewOpen(tk)}><Text style={st.priT}>Make an event</Text></Pressable>
             </View>
           )}
-        </View>
+        </View>}
         <View style={st.sec}>
           <AroundSec onAway={() => (state.myName ? setTripOpen(true) : flash('Add your name first'))} Del={({ t }) => <TwoTap key="del" label="Delete" onDo={() => { delTrip(t.id); flash('Trip removed'); }} />} />
         </View>
@@ -217,6 +314,39 @@ export function Calendar() {
           )) : <Text style={st.none}>No one is sharing yet. Share yours so friends can plan around each other.</Text>}
         </View>
       </ScrollView>
+      <View style={st.dock}>
+        <View style={st.srow}>
+          <Pressable style={[st.tdy, onToday && { opacity: 0.45 }]} onPress={goToday} accessibilityRole="button" accessibilityLabel="Go to today" accessibilityState={{ disabled: onToday }}>
+            <Text style={st.tdyI}>◎</Text>
+            <Text style={st.tdyT}>Today</Text>
+          </Pressable>
+          <ScrollView ref={stripRef} horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ gap: SD_GAP, paddingVertical: 2 }} onLayout={(e) => setStripW(e.nativeEvent.layout.width)} snapToInterval={SD_W + SD_GAP} decelerationRate="fast" accessibilityLabel="Days, slide to see more">
+            {stripKs.map((k) => {
+              const d = new Date(k + 'T12:00'), n = (byDay[k] || []).length, today = k === tk, on = k === sel;
+              return (
+                <Pressable key={k} onPress={() => { tick(); if (view === 'month' && sel === k) setSel(null); else pick(k); }} accessibilityRole="button" accessibilityState={{ selected: on }}
+                  accessibilityLabel={fmtDay(k) + (n ? `, ${n} event${n > 1 ? 's' : ''}` : '')}
+                  style={({ pressed }) => [st.sd, awayOn(k).length > 0 && !today && st.away, today && { backgroundColor: C.o }, on && { borderColor: C.o2, transform: [{ translateY: -2 }] }, pressed && { transform: [{ scale: 0.94 }] }]}>
+                  <Text style={[st.sdS, today && { color: '#fff' }]}>{d.toLocaleDateString([], { weekday: 'short' }).slice(0, 3)}</Text>
+                  <Text style={[st.sdB, k < tk && { color: C.mut }, today && { color: '#fff' }]}>{d.getDate()}</Text>
+                  <View style={st.dots}>{Array.from({ length: Math.min(n, 3) }, (_, i) => <View key={i} style={[st.dot, today && { backgroundColor: '#fff' }]} />)}</View>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
+        <View style={st.crow}>
+          <Pressable style={({ pressed }) => [st.nav, pressed && { transform: [{ scale: 0.92 }] }]} onPress={() => shift(-1)} accessibilityLabel={'Previous ' + view}><Text style={st.navT}>‹</Text></Pressable>
+          <View style={st.seg} accessibilityRole="radiogroup" accessibilityLabel="Calendar view">
+            {(['month', 'week', 'day'] as CalView[]).map((v) => (
+              <Pressable key={v} style={[st.segB, view === v && st.segOn]} onPress={() => setView(v)} accessibilityRole="radio" accessibilityState={{ checked: view === v }}>
+                <Text style={[st.segT, view === v && { color: '#fff' }]}>{v === 'month' ? 'Month' : v === 'week' ? 'Week' : 'Day'}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Pressable style={({ pressed }) => [st.nav, pressed && { transform: [{ scale: 0.92 }] }]} onPress={() => shift(1)} accessibilityLabel={'Next ' + view}><Text style={st.navT}>›</Text></Pressable>
+        </View>
+      </View>
       {note ? <View style={st.toast} pointerEvents="none"><Text style={st.toastT}>{note}</Text></View> : null}
       <NewEvent day={newOpen} pre={newPre} onClose={() => { setNewOpen(null); setNewPre(undefined); }} onDone={(start, msg) => { setNewPre(undefined); const d = new Date(start); setYm({ y: d.getFullYear(), m: d.getMonth() }); setSel(dkey(start)); setNewOpen(null); flash(msg); }} flash={flash} />
       <TripSheet open={tripOpen} start={sel && sel >= tk ? sel : tk} onClose={() => setTripOpen(false)} onDone={(c) => { setTripOpen(false); flash(`${CIRC[c]} will see you're away, on Calendar and Home`); }} />
@@ -718,12 +848,38 @@ const st = themed(() => StyleSheet.create({
   fn: { fontFamily: F[700], fontSize: 13, color: C.o2, textAlign: 'right' },
   today: { minHeight: 28, paddingHorizontal: 10, borderRadius: 999, backgroundColor: C.soft, justifyContent: 'center' },
   todayT: { fontFamily: F[700], fontSize: 12, color: C.o2 },
+  mlab: { paddingHorizontal: 18, paddingBottom: 8, gap: 2 },
+  mhint: { fontFamily: F[600], fontSize: 12, color: C.mut },
+  dock: { borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.pane, paddingHorizontal: 12, paddingVertical: 8, gap: 8 },
+  srow: { flexDirection: 'row', gap: 6 },
+  tdy: { width: 52, minHeight: 58, marginVertical: 2, borderRadius: 14, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  tdyI: { fontSize: 16, color: C.o2 },
+  tdyT: { fontFamily: F[700], fontSize: 11, color: C.o2 },
+  sd: { width: SD_W, minHeight: 58, borderRadius: 14, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center', gap: 1, borderWidth: 2, borderColor: 'transparent' },
+  sdS: { fontFamily: F[600], fontSize: 11, color: C.mut },
+  sdB: { fontFamily: F[800], fontSize: 17, color: C.ink },
+  crow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 74 },
+  seg: { flex: 1, minWidth: 0, flexDirection: 'row', backgroundColor: C.soft, borderRadius: 999, padding: 3, height: 44 },
+  segB: { flex: 1, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: C.o, shadowColor: C.o, shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
+  segT: { fontFamily: F[700], fontSize: 14, color: C.mut },
+  wk: { marginHorizontal: 16, gap: 6 },
+  wday: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 8, borderRadius: 16, backgroundColor: C.pane, borderWidth: 2, borderColor: 'transparent' },
+  wdh: { width: 48, minHeight: 52, borderRadius: 12, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  wdhS: { fontFamily: F[700], fontSize: 11, color: C.o2 },
+  wdhB: { fontFamily: F[800], fontSize: 20, color: C.ink },
+  wdb: { flex: 1, minWidth: 0, gap: 6, minHeight: 52, justifyContent: 'center' },
+  wfree: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  dvh: { flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 16, padding: 14, borderRadius: 20, backgroundColor: C.pane },
+  dvn: { width: 62, height: 62, borderRadius: 18, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  dvnT: { fontFamily: F[800], fontSize: 28, color: C.ink },
+  dvt: { fontFamily: F[800], fontSize: 19, color: C.ink },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4, paddingHorizontal: 18, marginTop: 2 },
   lg: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   lgT: { fontFamily: F[600], fontSize: 12, color: C.mut },
   lgBox: { width: 12, height: 12, borderRadius: 4 },
   ended: { backgroundColor: C.soft, color: C.o2, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, fontFamily: F[600], fontSize: 13, marginTop: 6, overflow: 'hidden' },
   eown: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 12 },
-  toast: { position: 'absolute', bottom: 16, alignSelf: 'center', backgroundColor: C.ink, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
+  toast: { position: 'absolute', bottom: 150, alignSelf: 'center', backgroundColor: C.ink, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
   toastT: { fontFamily: F[600], fontSize: 14, color: C.bg },
 }));

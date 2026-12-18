@@ -6,6 +6,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 
 ## Bradley's requests
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
+- [ ] `[both]` Thumb controls, part 2 — haptics + thumb reach app-wide (Bradley 2026-12-18 2:11pm: "haptics that let them feel the app", "most the controls stay at the bottom of the screen next to your thumb"): light haptic taps on tab switch, + speed dial, send, like, RSVP, reactions, poll votes (iOS expo-haptics via src/haptics.ts, web buzz()); pressed states that shrink a little; move remaining top-of-screen actions (Calendar I'm away, Home circle picker / composer trigger) into thumb reach. Done when every main action gives a tap feel and the main controls sit in the bottom half on both apps. (R13)
 
 ## Up next
 <!-- From the 2026-12-18 am check-in email ("Next 11 hours"); the check-in couldn't push, so the 9:44am build wrote them here. -->
@@ -13,7 +14,6 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - [ ] 4:44pm `[web]` Desktop web layout: Home and Calendar use the width at 1280, sheets as centered dialogs. Done when no stretched rows or empty half-screens. (R13)
 - [ ] 5:44pm `[both]` Game-plugin interface, part 1: poll and event become plugins; composer + menu built from the registry. Done when both work as before from the registry. (R13)
 - [ ] 6:44pm `[both]` Game-plugin interface, part 2: one update path with counts-only enforced; docs/PLUGINS.md for the Tech stack section. Done when votes/RSVPs still count anonymously. (R13)
-- [ ] 7:44pm `[both]` Side-by-side check: screenshot script for every screen in dark and light, fix what's left. Done when the pairs match (R13 finished).
 
 ## Later (not until Bradley says)
 - Scheduled send: queue a message to go out later so timing can't reveal the sender; delivered messages show a small clock icon (Bradley's idea 2026-12-16, "add to the doc for later").
@@ -24,6 +24,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-18 `[both]` Thumb controls, part 1 — Calendar from the bottom (Bradley 2026-12-18 2:11pm: "calendar controlled from the bottom of the screen… a view menu on the bottom… month, week, day"): bottom dock above the tab bar with a day strip you slide through (Today button, event dots, away stripes), ‹ Month · Week · Day › segmented switch with a sliding red thumb (remembered); Week view = 7 day rows with events / away / busy / + Add; Day view = big date card + that day's plans; swipe left/right on the grid/week/day moves by one; month arrows moved from the top into the dock; haptic ticks on the dock (iOS expo-haptics, web navigator.vibrate).
 - [x] 2026-12-18 `[both]` Polish: New chat + Chat info (R13): New chat shows "Step 1 of 2" / "Step 2 of 2", step 2 has an avatar stack of who's in it, On / Off cards get 🎭 / 👤 icons and a radio dot; Chat info gets an "Anonymous messages On/Off" pill, the gate bar is the red gradient on both (iOS was flat), "Anon unlocked · N/5+ members", your card sits under the gate (On: "You are <alias> here"; Off: "You send as <name> here"), "+ Add people" is now the first row of Members (was a big button), "created it" is a red tag; Off chats drop the secret-name footnote and the creator's leave warning no longer mentions an alias; iOS Add people text and Off leave text match web.
 - [x] 2026-12-18 `[both]` Polish: Friends + Add friends (R13): section headers carry counts (Requests · 2); rows you act on stay put until the sheet closes (Add back → ✓ Friends, Add → Requested); suggestions say who connects you ("Friends with Maya + 1 more", "Request sent · with Maya"); Requested asks "Cancel?" and Remove? reverts after 3 s; number search shows "(6 of 10)" and accepts a leading 1; no match → "📨 Invite them to Anon" (share sheet / copy link); Your friends gets a search box (4+ friends) and a Sent · N section.
 - [x] 2026-12-18 `[both]` Polish: login + Profile (R13): iOS login drops the card for web's layout (46px brand, 26px titles, separate +1 box, 2px inputs, plain footer), wrong code shakes with a red border, locked input dims; Profile on both: Light mode switch row (web was a plain button), red-outline Log out, 68px initial, Edit name with hint, Cancel and "Add a name" (Enter saves); web hides the + button behind the login.

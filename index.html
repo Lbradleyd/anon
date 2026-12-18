@@ -192,7 +192,48 @@ body:has(.gate) .fab{display:none}
 .di:hover .db,.di:focus-visible .db{transform:scale(1.1);box-shadow:0 10px 28px rgba(255,77,90,.5)}.di:hover .dl,.di:focus-visible .dl{transform:scale(1.04)}.di:focus-visible{outline:none}.di:focus-visible .db{outline:2px solid #fff;outline-offset:3px}
 .dx{position:fixed;width:58px;height:58px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--o),var(--pk));box-shadow:0 8px 22px rgba(225,29,46,.45)}.dx svg{width:28px;height:28px;transform:rotate(0);transition:transform .28s cubic-bezier(.34,1.56,.64,1)}.dial.on .dx svg{transform:rotate(45deg)}
 @media (prefers-reduced-motion:reduce){.dial,.di,.dx svg{transition:none}}
-@media(max-width:819px){#home .pscroll::after,#cal .pscroll::after,.feed .list::after{content:'';display:block;height:76px}}
+@media(max-width:819px){#home .pscroll::after,.feed .list::after{content:'';display:block;height:76px}}
+/* Thumb-first Calendar: bottom dock with a day strip and Month · Week · Day */
+#cal .mnav{flex-direction:column;align-items:flex-start;gap:2px;padding:2px 18px 8px}.mnav .mhint{font-size:12px;color:var(--mut);font-weight:600}
+.pane>.cdockw{border-top:1px solid var(--line);background:color-mix(in srgb,var(--pane) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.cdock{padding:8px 12px 8px;display:flex;flex-direction:column;gap:8px}
+@media(max-width:819px){.cdock .crow{padding-right:74px}}
+.srow{display:flex;gap:6px;align-items:stretch}.srow .cstrip{flex:1;min-width:0}
+.cstrip{position:relative;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px;overscroll-behavior-x:contain}.cstrip::-webkit-scrollbar{display:none}
+.cstrip .sd{flex:none;scroll-snap-align:center;width:46px;min-height:58px;padding:4px 0;border-radius:14px;flex-direction:column;gap:1px;background:var(--soft);color:var(--ink);border:2px solid transparent;transition:transform .12s,background .12s}
+.cstrip .sd small{font-size:11px;font-weight:600;color:var(--mut)}.cstrip .sd b{font-size:17px;font-weight:800;line-height:1.1}
+.cstrip .sd .edots{display:flex;gap:2px;height:5px}.cstrip .sd .edots i{width:5px;height:5px;border-radius:50%;background:var(--o2)}
+.cstrip .sd.past b{color:var(--mut)}.cstrip .sd.away{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,var(--pane) 6px 12px)}
+.cstrip .sd.today{background:var(--o);color:#fff}.cstrip .sd.today small,.cstrip .sd.today b{color:#fff}.cstrip .sd.today .edots i{background:#fff}
+.cstrip .sd.sel{border-color:var(--o2);transform:translateY(-2px)}.cstrip .sd:active{transform:scale(.94)}
+.crow{display:flex;align-items:center;gap:6px}
+.crow .cnav{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--soft);color:var(--ink);font-size:22px;font-weight:600}
+.crow .cnav:active{transform:scale(.92)}
+.cseg{flex:1;min-width:0;position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:999px;padding:3px;height:44px}
+.cseg::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:999px;background:linear-gradient(135deg,var(--o),var(--pk));box-shadow:0 4px 12px rgba(225,29,46,.35);transition:transform .22s cubic-bezier(.3,1.3,.5,1)}
+.cseg[data-v=week]::before{transform:translateX(100%)}.cseg[data-v=day]::before{transform:translateX(200%)}
+.cseg button{position:relative;z-index:1;background:none;min-height:0;height:38px;padding:0;font-size:14px;font-weight:700;color:var(--mut);border-radius:999px}
+.cseg button[aria-checked=true]{color:#fff}
+.srow .ctoday{flex:none;width:52px;min-height:58px;margin:2px 0;padding:0;border-radius:14px;flex-direction:column;gap:2px;font-size:11px;font-weight:700;background:var(--soft);color:var(--o2)}.srow .ctoday span{font-size:16px}
+.srow .ctoday[aria-disabled=true]{opacity:.45}
+@media (prefers-reduced-motion:reduce){.cseg::before,.cstrip .sd{transition:none}}
+.wkv{display:flex;flex-direction:column;gap:6px;margin:0 16px}
+.wday{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:16px;background:var(--pane);border:2px solid transparent}
+.wday.sel{border-color:var(--o2)}.wday.past{opacity:.7}
+.wdh{flex:none;width:48px;min-height:52px;padding:4px 0;border-radius:12px;flex-direction:column;gap:0;background:var(--soft);color:var(--ink)}
+.wdh small{font-size:11px;font-weight:700;color:var(--o2)}.wdh b{font-size:20px;font-weight:800}
+.wday.today .wdh{background:var(--o);color:#fff}.wday.today .wdh small{color:#fff}
+.wdb{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;justify-content:center;min-height:52px}.wdb .ev{margin:0}.wdb .ev .edate{display:none}
+.wnote{font-size:13px;color:var(--mut)}
+.wfree{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut)}
+.wadd{min-height:34px;padding:0 12px;font-size:13px;background:var(--soft);color:var(--o2);border-radius:999px}
+.dayv{margin:0}.dvh{display:flex;align-items:center;gap:14px;margin:0 16px;padding:14px;border-radius:20px;background:var(--pane)}
+.dvh .dvn{width:62px;height:62px;flex:none;border-radius:18px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800}
+.dvh.today .dvn{background:linear-gradient(135deg,var(--o),var(--pk));color:#fff}
+.dvt{flex:1;min-width:0;display:flex;flex-direction:column}.dvt b{font-size:19px}.dvt small{font-size:13px;color:var(--mut)}
+.dvadd{flex:none;min-height:40px;padding:0 14px}
+.dayv #daySec{margin-top:12px}
+@media(max-width:819px){.shell[data-tab=cal]~.toast{bottom:calc(200px + env(safe-area-inset-bottom,0px))}}
 .frnd{font-size:44px;text-align:center;margin:4px 0 6px}
 .frsh .box{width:min(420px,100%)}.frsh h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 4px}
 .frow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.frow:last-child{border-bottom:0}
@@ -995,38 +1036,83 @@ function watchCal(){if(!db)return;
  if(!unsubEv)unsubEv=db.collection('events').orderBy('start','asc').limit(300).onSnapshot(s=>{calErr=false;events=s.docs.map(d=>({...d.data(),_id:d.id})).filter(e=>!e.deleted);evLoaded=true;if(tab==='cal')drawCal();if(tab==='home')drawHome();if(cur&&curMsgs.some(m=>m.type==='event'||evIdIn(m.text)))drawMsgs();drawAtt();drawEvSheet();tryEv()},()=>{calErr=true;unsubEv=null;if(tab==='cal')drawCal()});
  if(!unsubCa)unsubCa=db.collection('cals').orderBy('ts','desc').limit(200).onSnapshot(s=>{cals=s.docs.map(d=>({...d.data(),_id:d.id})).filter(c=>!c.off&&!c.deleted);if(tab==='cal')drawCal();if(tab==='home'&&!thread)drawPosts()},()=>{unsubCa=null});
  if(!unsubTr)unsubTr=db.collection('trips').orderBy('from','asc').limit(200).onSnapshot(s=>{trips=s.docs.map(d=>({...d.data(),_id:d.id})).filter(t=>!t.deleted);if(tab==='cal')drawCal();if(tab==='home'&&!thread)drawPosts()},()=>{unsubTr=null})}
+// ---- Thumb-first Calendar (Bradley 2026-12-18 2:11pm): views + navigation live in a bottom dock next to your thumb ----
+// calView month | week | day (remembered). The dock: a day strip you slide through, ‹ Month · Week · Day › and Today.
+// Swipe the month grid / week / day left or right to move. buzz() = a light haptic tap where the browser supports it.
+let calView=ls.get('anon.calview','month');if(!['month','week','day'].includes(calView))calView='month';
+let calStripAt=null;
+const buzz=(n=8)=>{try{navigator.vibrate&&navigator.vibrate(n)}catch{}};
+const addD=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return dkey(d.getTime())};
+const wkStart=k=>addD(k,-new Date(k+'T12:00').getDay());
+function calAnchor(){const tk=dkey(Date.now());if(calSel)return calSel;const {y,m}=calM,mk=`${y}-${pad2(m+1)}`;return tk.startsWith(mk)?tk:mk+'-01'}
+function calPick(k){calSel=k;const d=new Date(k+'T12:00');calM={y:d.getFullYear(),m:d.getMonth()};drawCal()}
+function calShift(n){buzz();if(calView==='month'){const t=new Date(calM.y,calM.m+n,1);calM={y:t.getFullYear(),m:t.getMonth()};drawCal()}else calPick(addD(calAnchor(),n*(calView==='week'?7:1)))}
+function calSetView(v){if(v===calView)return;buzz();calView=v;ls.set('anon.calview',v);if(v!=='month'&&!calSel)calSel=calAnchor();if(calSel){const d=new Date(calSel+'T12:00');calM={y:d.getFullYear(),m:d.getMonth()}}drawCal()}
+function calSwipe(el){let x0=null,y0=0;
+ el.addEventListener('touchstart',e=>{const t=e.touches[0];x0=e.touches.length===1?t.clientX:null;y0=t.clientY},{passive:true});
+ el.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)calShift(dx<0?1:-1)},{passive:true});return el}
+function daySecBody(k,byDay){const ev=byDay[k]||[],aw=awayOn(k),b=busyOn(k);
+ return [ev.length?ev.map(evRow):h('div',{className:'cnone'},'No events this day.'),aw.map(tripRow),
+  b.length?h('div',{className:'trip',id:'dayBusy'},h('span',{ariaHidden:'true'},'🗓️'),h('span',{},h('b',{},b.map(c=>c.name).join(', ')),b.length>1?' are busy':' is busy')):'',
+  myBusy(k)?h('div',{className:'cnone'},'You marked this day busy.'):'']}
+function weekView(byDay,tk){const s=wkStart(calAnchor());
+ return h('div',{className:'wkv',id:'wkView'},Array.from({length:7},(_,i)=>{const k=addD(s,i),d=new Date(k+'T12:00'),ev=byDay[k]||[],aw=awayOn(k),bz=busyOn(k).length;
+  return h('div',{className:['wday',k===tk?'today':k<tk?'past':'',k===calSel?'sel':''].join(' '),'data-wd':k},
+   h('button',{className:'wdh',ariaLabel:'Open '+d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}),on:{click:()=>{calSel=k;calSetView('day')}}},h('small',{},d.toLocaleDateString([],{weekday:'short'})),h('b',{},String(d.getDate()))),
+   h('div',{className:'wdb'},ev.map(evRow),
+    aw.length?h('div',{className:'wnote'},'✈️ '+aw.map(t=>t.name).join(', ')+' away'):'',
+    bz||myBusy(k)?h('div',{className:'wnote'},'🗓️ '+[bz?bz+' busy':'',myBusy(k)?'you\'re busy':''].filter(Boolean).join(' · ')):'',
+    !ev.length&&!aw.length&&!bz&&!myBusy(k)?h('div',{className:'wfree'},k<tk?'Nothing planned':'Free',k>=tk?h('button',{className:'wadd',ariaLabel:'Add an event on '+fmtDay(k),on:{click:()=>newEvent(k)}},'+ Add'):''):''))}))}
+function dayView(byDay,tk){const k=calAnchor(),d=new Date(k+'T12:00');
+ return h('div',{className:'dayv',id:'dayView'},
+  h('div',{className:'dvh'+(k===tk?' today':'')},h('span',{className:'dvn'},String(d.getDate())),h('span',{className:'dvt'},h('b',{},d.toLocaleDateString([],{weekday:'long'})),h('small',{},d.toLocaleDateString([],{month:'long',year:'numeric'})+(k===tk?' · Today':''))),
+   k>=tk?h('button',{className:'pri dvadd',on:{click:()=>newEvent(k)}},'+ Add'):''),
+  h('div',{className:'csec',id:'daySec'},daySecBody(k,byDay)))}
+function calDock(tk,onToday){const unit={month:'month',week:'week',day:'day'}[calView];let ks;
+ if(calView==='month'){const {y,m}=calM,n=new Date(y,m+1,0).getDate();ks=Array.from({length:n},(_,i)=>`${y}-${pad2(m+1)}-${pad2(i+1)}`)}
+ else{const s=addD(wkStart(calAnchor()),-7);ks=Array.from({length:21},(_,i)=>addD(s,i))}
+ const byDay={};for(const e of events){const k=dkey(e.start);byDay[k]=(byDay[k]||0)+1}
+ const strip=h('div',{className:'cstrip',id:'calStrip',role:'listbox',ariaLabel:'Days, slide to see more'},ks.map(k=>{const d=new Date(k+'T12:00'),n=byDay[k]||0;
+  return h('button',{className:['sd',k===tk?'today':k<tk?'past':'',k===calSel?'sel':'',awayOn(k).length?'away':''].join(' '),role:'option','aria-selected':String(k===calSel),'data-sd':k,
+   ariaLabel:d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})+(n?`, ${n} event${n>1?'s':''}`:''),on:{click:()=>{buzz();if(calView==='month'&&calSel===k){calSel=null;drawCal()}else calPick(k)}}},
+   h('small',{},d.toLocaleDateString([],{weekday:'short'}).slice(0,3)),h('b',{},String(d.getDate())),h('span',{className:'edots',ariaHidden:'true'},Array.from({length:Math.min(n,3)},()=>h('i'))))}));
+ const seg=h('div',{className:'cseg',role:'radiogroup',ariaLabel:'Calendar view','data-v':calView},[['month','Month'],['week','Week'],['day','Day']].map(([v,l])=>h('button',{role:'radio','aria-checked':String(calView===v),'data-v':v,on:{click:()=>calSetView(v)}},l)));
+ return {strip,el:h('div',{className:'pbot cdockw'},h('div',{className:'cdock',id:'calDock'},
+  h('div',{className:'srow'},h('button',{className:'ctoday',id:'calToday','aria-disabled':String(onToday),ariaLabel:'Go to today',on:{click:()=>{buzz();const n=new Date();calM={y:n.getFullYear(),m:n.getMonth()};calSel=tk;drawCal()}}},h('span',{ariaHidden:'true'},'◎'),'Today'),strip),
+  h('div',{className:'crow'},h('button',{className:'cnav',id:'calPrev',ariaLabel:'Previous '+unit,on:{click:()=>calShift(-1)}},'‹'),seg,h('button',{className:'cnav',id:'calNext',ariaLabel:'Next '+unit,on:{click:()=>calShift(1)}},'›'))))}}
 function drawCal(){const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now.getMonth()};const {y,m}=calM,tk=dkey(Date.now());
- const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),label=new Date(y,m,1).toLocaleDateString([],{month:'long',year:'numeric'});
+ const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
  const byDay={};for(const e of events){const k=dkey(e.start);(byDay[k]=byDay[k]||[]).push(e)}
+ const an=calAnchor(),ws=wkStart(an);
+ const label=calView==='month'?new Date(y,m,1).toLocaleDateString([],{month:'long',year:'numeric'}):calView==='week'?fmtRange(ws,addD(ws,6)):new Date(an+'T12:00').toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
+ const onToday=calView==='month'?(y===now.getFullYear()&&m===now.getMonth()):calView==='week'?ws===wkStart(tk):an===tk;
  const cells=['S','M','T','W','T','F','S'].map(x=>h('div',{className:'dow',ariaHidden:'true'},x));
  for(let i=0;i<first;i++)cells.push(h('div',{className:'blank'}));
  for(let i=1;i<=days;i++){const k=`${y}-${pad2(m+1)}-${pad2(i)}`,ev=byDay[k]||[],aw=awayOn(k),bz=busyOn(k).length,mb=myBusy(k);
   const lab=[new Date(y,m,i).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}),k===tk?'today':'',ev.length?`${ev.length} event${ev.length>1?'s':''}`:'',aw.length?`${aw.length} away`:'',bz?`${bz} busy`:'',mb?'you\'re busy':''].filter(Boolean).join(', ');
   cells.push(h('button',{className:['day',k===tk?'today':k<tk?'past':'',calSel===k?'sel':'',aw.length?'away':'',mb?'mybusy':''].join(' '),'data-day':k,ariaLabel:lab,'aria-pressed':String(calSel===k),on:{click:()=>{calSel=calSel===k?null:k;drawCal()}}},
    bz?h('i',{className:'bz',ariaHidden:'true'},String(bz)):'',h('span',{},String(i)),h('span',{className:'edots',ariaHidden:'true'},ev.slice(0,3).map(()=>h('i')))))}
- const shift=d=>{const t=new Date(y,m+d,1);calM={y:t.getFullYear(),m:t.getMonth()};drawCal()};
  const head=h('div',{className:'hhead'},h('h2',{},'Calendar'),h('div',{className:'calbar'},h('button',{className:'ghost',id:'awayBtn',on:{click:()=>tripSheet()}},'✈️ I\'m away')));
- const grid=[h('div',{className:'mnav'},h('button',{id:'calPrev',ariaLabel:'Previous month',on:{click:()=>shift(-1)}},'‹'),h('b',{id:'calMonth',ariaLive:'polite'},label,(y!==now.getFullYear()||m!==now.getMonth())?h('button',{className:'ctoday',id:'calToday',on:{click:()=>{calM={y:now.getFullYear(),m:now.getMonth()};calSel=tk;drawCal()}}},'Today'):''),h('button',{id:'calNext',ariaLabel:'Next month',on:{click:()=>shift(1)}},'›')),
-  h('div',{className:'mgrid',id:'mgrid',role:'group',ariaLabel:label},cells),
-  h('div',{className:'clegend',id:'calLegend',ariaHidden:'true'},h('span',{},h('i',{className:'lg-ev'}),'Event'),h('span',{},h('i',{className:'lg-away'}),'Someone away'),h('span',{},h('b',{},'2'),'Friends busy'),h('span',{},h('i',{className:'lg-mine'}),'You\'re busy'))];
+ const mlab=h('div',{className:'mnav'},h('b',{id:'calMonth',ariaLive:'polite'},label),h('span',{className:'mhint',ariaHidden:'true'},matchMedia('(hover:none)').matches?'Swipe or use the bar below':'Use the bar below to move around'));
+ const legend=h('div',{className:'clegend',id:'calLegend',ariaHidden:'true'},h('span',{},h('i',{className:'lg-ev'}),'Event'),h('span',{},h('i',{className:'lg-away'}),'Someone away'),h('span',{},h('b',{},'2'),'Friends busy'),h('span',{},h('i',{className:'lg-mine'}),'You\'re busy'));
+ const view=calView==='week'?weekView(byDay,tk):calView==='day'?dayView(byDay,tk):h('div',{},h('div',{className:'mgrid',id:'mgrid',role:'group',ariaLabel:label},cells),legend);
+ const grid=[mlab,calSwipe(h('div',{className:'cview',id:'calView','data-view':calView},view))];
  let body;
  if(!db)body=!dbDone?[h('div',{className:'empty'},'Connecting…')]:[estate('⚠️','Can\'t reach the calendar','Storage is unavailable here. Open Anon on claude.ai while signed in, then try again.',[h('button',{className:'pri',on:{click:()=>location.reload()}},'Try again')],true)];
  else if(calErr)body=[estate('⚠️','Plans didn\'t load','Check your connection and try again.',[h('button',{className:'pri',on:{click:()=>{calErr=false;watchCal();drawCal()}}},'Try again')],true)];
  else{const up=events.filter(e=>dkey(e.start)>=tk).slice(0,12);body=[];
-  if(calSel){const ev=byDay[calSel]||[],aw=awayOn(calSel);
-   body.push(h('div',{className:'csec',id:'daySec'},h('h3',{},fmtDay(calSel),calSel>=tk?h('button',{on:{click:()=>newEvent(calSel)}},'+ Add'):''),
-    ev.length?ev.map(evRow):h('div',{className:'cnone'},'No events this day.'),aw.map(tripRow),
-    (()=>{const b=busyOn(calSel);return b.length?h('div',{className:'trip',id:'dayBusy'},h('span',{ariaHidden:'true'},'🗓️'),h('span',{},h('b',{},b.map(c=>c.name).join(', ')),b.length>1?' are busy':' is busy')):''})(),
-    myBusy(calSel)?h('div',{className:'cnone'},'You marked this day busy.'):''))}
-  body.push(h('div',{className:'csec',id:'upSec'},h('h3',{},'Upcoming'),up.length?up.map(evRow):estate('🎉','Nothing planned yet','Make an event for Friends or Community. People RSVP Going, Maybe or Can\'t.',[h('button',{className:'pri',on:{click:()=>newEvent()}},'Make an event')])));
+  if(calSel&&calView==='month')body.push(h('div',{className:'csec',id:'daySec'},h('h3',{},fmtDay(calSel),calSel>=tk?h('button',{on:{click:()=>newEvent(calSel)}},'+ Add'):''),daySecBody(calSel,byDay)));
+  if(calView!=='week')body.push(h('div',{className:'csec',id:'upSec'},h('h3',{},'Upcoming'),up.length?up.map(evRow):estate('🎉','Nothing planned yet','Make an event for Friends or Community. People RSVP Going, Maybe or Can\'t.',[h('button',{className:'pri',on:{click:()=>newEvent()}},'Make an event')])));
   body.push(aroundSec());
   const me=cals.find(c=>c._id===myCal),others=cals.filter(c=>c._id!==myCal);
   body.push(h('div',{className:'csec',id:'shareSec'},h('h3',{},'Shared calendars',h('button',{id:'shareBtn',on:{click:()=>shareSheet()}},me?'Edit mine':'Share mine')),
    h('button',{className:'ghost findbtn',id:'findBtn',on:{click:()=>findSheet()}},'🔎 Find a day'),
    me?h('div',{className:'trip mine',id:'myCalRow'},h('span',{ariaHidden:'true'},'🗓️'),h('span',{},h('b',{},'You'),' share with '+(CIRC[me.circle]||'Friends'),h('br'),h('small',{},aheadN(me)+' busy day'+(aheadN(me)===1?'':'s')+' ahead · friends see "Busy" only'))):'',
    others.length?others.map(calRow):h('div',{className:'cnone'},'No one is sharing yet. Share yours so friends can plan around each other.')))}
- const y0=$('#cal .pscroll')?.scrollTop||0,sc=h('div',{className:'pscroll'},h('div',{className:'hcol'},...grid,...body));
- $('#cal').replaceChildren(h('div',{className:'ptop'},head),sc);sc.scrollTop=y0}
+ const y0=$('#cal .pscroll')?.scrollTop||0,sx=$('#calStrip')?.scrollLeft||0,sc=h('div',{className:'pscroll'},h('div',{className:'hcol'},...grid,...body));
+ const dock=calDock(tk,onToday),at=calView+'|'+(calSel||'')+'|'+y+'-'+m;
+ $('#cal').replaceChildren(h('div',{className:'ptop'},head),sc,dock.el);sc.scrollTop=y0;
+ const s=dock.strip;if(at===calStripAt)s.scrollLeft=sx;else{const c=s.querySelector('.sel')||s.querySelector('.today')||(calView==='month'?null:s.children[10]);if(c)s.scrollLeft=c.offsetLeft-s.clientWidth/2+c.offsetWidth/2}calStripAt=at}
 function evRow(e){const d=new Date(e.start),mine=myRsvp[e._id]?.k;
  return h('button',{className:'ev','data-id':e._id,on:{click:()=>evSheet(e._id)}},
   h('span',{className:'edate',ariaHidden:'true'},h('small',{},d.toLocaleDateString([],{month:'short'})),h('b',{},String(d.getDate()))),
