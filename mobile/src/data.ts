@@ -77,7 +77,15 @@ const bookMsgs = (): Msg[] =>
     return { id: 'bk' + i, type: 'text', mode: 'anon', text, ts, aid, alias, seed };
   });
 
-export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; posts: Post[]; replies: Record<string, Reply[]>; events: Ev[]; trips: Trip[]; cals: Cal[] } = {
+// Message storage (Roadmap 11): new messages live in page docs, chats/{id}/pages/{n}, up to PAGE_MAX each, so a
+// 500-message chat is about 5 docs instead of 500 (no 25,000-doc cap). store.msgs holds older one-doc-per-message
+// chats ("legacy"), which still load. Same as web.
+export const PAGE_MAX = 100;
+export type MsgPage = { n: number; msgs: Msg[] };
+export const toPages = (ms: Msg[]): MsgPage[] =>
+  Array.from({ length: Math.ceil(ms.length / PAGE_MAX) }, (_, n) => ({ n, msgs: ms.slice(n * PAGE_MAX, (n + 1) * PAGE_MAX) }));
+
+export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; pages: Record<string, MsgPage[]>; posts: Post[]; replies: Record<string, Reply[]>; events: Ev[]; trips: Trip[]; cals: Cal[] } = {
   events: [
     { id: 'e1', title: 'Taco Tuesday', start: at(2, 19), place: 'Los Tacos', circle: 'friends', cover: 'food', ts: now - 864e5, mode: 'named', name: 'Maya', going: 4, maybe: 2, cant: 1, names: { going: ['Maya', 'Jake'], maybe: [], cant: [] } },
     { id: 'e2', title: 'Ski day', start: at(9, 7), place: 'Big Sky', circle: 'community', cover: 'outdoors', ts: now - 2 * 864e5, mode: 'anon', alias: 'Lunar Gecko', seed: 6731, going: 6, maybe: 3, cant: 0, names: { going: [], maybe: [], cant: [] } },
@@ -123,10 +131,50 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
       { id: 'e', type: 'text', mode: 'anon', text: 'karaoke or bowling', ts: now - 55 * 6e4, aid: 'x3', alias: 'Neon Badger', seed: 3301 },
       { id: 'f', type: 'poll', mode: 'anon', q: 'Friday plan?', opts: ['Karaoke', 'Bowling', 'Both, obviously'], v: [2, 1, 0], text: 'Friday plan?', ts: now - 50 * 6e4, aid: 'x3', alias: 'Neon Badger', seed: 3301 },
     ],
-    book: bookMsgs(),
     rm: [{ id: 'd', type: 'text', mode: 'named', text: 'dishes. again.', ts: now - 2 * 36e5, name: 'Jake' }],
   },
+  // Book club is stored the new way: 500 messages in 5 page docs.
+  pages: { book: toPages(bookMsgs()) },
 };
+
+// Every message of a chat, oldest first: legacy per-message docs + page docs, merged by time.
+const cache: Record<string, { l?: Msg[]; p?: MsgPage[]; all: Msg[] }> = {};
+export function chatMsgs(chat: string): Msg[] {
+  const l = store.msgs[chat], p = store.pages[chat], c = cache[chat];
+  if (c && c.l === l && c.p === p) return c.all;
+  const all = [...(l || []), ...(p || []).flatMap((x) => x.msgs)].sort((a, b) => a.ts - b.ts);
+  cache[chat] = { l, p, all };
+  return all;
+}
+// Docs a chat uses: one per legacy message + one per page.
+export const docCount = (chat: string) => (store.msgs[chat]?.length || 0) + (store.pages[chat]?.length || 0);
+// New message: appended to the last page, or a new page once it holds PAGE_MAX.
+export function addMsg(chat: string, m: Msg) {
+  const ps = store.pages[chat] || [];
+  const last = ps[ps.length - 1];
+  store.pages[chat] = last && last.msgs.length < PAGE_MAX ? [...ps.slice(0, -1), { ...last, msgs: [...last.msgs, m] }] : [...ps, { n: last ? last.n + 1 : 0, msgs: [m] }];
+}
+// Reactions, votes, reports, delete: rewrite the one message inside its page (or its legacy doc). False if not found.
+export function updMsg(chat: string, mid: string, fn: (m: Msg) => Msg | null) {
+  const l = store.msgs[chat];
+  const li = l ? l.findIndex((m) => m.id === mid) : -1;
+  if (l && li >= 0) {
+    const nm = fn(l[li]);
+    if (!nm) return false;
+    store.msgs[chat] = l.map((m, i) => (i === li ? nm : m));
+    return true;
+  }
+  const ps = store.pages[chat] || [];
+  for (let k = 0; k < ps.length; k++) {
+    const i = ps[k].msgs.findIndex((m) => m.id === mid);
+    if (i < 0) continue;
+    const nm = fn(ps[k].msgs[i]);
+    if (!nm) return false;
+    store.pages[chat] = ps.map((p, j) => (j === k ? { ...p, msgs: p.msgs.map((m, x) => (x === i ? nm : m)) } : p));
+    return true;
+  }
+  return false;
+}
 
 // Day dividers in chats: Today / Yesterday / weekday this week / "Mon, Dec 7" (year added if not this year). Same as web dayLabel().
 export const dayLabel = (t: number) => {

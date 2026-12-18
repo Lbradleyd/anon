@@ -319,11 +319,11 @@ function pollCard(m,isMe){const o=Array.isArray(m.opts)?m.opts.slice(0,4):[],v=o
    return h('button',{type:'button',className:'popt'+(on?' on':''),disabled:!canVote,ariaPressed:String(on),ariaLabel:`${t}: ${v[i]} vote${v[i]===1?'':'s'}${on?', your vote':''}`,on:{click:()=>vote(m,i)}},
     h('i',{className:'pbar',style:`width:${pct}%`}),h('span',{},(on?'✓ ':'')+String(t)),h('span',{},tot?`${v[i]} · ${pct}%`:'0'))}),
   h('div',{className:'pf'},h('span',{},`${tot} vote${tot===1?'':'s'} · `+(shut?'voting closed':pick!=null?'tap another to change':'tap to vote')+' · counts only'),canClose?h('button',{type:'button',className:'linkb pclose',on:{click:()=>closePoll(m)}},'Close poll'):''))}
-async function vote(m,i){if(!m._id||m.closed||!mine[cur])return;const k=cur+'/'+m._id,all=ls.get('anon.pv',{}),prev=all[k],ref=db.doc(`chats/${cur}/messages/${m._id}`);
- try{const s=await ref.get(),d=s.exists?s.data():m;if(d.closed){toast('This poll is closed');return}
+async function vote(m,i){if(!m._id||m.closed||!mine[cur])return;const k=cur+'/'+m._id,all=ls.get('anon.pv',{}),prev=all[k];
+ try{await updMsg(m,d=>{if(d.closed){toast('This poll is closed');return null}
   const v=(d.opts||[]).slice(0,4).map((_,j)=>Math.max(0,+(d.v||[])[j]||0));if(prev!=null&&v[prev]>0)v[prev]--;
-  if(prev!==i){v[i]++;all[k]=i}else delete all[k];ls.set('anon.pv',all);await ref.update({v})}catch(e){toast('Could not vote')}}
-async function closePoll(m){if(!m._id)return;try{await db.doc(`chats/${cur}/messages/${m._id}`).update({closed:true});toast('Poll closed')}catch(e){toast('Could not close poll')}}
+  if(prev!==i){v[i]++;all[k]=i}else delete all[k];ls.set('anon.pv',all);return{v}})}catch(e){toast('Could not vote')}}
+async function closePoll(m){if(!m._id)return;try{await updMsg(m,()=>({closed:true}));toast('Poll closed')}catch(e){toast('Could not close poll')}}
 const preview=m=>m.type==='poll'?'📊 '+(m.q||''):m.type==='event'?'📅 '+(m.title||''):String(m.text||'');
 // Event cards: the message keeps only the event's id (+ title for previews); the card reads the live event,
 // so cover, date and Going / Maybe / Can't counts are the same numbers Calendar shows. Tap the cover or title to open it there.
@@ -399,12 +399,36 @@ function dayLabel(t){const d=new Date(t),n=new Date(),y=new Date(n);y.setDate(n.
  return d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',...(d.getFullYear()!==n.getFullYear()?{year:'numeric'}:{})})}
 const dayKey=t=>new Date(t).toDateString();
 function isMineMsg(m){const me=mine[cur];return m.mode==='anon'?m.aid===me?.mid:m.local===ls.get('anon.dev','')}
-function subMsgs(id){unsubMsgs?.();unsubMsgs=db.collection(`chats/${id}/messages`).orderBy('ts','desc').limit(msgLimit+1).onSnapshot(s=>{if(id!==cur)return;msgErr=false;
+// Message storage (Roadmap 11): new messages go into page docs chats/{id}/pages/{n} ({n, msgs:[…up to PG_MAX], ts, last}),
+// so a 500-message chat is ~5 docs, not 500 (no 25,000-doc cap). Each message keeps its own id inside the page.
+// Older chats' one-doc-per-message chats/{id}/messages still load; both are merged by time.
+const PG_MAX=100;let msgSrc={pg:[],lg:[],lgMore:false};
+function subMsgs(id){unsubMsgs?.();const src={pg:null,lg:null,pgMore:false,lgMore:false},need=Math.ceil(msgLimit/PG_MAX)+1;msgSrc=src;
+ const fail=()=>{if(id!==cur)return;msgErr=true;drawMsgs()};
+ const merge=()=>{if(id!==cur||src.pg===null||src.lg===null)return;msgErr=false;
   const box=$('#msgs'),atEnd=!box||box.scrollHeight-box.scrollTop-box.clientHeight<80,prev=curMsgs[curMsgs.length-1];
-  curMsgs=s.docs.slice(0,msgLimit).map(d=>({...d.data(),_id:d.id})).reverse();msgMore=s.docs.length>msgLimit;
+  const all=[...src.pg,...src.lg].sort((a,b)=>a.ts-b.ts);curMsgs=all.slice(-msgLimit);msgMore=all.length>msgLimit||src.pgMore||src.lgMore;
   if(msgAnchor)msgAnchor.wait=false;
   else if(prev&&!atEnd){const i=curMsgs.findIndex(m=>m._id===prev._id);const fresh=(i<0?[]:curMsgs.slice(i+1)).filter(m=>!isMineMsg(m));newBelow+=fresh.length}
-  drawMsgs(!!prev&&curMsgs.length&&isMineMsg(curMsgs[curMsgs.length-1])&&curMsgs[curMsgs.length-1]._id!==prev._id)},e=>{msgErr=true;drawMsgs()})}
+  drawMsgs(!!prev&&curMsgs.length&&isMineMsg(curMsgs[curMsgs.length-1])&&curMsgs[curMsgs.length-1]._id!==prev._id)};
+ const u1=db.collection(`chats/${id}/pages`).orderBy('n','desc').limit(need+1).onSnapshot(s=>{src.pgMore=s.docs.length>need;
+  src.pg=s.docs.slice(0,need).flatMap(d=>(d.data().msgs||[]).map(m=>({...m,_id:m.id,_pg:d.id})));merge()},fail);
+ const u2=db.collection(`chats/${id}/messages`).orderBy('ts','desc').limit(msgLimit+1).onSnapshot(s=>{src.lgMore=s.docs.length>msgLimit;
+  src.lg=s.docs.slice(0,msgLimit).map(d=>({...d.data(),_id:d.id}));merge()},fail);
+ unsubMsgs=()=>{try{u1?.()}catch{}try{u2?.()}catch{}}}
+// New message → the newest page with room (chat.pg is the hint; a full page opens the next one).
+async function addToPage(id,m){let n=chats[id]?.pg||0;
+ for(let k=0;k<50;k++){const ref=db.doc(`chats/${id}/pages/${n}`),s=await ref.get();
+  if(!s.exists){await ref.set({n,msgs:[m],ts:m.ts,last:m.ts});return n}
+  const ms=s.data().msgs||[];if(ms.length<PG_MAX){await ref.update({msgs:[...ms,m],last:m.ts});return n}n++}
+ throw new Error('no page')}
+// Reactions, votes, reports, delete, close: fn(current message) → patch (or null to skip). Paged messages are
+// rewritten inside their page's msgs array; old per-message docs get the patch directly.
+async function updMsg(m,fn){if(!m._id||!db)return false;
+ if(m._pg==null){const ref=db.doc(`chats/${cur}/messages/${m._id}`);let d=m;try{const s=await ref.get();if(s.exists)d=s.data()}catch{}
+  const p=fn(d);if(!p)return false;await ref.update(p);return true}
+ const ref=db.doc(`chats/${cur}/pages/${m._pg}`),s=await ref.get(),ms=s.exists?(s.data().msgs||[]).slice():[],i=ms.findIndex(x=>x.id===m._id);
+ if(i<0)throw new Error('Message not found');const p=fn(ms[i]);if(!p)return false;ms[i]={...ms[i],...p};await ref.update({msgs:ms});return true}
 function loadEarlier(){if(!msgMore||msgAnchor||!cur||!db)return;const box=$('#msgs');msgAnchor={h:box?.scrollHeight||0,t:box?.scrollTop||0,wait:true};msgLimit+=PAGE;drawMsgs();subMsgs(cur)}
 function msgScroll(){const box=$('#msgs');if(!box)return;const fromEnd=box.scrollHeight-box.scrollTop-box.clientHeight;
  if(fromEnd<80&&newBelow){newBelow=0}updJump();if(box.scrollTop<60)loadEarlier()}
@@ -414,7 +438,7 @@ function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=!msgAnch
  const me=mine[cur],owner=isOwner(),muted=chats[cur]?.muted||[];box.replaceChildren();
  if(msgErr){box.append(estate('⚠️','Couldn\'t load messages','Check your connection and try again. Nothing you sent is lost.',[h('button',{className:'pri',id:'retryMsgs',on:{click:()=>go(cur)}},'Try again')],true));return}
  if(!curMsgs.length){const n=chats[cur]?.members||0;box.append(estate(me?avatar(me.seed,'av'):'💬','No messages yet',anonOpen()?`Say hi. As ${me?.alias||'your alias'} nobody knows it's you.`:`Say hi as yourself, or invite ${Math.max(0,MIN-n)} more to unlock anonymous sending.`,anonOpen()?[]:[h('button',{className:'out',id:'emptyInvite',on:{click:()=>invite()}},'Invite friends')]))}
- if(curMsgs.length)box.append(msgMore||msgAnchor?h('button',{className:'earlier',id:'loadEarlier',disabled:!!msgAnchor?.wait,on:{click:loadEarlier}},msgAnchor?.wait?'Loading earlier…':'Load earlier messages'):h('div',{className:'mstart'},'This is the start of '+(chats[cur]?.name||'this chat')));
+ if(curMsgs.length)box.append(msgMore||msgAnchor?.wait?h('button',{className:'earlier',id:'loadEarlier',disabled:!!msgAnchor?.wait,on:{click:loadEarlier}},msgAnchor?.wait?'Loading earlier…':'Load earlier messages'):h('div',{className:'mstart'},'This is the start of '+(chats[cur]?.name||'this chat')));
  let lastDay='';
  for(const m of curMsgs){const isMe=m.mode==='anon'?m.aid===me?.mid:m.local===ls.get('anon.dev','');
   const dk=dayKey(m.ts||Date.now());if(dk!==lastDay){lastDay=dk;box.append(h('div',{className:'day'},dayLabel(m.ts||Date.now())))}
@@ -458,8 +482,9 @@ function rateNote(sec){const el=$('#rateNote');if(!el){toast('Easy there, try ag
 async function post(mode,body){const me=mine[cur],ts=Date.now();
  // anon messages carry only the per-chat alias; named ones only the name. Never both.
  const m=mode==='anon'?{...body,mode,ts,aid:me.mid,alias:me.alias,seed:me.seed}:{...body,mode,ts,name:myName,local:dev()};
- try{await db.collection(`chats/${cur}/messages`).add(m);
-  await db.doc('chats/'+cur).update({lastText:preview(m).slice(0,80),lastWho:mode==='anon'?me.alias:myName,lastTs:ts,count:(curChat().count||0)+1});return true}
+ m.id=rid(12);
+ try{const pg=await addToPage(cur,m);if(chats[cur])chats[cur].pg=pg;
+  await db.doc('chats/'+cur).update({lastText:preview(m).slice(0,80),lastWho:mode==='anon'?me.alias:myName,lastTs:ts,count:(curChat().count||0)+1,pg});return true}
  catch(e){toast(e.code==='quota_exceeded'?'Chat storage is full':'Not sent: '+(e.message||e.code||'error'));return false}}
 async function send(mode){const ta=$('#msgText');const text=ta.value.trim();if(!text||!canPost(mode))return;
  ta.value='';ta.style.height='46px';clearTimeout(typingOff);typingAt=0;setPresence({typing:false});
@@ -525,6 +550,7 @@ function chatInfo(){const c=curChat(),me=mine[cur],n=c.members||0,own=isOwner(),
   h('p',{style:'margin-bottom:6px'},`${n} member${n===1?'':'s'}`+(own?' · you created it':'')),
   h('div',{className:'gbar',role:'progressbar',ariaValueMin:'0',ariaValueMax:String(MIN),ariaValueNow:String(Math.min(n,MIN)),ariaLabel:'Members toward anon unlock'},h('i',{style:`width:${Math.min(100,n/MIN*100)}%`})),
   h('div',{className:'gtxt',id:'gateTxt'},n>=MIN?'Anon unlocked':`${n}/${MIN} members · ${MIN-n} more to unlock anon`+(test?' (test mode on)':'')),
+  (()=>{const lg=(msgSrc.lg||[]).length,docs=(c.pg!=null?c.pg+1:0)+lg,cnt=Math.max(c.count||0,curMsgs.length);return h('div',{className:'gtxt',id:'storeTxt',style:'opacity:.7;font-size:12px'},`${cnt} message${cnt===1?'':'s'} · stored in ${docs}${msgSrc.lgMore?'+':''} doc${docs===1?'':'s'}`)})(),
   me?h('div',{className:'ime'},avatar(me.seed,'av'),h('div',{},'You are ',h('b',{},me.alias),' here',h('small',{},'Only this chat knows this name.'))):'',
   renRow,btns);
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Chat info',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
@@ -544,23 +570,22 @@ function reportsView(btns,back){const list=h('div',{className:'replist',id:'repL
    h('div',{className:'repmeta'},`${m.reports} report${m.reports===1?'':'s'} · `+(m.mode==='anon'?m.alias:m.name||'someone')+' · '+ago(m.ts)),
    h('div',{className:'repbtns'},h('button',{className:'pri',on:{click:()=>done(()=>delMsg(m))}},'Delete'),
     m.mode==='anon'&&m.aid?h('button',{className:'out',on:{click:async()=>{await muteAlias(m,!mt);setTimeout(draw,50)}}},(mt?'Unmute ':'Mute ')+m.alias):'',
-    h('button',{className:'ghost',on:{click:()=>done(async()=>{try{await db.doc(`chats/${cur}/messages/${m._id}`).update({reports:0,reviewed:true});toast('Report dismissed')}catch(x){toast('Could not dismiss')}})}},'Dismiss')))}):[h('p',{className:'lwarn'},'No open reports. Nice and kind in here.')]))};
+    h('button',{className:'ghost',on:{click:()=>done(async()=>{try{await updMsg(m,()=>({reports:0,reviewed:true}));toast('Report dismissed')}catch(x){toast('Could not dismiss')}})}},'Dismiss')))}):[h('p',{className:'lwarn'},'No open reports. Nice and kind in here.')]))};
  draw();btns.replaceChildren(h('p',{className:'lwarn'},'Reports show the message and how many people flagged it, never who.'),list,h('button',{className:'ghost',id:'repBack',on:{click:back}},'Back'))}
 // Creator tools: the device that created a chat (anon.owned) can remove any message for everyone (soft delete: deleted:true, text cleared)
 function isOwner(){return ls.get('anon.owned',[]).includes(cur)}
 // Mute: creator adds an alias id (aid) to chats/{id}.muted; that alias's anon messages are hidden for everyone (creator sees them dimmed, to unmute)
 async function muteAlias(m,on){const cur0=chats[cur]?.muted||[];const muted=on?[...new Set([...cur0,m.aid])]:cur0.filter(x=>x!==m.aid);try{await db.doc('chats/'+cur).update({muted});toast(on?m.alias+' muted':m.alias+' unmuted')}catch(e){toast('Could not update mute')}}
-async function delMsg(m){if(!m._id)return;try{await db.doc(`chats/${cur}/messages/${m._id}`).update({deleted:true,text:''});toast('Message removed')}catch(e){toast('Could not remove')}}
+async function delMsg(m){if(!m._id)return;try{await updMsg(m,()=>({deleted:true,text:''}));toast('Message removed')}catch(e){toast('Could not remove')}}
 // Reactions: counts only (rx:{emoji:n} on the message), never who; this device's pick is kept locally in anon.rx
 const RX=['❤️','😂','😮','😢','🔥','👍'];
 function rxRow(m){const r=m.rx||{},mine=ls.get('anon.rx',{})[cur+'/'+m._id],ks=RX.filter(e=>r[e]>0);if(!ks.length)return '';
  return h('div',{className:'rxs'},ks.map(e=>h('button',{className:'rx'+(mine===e?' on':''),ariaLabel:e+' '+r[e],on:{click:()=>react(m,e)}},e+' '+r[e])))}
-async function react(m,e){if(!m._id)return;const all=ls.get('anon.rx',{}),k=cur+'/'+m._id,prev=all[k],rx={...(m.rx||{})};
- if(prev)rx[prev]=Math.max(0,(rx[prev]||0)-1);if(prev!==e){rx[e]=(rx[e]||0)+1;all[k]=e}else delete all[k];
- try{await db.doc(`chats/${cur}/messages/${m._id}`).update({rx});ls.set('anon.rx',all)}catch(x){toast('Could not react')}}
+async function react(m,e){if(!m._id)return;const all=ls.get('anon.rx',{}),k=cur+'/'+m._id,prev=all[k];
+ try{await updMsg(m,d=>{const rx={...(d.rx||{})};if(prev)rx[prev]=Math.max(0,(rx[prev]||0)-1);if(prev!==e){rx[e]=(rx[e]||0)+1;all[k]=e}else delete all[k];return{rx}});ls.set('anon.rx',all)}catch(x){toast('Could not react')}}
 function report(m,isMe){const own=isOwner();const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
  const send=async()=>{const r=ls.get('anon.reports',[]);if(!r.some(x=>x.chat===cur&&x.ts===m.ts)){r.push({chat:cur,ts:m.ts,at:Date.now()});ls.set('anon.reports',r);
-  if(m._id)try{await db.doc(`chats/${cur}/messages/${m._id}`).update({reports:(m.reports||0)+1})}catch(x){}}close();toast('Reported. Thanks for keeping it kind.')};
+  if(m._id)try{await updMsg(m,d=>({reports:(d.reports||0)+1}))}catch(x){}}close();toast('Reported. Thanks for keeping it kind.')};
  const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('div',{className:'rxpick',id:'rxPick'},RX.map(e=>h('button',{ariaLabel:'React '+e,on:{click:()=>{close();react(m,e)}}},e))),h('h3',{},own?'Message options':isMe?'React':'Report message?'),h('p',{},own?'You created this chat, so you can remove any message for everyone.':isMe?'Reactions show counts only, never who.':'The chat creator will review it. The sender won\'t know it was you.'),
   h('div',{className:'rquote'},preview(m).slice(0,200)||'(no text)'),
   h('div',{className:'col'},own?h('button',{className:'pri',id:'delBtn',on:{click:()=>{close();delMsg(m)}}},'Delete for everyone'):'',own&&!isMe&&m.mode==='anon'&&m.aid?(mt=>h('button',{className:'out',id:'muteBtn',on:{click:()=>{close();muteAlias(m,!mt)}}},(mt?'Unmute ':'Mute ')+m.alias))((chats[cur]?.muted||[]).includes(m.aid)):'',isMe?'':h('button',{className:own?'out':'pri',id:'reportBtn',on:{click:send}},'Report'),h('button',{className:'ghost',on:{click:close}},'Cancel')));

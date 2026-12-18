@@ -5,7 +5,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
-import { ago, dayLabel, dkey, linkOf, roll, type Msg } from '@/data';
+import { ago, chatMsgs, dayLabel, dkey, docCount, linkOf, roll, type Msg } from '@/data';
 import { RX, closePoll, delMsg, dismissReport, joinChat, lastEv, leaveChat, markRead, myRsvp, muteAlias, myRx, myVote, openEvent, rateWait, react, renameChat, report, reportedMsgs, send, sendEvent, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
 import { isCard, preview, renderBody } from '@/messages';
 import { ChatEventSheet, EventCard } from '@/EventChip';
@@ -92,7 +92,7 @@ function ChatScreen() {
   const repMine = !!rep && !!me && (rep.mode === 'anon' ? rep.aid === me.mid : !!rep.mine);
   const repMuted = !!rep?.aid && muted.includes(rep.aid);
   const open = state.test || n >= MIN;
-  const all = s.msgs[id] || [];
+  const all = chatMsgs(id);
   const shown = all.length > limit ? all.slice(-limit) : all;
   const more = all.length > limit;
   const isMine = (m: Msg) => (m.mode === 'anon' ? m.aid === me?.mid : !!m.mine);
@@ -211,6 +211,7 @@ function ChatScreen() {
                 <View style={[st.gFill, { width: `${Math.min(100, (n / MIN) * 100)}%` }]} />
               </View>
               <Text style={[st.hint, { fontSize: 13 }]}>{n >= MIN ? 'Anon unlocked' : `${n}/${MIN} members · ${MIN - n} more to unlock anon${state.test ? ' (test mode on)' : ''}`}</Text>
+              <Text style={[st.hint, { fontSize: 12 }]} accessibilityLabel="Storage">{`${all.length} message${all.length === 1 ? '' : 's'} · stored in ${docCount(id)} doc${docCount(id) === 1 ? '' : 's'}`}</Text>
               {me ? (
                 <View style={st.iMe}>
                   <Avatar seed={me.seed} size={38} />

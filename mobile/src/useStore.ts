@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from 'react';
-import { store, codeIn, rid, roll, type Chat, type Circle, type Cover, type Ev, type Msg, type Post, type Reply, type Rsvp, type Trip, type Cal } from './data';
+import { store, codeIn, rid, roll, chatMsgs, addMsg, updMsg, type Chat, type Circle, type Cover, type Ev, type Msg, type Post, type Reply, type Rsvp, type Trip, type Cal } from './data';
 import { preview } from './messages';
 
 // Minimal pub/sub so every screen re-renders when the in-memory store changes.
@@ -238,7 +238,7 @@ export function createChat(name: string) {
   const c: Chat = { id, name, members: 1, createdAt: Date.now(), owner: true };
   store.chats[id] = c;
   store.mine[id] = { mid: rid(12), ...r };
-  store.msgs[id] = [];
+  store.pages[id] = [];
   emit();
   return id;
 }
@@ -249,14 +249,14 @@ export function openCode(raw: string) {
   if (!id) return null;
   if (!store.chats[id]) {
     store.chats[id] = { id, name: 'Chat ' + id, members: 0, createdAt: Date.now() };
-    store.msgs[id] = [];
+    store.pages[id] = [];
   }
   return id;
 }
 
 // Takes the alias shown on the join card; rerolls if someone in the chat already uses it.
 export function joinChat(id: string, r: { alias: string; seed: number }) {
-  const taken = new Set((store.msgs[id] || []).map((m) => m.alias).filter(Boolean));
+  const taken = new Set(chatMsgs(id).map((m) => m.alias).filter(Boolean));
   while (taken.has(r.alias)) r = roll();
   store.mine[id] = { mid: rid(12), ...r };
   store.chats[id].members += 1;
@@ -288,15 +288,15 @@ export const reports: { chat: string; ts: number; at: number }[] = [];
 export function report(chat: string, ts: number, mid?: string) {
   if (reports.some((x) => x.chat === chat && x.ts === ts)) return;
   reports.push({ chat, ts, at: Date.now() });
-  if (mid) store.msgs[chat] = (store.msgs[chat] || []).map((m) => (m.id === mid ? { ...m, reports: (m.reports || 0) + 1 } : m));
+  if (mid) updMsg(chat, mid, (m) => ({ ...m, reports: (m.reports || 0) + 1 }));
   emit();
 }
 // Reports list (creator only, in Chat info): reported messages still showing, newest first.
 export function reportedMsgs(chat: string) {
-  return (store.msgs[chat] || []).filter((m) => (m.reports || 0) > 0 && !m.deleted).reverse();
+  return chatMsgs(chat).filter((m) => (m.reports || 0) > 0 && !m.deleted).reverse();
 }
 export function dismissReport(chat: string, mid: string) {
-  store.msgs[chat] = (store.msgs[chat] || []).map((m) => (m.id === mid ? { ...m, reports: 0, reviewed: true } : m));
+  updMsg(chat, mid, (m) => ({ ...m, reports: 0, reviewed: true }));
   emit();
 }
 
@@ -314,7 +314,7 @@ export function rateWait() {
 
 // Creator tools (front end only): owner removes a message for everyone, or mutes an alias by its per-chat id.
 export function delMsg(chat: string, mid: string) {
-  store.msgs[chat] = (store.msgs[chat] || []).map((m) => (m.id === mid ? { ...m, deleted: true, text: '', reports: 0 } : m));
+  updMsg(chat, mid, (m) => ({ ...m, deleted: true, text: '', reports: 0 }));
   emit();
 }
 export function muteAlias(chat: string, aid: string, on: boolean) {
@@ -329,8 +329,7 @@ export const RX = ['❤️', '😂', '😮', '😢', '🔥', '👍'];
 export const myRx: Record<string, string> = {};
 export function react(chat: string, mid: string, e: string) {
   const k = chat + '/' + mid, prev = myRx[k];
-  store.msgs[chat] = (store.msgs[chat] || []).map((m) => {
-    if (m.id !== mid) return m;
+  updMsg(chat, mid, (m) => {
     const rx = { ...(m.rx || {}) };
     if (prev) rx[prev] = Math.max(0, (rx[prev] || 0) - 1);
     if (prev !== e) rx[e] = (rx[e] || 0) + 1;
@@ -346,10 +345,8 @@ export function react(chat: string, mid: string, e: string) {
 export const myVote: Record<string, number> = {};
 export function vote(chat: string, mid: string, i: number) {
   const k = chat + '/' + mid, prev = myVote[k];
-  let ok = false;
-  store.msgs[chat] = (store.msgs[chat] || []).map((m) => {
-    if (m.id !== mid || m.closed || !store.mine[chat]) return m;
-    ok = true;
+  const ok = updMsg(chat, mid, (m) => {
+    if (m.closed || !store.mine[chat]) return null;
     const v = (m.opts || []).slice(0, 4).map((_, j) => Math.max(0, m.v?.[j] || 0));
     if (prev !== undefined && v[prev] > 0) v[prev]--;
     if (prev !== i) v[i]++;
@@ -362,7 +359,7 @@ export function vote(chat: string, mid: string, i: number) {
   return true;
 }
 export function closePoll(chat: string, mid: string) {
-  store.msgs[chat] = (store.msgs[chat] || []).map((m) => (m.id === mid ? { ...m, closed: true } : m));
+  updMsg(chat, mid, (m) => ({ ...m, closed: true }));
   emit();
 }
 
@@ -376,7 +373,7 @@ function post(id: string, mode: 'anon' | 'named', body: Body) {
     mode === 'anon'
       ? { id: rid(10), ...body, mode, ts, aid: me.mid, alias: me.alias, seed: me.seed }
       : { id: rid(10), ...body, mode, ts, name: state.myName, mine: true };
-  store.msgs[id] = [...(store.msgs[id] || []), m];
+  addMsg(id, m);
   const c = store.chats[id];
   Object.assign(c, { lastText: preview(m).slice(0, 80), lastWho: mode === 'anon' ? me.alias : state.myName, lastTs: ts, count: (c.count || 0) + 1 });
   if (openChat === id) reads[id] = c.count || 0;
@@ -448,13 +445,13 @@ export function startLive() {
 }
 function simPost(id: string) {
   const c = store.chats[id];
-  const prev = (store.msgs[id] || []).filter((m) => m.mode === 'anon' && m.aid !== store.mine[id]?.mid);
+  const prev = chatMsgs(id).filter((m) => m.mode === 'anon' && m.aid !== store.mine[id]?.mid);
   const who = prev.length ? prev[Math.floor(Math.random() * prev.length)] : { aid: rid(12), ...roll() };
   const ts = Date.now();
   const text = SIM[Math.floor(Math.random() * SIM.length)];
   // Anon: alias only, never a name.
   const m: Msg = { id: rid(10), type: 'text', mode: 'anon', text, ts, aid: who.aid, alias: who.alias, seed: who.seed };
-  store.msgs[id] = [...(store.msgs[id] || []), m];
+  addMsg(id, m);
   Object.assign(c, { lastText: text, lastWho: who.alias, lastTs: ts, count: (c.count || 0) + 1 });
   if (openChat === id) reads[id] = c.count || 0;
 }
