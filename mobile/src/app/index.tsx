@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
@@ -11,7 +11,8 @@ import { Home } from '@/Home';
 import { Calendar } from '@/Calendar';
 import { TabBar } from '@/TabBar';
 import { Fab } from '@/Fab';
-import { createChat, markRead, openCode, setTest, startLive, state, typing, unread, useStore, want } from '@/useStore';
+import { NewChat } from '@/NewChat';
+import { feedIds, markRead, openCode, setTest, startLive, state, typing, unread, useStore, want } from '@/useStore';
 
 // Unread count pill: orange→pink gradient, matching web's .un.
 function Pill({ n }: { n: number }) {
@@ -50,7 +51,6 @@ export default function Index() {
 function Feed() {
   const s = useStore();
   const ins = useSafeAreaInsets();
-  const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [prof, setProf] = useState(false);
   const [compose, setCompose] = useState(false);
@@ -59,23 +59,19 @@ function Feed() {
     markRead(null);
     startLive();
   }, []);
-  // The floating + menu asked for a new chat: open the name row.
+  // The floating + menu asked for a new chat: open the people picker.
   const wantMake = want.make;
   useEffect(() => {
     if (wantMake !== 'chat') return;
     want.make = null;
     setCompose(true);
   }, [wantMake]);
-  const ids = Object.keys(s.mine)
-    .filter((id) => s.chats[id])
+  const ids = feedIds()
     .sort((a, b) => (s.chats[b].lastTs || s.chats[b].createdAt) - (s.chats[a].lastTs || s.chats[a].createdAt));
 
-  const create = () => {
-    const n = name.trim();
-    if (!n) return;
-    setName('');
+  const made = (id: string) => {
     setCompose(false);
-    router.push(`/chat/${createChat(n)}`);
+    router.push(`/chat/${id}`);
   };
 
   const join = () => {
@@ -113,17 +109,13 @@ function Feed() {
         </View>
       </View>
 
-      {compose ? (
-        <View style={st.newbox}>
-          <View style={st.row}>
-            <TextInput style={[st.input, { flex: 1, minWidth: 0 }]} value={name} onChangeText={setName} placeholder="New chat name, e.g. Ski trip crew" placeholderTextColor={C.mut} maxLength={40} onSubmitEditing={create} returnKeyType="go" autoFocus />
-            <Pressable style={st.pri} onPress={create}>
-              <Text style={st.priT}>Create</Text>
-            </Pressable>
-          </View>
-          <Text style={st.hint}>Everyone gets a new secret name in each chat. Anonymous sending unlocks at {MIN} members.</Text>
-        </View>
-      ) : null}
+      <Modal visible={compose} transparent animationType="fade" onRequestClose={() => setCompose(false)}>
+        <Pressable style={st.back} onPress={() => setCompose(false)}>
+          <Pressable style={st.box} onPress={() => {}}>
+            {compose ? <NewChat onClose={() => setCompose(false)} onMade={made} /> : null}
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       <View style={[st.row, { marginHorizontal: 16, marginBottom: 10 }]}>
         <TextInput style={[st.input, { flex: 1 }]} value={code} onChangeText={setCode} placeholder="Paste a code or invite link" placeholderTextColor={C.mut} autoCapitalize="none" onSubmitEditing={join} returnKeyType="go" />
@@ -147,7 +139,7 @@ function Feed() {
           return (
             <Pressable
               style={({ pressed }) => [st.card, pressed && { backgroundColor: C.soft }]}
-              onPress={() => router.push(`/chat/${id}`)}
+              onPress={() => router.push({ pathname: '/chat/[id]', params: s.mine[id] ? { id } : { id, invited: '1' } })}
               accessibilityLabel={`${c.name}${u ? `, ${u} unread` : ''}${live ? ', live now' : ''}`}>
               <View>
                 <View style={[st.gi, { backgroundColor: HUES[n % HUES.length] }]}>
@@ -160,11 +152,13 @@ function Feed() {
                   <Text style={[st.cname, u > 0 && { fontFamily: F[800] }]} numberOfLines={1}>{c.name}</Text>
                   <Text style={st.tm}>{ago(c.lastTs || c.createdAt)}</Text>
                 </View>
-                <Text style={[st.p, u > 0 && { color: C.ink }]} numberOfLines={1}>
-                  {c.members < MIN ? <Text style={st.badge}> {c.members}/{MIN} to unlock </Text> : null}
-                  {c.members < MIN ? ' ' : ''}
+                {!s.mine[id] ? (
+                  <Text style={st.p} numberOfLines={1}><Text style={st.newT}>New</Text> · {s.people[c.addedBy || '']?.name || 'A friend'} added you · tap to join</Text>
+                ) : <Text style={[st.p, u > 0 && { color: C.ink }]} numberOfLines={1}>
+                  {c.members < MIN && c.anon !== false ? <Text style={st.badge}> {c.members}/{MIN} to unlock </Text> : null}
+                  {c.members < MIN && c.anon !== false ? ' ' : ''}
                   {typing[id] ? 'someone is typing…' : c.lastText ? `${c.lastWho}: ${c.lastText}` : 'No messages yet'}
-                </Text>
+                </Text>}
               </View>
               {u > 0 ? <Pill n={u} /> : null}
             </Pressable>
@@ -203,5 +197,8 @@ const st = StyleSheet.create({
   un: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   unT: { color: '#fff', fontFamily: F[700], fontSize: 12 },
   live: { position: 'absolute', right: -2, bottom: -2, width: 14, height: 14, borderRadius: 7, backgroundColor: C.o2, borderWidth: 2.5, borderColor: C.pane },
+  newT: { color: C.o2, fontFamily: F[700] },
+  back: { flex: 1, backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  box: { width: '100%', maxWidth: 420, backgroundColor: C.pane, borderRadius: 24, padding: 20 },
   badge: { color: C.o, backgroundColor: C.soft, fontFamily: F[600], fontSize: 12 },
 });

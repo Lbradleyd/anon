@@ -454,7 +454,11 @@ function ChatScreen() {
       {!me ? (
         <View style={st.jWrap}>
           <View style={st.jCard}>
-            {invited ? (
+            {c.addedBy ? (
+              <Text style={st.invBan}>
+                {s.people[c.addedBy]?.name || 'A friend'} added you to <Text style={{ fontFamily: F[700], color: C.ink }}>{c.name}</Text> · {(c.people || []).length || n} people
+              </Text>
+            ) : invited ? (
               <Text style={st.invBan} accessibilityLabel={`You're invited to ${c.name}, ${n} members`}>
                 You're invited to <Text style={{ fontFamily: F[700], color: C.ink }}>{c.name}</Text> · {n} member{n === 1 ? '' : 's'}
               </Text>

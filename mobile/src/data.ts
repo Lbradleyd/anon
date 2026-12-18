@@ -25,7 +25,9 @@ export const codeIn = (t: string) => {
 export const rid = (n: number) => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
 
 // count = messages ever sent (drives unread pills); here = other people in the chat right now (simulated live presence).
-export type Chat = { id: string; name: string; members: number; lastText?: string; lastWho?: string; lastTs?: number; createdAt: number; owner?: boolean; muted?: string[]; count?: number; here?: number };
+export type Chat = { id: string; name: string; members: number; lastText?: string; lastWho?: string; lastTs?: number; createdAt: number; owner?: boolean; muted?: string[]; count?: number; here?: number; people?: string[]; anon?: boolean; addedBy?: string };
+// people = who the creator picked (ids from store.people); anon = Allow anonymous messages (On/Off, picked when made);
+// addedBy = a friend added you (shows in Messages with "tap to join" until you join). Same as web's chats/{id} + users/{you}/chats/{id}.
 export type Me = { mid: string; alias: string; seed: number };
 export type MsgType = 'text' | 'poll' | 'event' | (string & {});
 export type Msg = { id: string; type: MsgType; q?: string; opts?: string[]; ev?: string; title?: string; mode: 'anon' | 'named'; text: string; ts: number; aid?: string; alias?: string; seed?: number; name?: string; mine?: boolean; deleted?: boolean; rx?: Record<string, number>; v?: number[]; closed?: boolean; reports?: number; reviewed?: boolean };
@@ -134,6 +136,8 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
     book: { id: 'book', name: 'Book club', members: 8, createdAt: now - 12 * 864e5, count: 500, lastText: 'love the cover though', lastWho: 'Fuzzy Ibis', lastTs: now - 34 * 6e4 },
     rm: { id: 'rm', name: 'Roommates', members: 3, createdAt: now - 3 * 864e5, count: 1, lastText: 'dishes. again.', lastWho: 'Jake', lastTs: now - 2 * 36e5 },
     // Not joined yet: try the join card with code "fridaynight".
+    // Maya added you: shows in Messages as New until you join (web: users/{you}/chats/{id}).
+    cabin: { id: 'cabin', name: 'Cabin weekend', members: 3, createdAt: now - 20 * 6e4, count: 0, people: ['maya', 'me', 'priya', 'leo'], anon: true, addedBy: 'maya' },
     fridaynight: { id: 'fridaynight', name: 'Friday night', members: 6, createdAt: now - 2 * 864e5, count: 2, here: 1, lastText: '📊 Friday plan?', lastWho: 'Neon Badger', lastTs: now - 50 * 6e4 },
   },
   mine: {

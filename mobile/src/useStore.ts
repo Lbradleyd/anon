@@ -246,10 +246,10 @@ export function setTest(v: boolean) {
   emit();
 }
 
-export function createChat(name: string) {
+export function createChat(name: string, people: string[] = [], anon?: boolean) {
   const id = rid(8);
   const r = roll();
-  const c: Chat = { id, name, members: 1, createdAt: Date.now(), owner: true };
+  const c: Chat = { id, name, members: 1, createdAt: Date.now(), owner: true, people: [ME, ...people], ...(anon === undefined ? {} : { anon }) };
   store.chats[id] = c;
   store.mine[id] = { mid: rid(12), ...r };
   store.pages[id] = [];
@@ -274,6 +274,7 @@ export function joinChat(id: string, r: { alias: string; seed: number }) {
   while (taken.has(r.alias)) r = roll();
   store.mine[id] = { mid: rid(12), ...r };
   store.chats[id].members += 1;
+  delete store.chats[id].addedBy;
   emit();
 }
 
@@ -293,6 +294,7 @@ export function leaveChat(id: string) {
   delete reads[id];
   c.members = Math.max(0, c.members - 1);
   c.owner = false;
+  delete c.addedBy;
   emit();
 }
 
@@ -484,6 +486,14 @@ export function suggest() {
   for (const f of friendsOf(ME)) for (const g of friendsOf(f)) if (!seen.has(g)) n[g] = (n[g] || 0) + 1;
   return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]);
 }
+// New chat picker: friends of friends with who connects you (same as web fofs()).
+export function fofs() {
+  const mf = friendsOf(ME), fs = new Set(mf), via: Record<string, string[]> = {};
+  for (const f of mf) for (const g of friendsOf(f)) if (g !== ME && !fs.has(g)) (via[g] = via[g] || []).push(f);
+  return Object.entries(via).sort((a, b) => b[1].length - a[1].length || P()[a[0]].name.localeCompare(P()[b[0]].name)).map(([id, v]) => ({ id, via: v }));
+}
+// Chats in Messages: ones you joined + ones a friend added you to.
+export const feedIds = () => Object.keys(store.chats).filter((id) => store.mine[id] || store.chats[id].addedBy);
 export function searchPeople(t: string) {
   const l = t.trim().toLowerCase();
   if (!l || /^[\d\s()+.-]+$/.test(l)) return [];

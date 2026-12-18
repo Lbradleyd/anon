@@ -1,0 +1,118 @@
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { C, F, MIN } from './theme';
+import { Initial } from './Profile';
+import { createChat, fofs, myFriends, useStore } from './useStore';
+
+// New chat (Roadmap 10 + 11), matching web's pickPeople():
+// step 1 picks people (Friends, then Friends of friends with who connects you), search, chips for who's picked;
+// step 2 names the chat and picks Allow anonymous messages On / Off (nothing picked until you choose).
+export function NewChat({ onClose, onMade }: { onClose: () => void; onMade: (id: string) => void }) {
+  const s = useStore();
+  const [sel, setSel] = useState<string[]>([]);
+  const [q, setQ] = useState('');
+  const [step, setStep] = useState(1);
+  const [name, setName] = useState('');
+  const [anon, setAnon] = useState<boolean | null>(null);
+  const pn = (id: string) => s.people[id]?.name || 'them';
+  const toggle = (id: string) => setSel((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]));
+  const ok = !!name.trim() && anon !== null;
+  const make = () => {
+    if (!ok) return;
+    onMade(createChat(name.trim().slice(0, 40), sel, anon!));
+  };
+
+  if (step === 2)
+    return (
+      <>
+        <Text style={st.h}>Name your chat</Text>
+        <Text style={st.p}>With {sel.map(pn).join(', ')}</Text>
+        <Text style={st.lab}>Name</Text>
+        <TextInput style={st.in} value={name} onChangeText={setName} placeholder="Chat name, e.g. Ski trip crew" placeholderTextColor={C.mut} maxLength={40} autoFocus={!name} onSubmitEditing={make} returnKeyType="go" accessibilityLabel="Chat name" />
+        <Text style={st.lab}>Allow anonymous messages</Text>
+        <View accessibilityRole="radiogroup" style={{ gap: 8, alignSelf: 'stretch' }}>
+          {([[true, 'On', `People can send under their secret name. Unlocks at ${MIN} members.`], [false, 'Off', 'Everyone sends as themselves. Polls stay anonymous.']] as const).map(([v, t, sub]) => (
+            <Pressable key={t} style={[st.opt, anon === v && st.optOn]} onPress={() => setAnon(v)} accessibilityRole="radio" accessibilityState={{ checked: anon === v }} accessibilityLabel={`Anonymous messages ${t}. ${sub}`}>
+              <Text style={st.optT}>{t}</Text>
+              <Text style={st.sub}>{sub}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <View style={st.btns}>
+          <Pressable style={[st.btn, st.ghost]} onPress={() => setStep(1)}><Text style={st.ghostT}>Back</Text></Pressable>
+          <Pressable style={[st.btn, st.pri, !ok && { opacity: 0.45 }]} disabled={!ok} onPress={make} accessibilityState={{ disabled: !ok }}><Text style={st.priT}>Create chat</Text></Pressable>
+        </View>
+      </>
+    );
+
+  const t = q.trim().toLowerCase();
+  const m = (id: string) => !t || pn(id).toLowerCase().includes(t);
+  const fl = myFriends().filter(m), ff = fofs().filter((x) => m(x.id));
+  const Row = ({ id, sub }: { id: string; sub: string }) => {
+    const on = sel.includes(id);
+    return (
+      <Pressable style={({ pressed }) => [st.row, pressed && { backgroundColor: C.soft }]} onPress={() => toggle(id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`${pn(id)}, ${sub}`}>
+        <Initial size={38} name={pn(id)} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={st.name} numberOfLines={1}>{pn(id)}</Text>
+          <Text style={st.sub} numberOfLines={1}>{sub}</Text>
+        </View>
+        <View style={[st.chk, on && st.chkOn]}>{on ? <Text style={st.chkT}>✓</Text> : null}</View>
+      </Pressable>
+    );
+  };
+  return (
+    <>
+      <Text style={st.h}>New chat</Text>
+      <Text style={st.p}>Pick who's in it. Everyone gets a secret name in this chat.</Text>
+      <TextInput style={st.in} value={q} onChangeText={setQ} placeholder="Search friends and friends of friends" placeholderTextColor={C.mut} autoCorrect={false} accessibilityLabel="Search people" />
+      {sel.length ? (
+        <View style={st.chips}>
+          {sel.map((id) => (
+            <Pressable key={id} style={st.chip} onPress={() => toggle(id)} accessibilityLabel={'Remove ' + pn(id)}>
+              <Text style={st.chipT}>{pn(id)}  ✕</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+      <ScrollView style={{ maxHeight: 340, alignSelf: 'stretch' }} keyboardShouldPersistTaps="handled">
+        {fl.length ? <Text style={st.h4}>Friends</Text> : null}
+        {fl.map((id) => <Row key={id} id={id} sub="Friend" />)}
+        {ff.length ? <Text style={st.h4}>Friends of friends</Text> : null}
+        {ff.map((x) => <Row key={x.id} id={x.id} sub={'Friend of ' + x.via.map(pn).slice(0, 2).join(' and ') + (x.via.length > 2 ? ` +${x.via.length - 2}` : '')} />)}
+        {!fl.length && !ff.length ? <Text style={st.none}>{t ? `No friend or friend of a friend named "${q.trim()}".` : 'Add friends first, then start a chat with them.'}</Text> : null}
+      </ScrollView>
+      <View style={st.btns}>
+        <Pressable style={[st.btn, st.ghost]} onPress={onClose}><Text style={st.ghostT}>Cancel</Text></Pressable>
+        <Pressable style={[st.btn, st.pri, !sel.length && { opacity: 0.45 }]} disabled={!sel.length} onPress={() => setStep(2)}><Text style={st.priT}>{sel.length ? `Next · ${sel.length}` : 'Next'}</Text></Pressable>
+      </View>
+    </>
+  );
+}
+
+const st = StyleSheet.create({
+  h: { fontFamily: F[800], fontSize: 20, color: C.ink, marginBottom: 4, alignSelf: 'stretch' },
+  p: { fontFamily: F[400], fontSize: 14, color: C.mut, marginBottom: 12, alignSelf: 'stretch' },
+  lab: { fontFamily: F[600], fontSize: 13, color: C.mut, marginTop: 10, marginBottom: 4, alignSelf: 'stretch' },
+  h4: { fontFamily: F[700], fontSize: 13, letterSpacing: 0.8, textTransform: 'uppercase', color: C.mut, marginTop: 14, marginBottom: 4 },
+  in: { borderWidth: 2, borderColor: C.line, borderRadius: 14, minHeight: 44, paddingHorizontal: 14, fontFamily: F[400], fontSize: 16, color: C.ink, alignSelf: 'stretch' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10, alignSelf: 'stretch' },
+  chip: { minHeight: 32, borderRadius: 999, backgroundColor: C.o, paddingHorizontal: 12, justifyContent: 'center' },
+  chipT: { color: '#fff', fontFamily: F[600], fontSize: 13 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, minHeight: 56, borderBottomWidth: 1, borderBottomColor: C.line },
+  name: { fontFamily: F[700], fontSize: 16, color: C.ink },
+  sub: { fontFamily: F[400], fontSize: 13, color: C.mut },
+  chk: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
+  chkOn: { backgroundColor: C.o, borderColor: C.o },
+  chkT: { color: '#fff', fontFamily: F[800], fontSize: 13 },
+  opt: { borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 12 },
+  optOn: { borderColor: C.o, backgroundColor: C.soft },
+  optT: { fontFamily: F[700], fontSize: 16, color: C.ink },
+  none: { fontFamily: F[400], fontSize: 14, color: C.mut, textAlign: 'center', paddingVertical: 14, paddingHorizontal: 4 },
+  btns: { flexDirection: 'row', gap: 8, marginTop: 16, alignSelf: 'stretch' },
+  btn: { flex: 1, minHeight: 46, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
+  ghost: { backgroundColor: C.soft },
+  ghostT: { fontFamily: F[700], fontSize: 15, color: C.ink },
+  pri: { backgroundColor: C.o },
+  priT: { fontFamily: F[700], fontSize: 15, color: '#fff' },
+});
