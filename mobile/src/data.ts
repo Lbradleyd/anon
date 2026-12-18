@@ -58,7 +58,7 @@ export const COVERS: Record<Cover, [string, string, string, string]> = {
 export const cov = (e?: { cover?: Cover } | null) => COVERS[e?.cover || 'party'] || COVERS.party;
 export type Ev = { id: string; title: string; start: number; place: string; circle: Circle; cover?: Cover; ts: number; mode: 'anon' | 'named'; alias?: string; seed?: number; name?: string; going: number; maybe: number; cant: number; names: Record<Rsvp, string[]>; mine?: boolean };
 // "I'm away" trips: always named so friends can plan around each other. from/to are YYYY-MM-DD.
-export type Trip = { id: string; name: string; from: string; to: string; place: string; circle?: Circle; ts: number; mine?: boolean };
+export type Trip = { id: string; name: string; uid?: string; from: string; to: string; place: string; circle?: Circle; ts: number; mine?: boolean };
 // Shared calendars: always named (like trips) and only "Busy" days, never what the plan is. busy holds YYYY-MM-DD keys.
 export type Cal = { id: string; name: string; circle: Circle; busy: string[]; ts: number; mine?: boolean };
 export const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -119,7 +119,10 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
     { id: 'c1', name: 'Maya', circle: 'friends', busy: [dkey(at(2, 12)), dkey(at(3, 12)), dkey(at(10, 12))], ts: now - 864e5 },
     { id: 'c2', name: 'Sam', circle: 'community', busy: [dkey(at(3, 12)), dkey(at(5, 12)), dkey(at(9, 12))], ts: now - 2 * 864e5 },
   ],
-  trips: [{ id: 't1', name: 'Jake', from: dkey(at(4, 12)), to: dkey(at(8, 12)), place: 'Denver', circle: 'friends', ts: now - 864e5 }],
+  trips: [
+    { id: 't1', name: 'Jake', uid: 'jake', from: dkey(at(-1, 12)), to: dkey(at(7, 12)), place: 'Denver', circle: 'friends', ts: now - 864e5 },
+    { id: 't2', name: 'Sam', uid: 'sam', from: dkey(at(5, 12)), to: dkey(at(8, 12)), place: 'Austin', circle: 'friends', ts: now - 2 * 36e5 },
+  ],
   replies: {
     p3: [
       { id: 'r1', mode: 'named', text: 'yes. I can find a place near Big Sky', ts: now - 4 * 36e5, name: 'Maya' },

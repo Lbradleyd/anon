@@ -9,7 +9,6 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 
 ## Up next
 <!-- From the 2026-12-17 pm check-in email ("Next 11 hours"); the check-in couldn't push, so the 9:44pm build wrote them here. -->
-- [ ] 2:44am `[both]` In town / Out of town (R12): "Who's around" on Calendar from trips. Done when Jake shows "Out of town · back Dec 25".
 - [ ] 3:44am `[both]` Share cards (R13): og tags + preview card for event links. Done when the event sheet shows the card on both apps.
 - [ ] 4:44am `[both]` Polish: Messages + chat (R13), web phone vs iOS side by side. Done when they match item for item.
 - [ ] 5:44am `[both]` Polish: Home + post thread (R13). Done when both match.
@@ -25,6 +24,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-18 `[both]` In town / Out of town (R12): Calendar "Who's around" replaces "Who's away": you + friends + anyone with a trip in the next 14 days, each "Out of town · back <day>" (red Away tag, sorted by soonest back), "In town · away <dates>" (Soon) or "In town"; "N in town · M out of town" summary; I'm away button and Delete on your own trip. Trips now carry the poster's uid so friends match by account. iOS sample: Jake away until Dec 25, Sam away soon.
 - [x] 2026-12-18 `[both]` Leave me out of anonymous chats (R11): Profile switch "Leave me out of anonymous chats"; opted-out people are greyed ("Left out of anonymous chats") in Add people for On chats, marked "(left out)" and dropped at Create for new On chats (Create disabled if everyone picked is out; On disabled if you're out); an opted-out person opening an On chat gets a "You're left out of anonymous chats" card (Not now / Include me) instead of Join. Web `users/{uid}.noAnon`; iOS sample: Leo is opted out.
 - [x] 2026-12-18 `[both]` Anonymous messages Off (R11): chats made with Allow anonymous messages Off show one Send (composer, poll sheet "Send poll", event sheet), header "anon off", no unlock badge or gate bar, join card "You'll send as <name>" with no Reroll, Chat info says Off; poll votes stay anonymous (counts only); anon sends refused in Off chats. iOS sample: Roommates is Off.
 - [x] 2026-12-17 `[both]` Members by name + Add people; codes removed (R10): Messages has no code box; Chat info lists Members · N by name (You first, then A-Z, "created it" tag, never linked to secret names) with Add people (the New chat picker in add mode, people already in hidden, Add · N → they see it in Messages); Invite sheet is now "Share invite link" (link + QR, no code).

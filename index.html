@@ -152,6 +152,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .ev{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--pane);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;color:var(--ink);font:inherit;cursor:pointer;min-height:0;font-weight:400}.ev:hover{border-color:var(--o)}
 .edate{width:48px;flex:none;text-align:center;border-radius:12px;background:var(--soft);padding:6px 0}.edate small{display:block;font-size:11px;font-weight:700;color:var(--o2);text-transform:uppercase}.edate b{font-size:20px;line-height:1.1}
 .einfo{flex:1;min-width:0}.einfo b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.einfo span{color:var(--mut);font-size:13px}.ego{font-size:12px;font-weight:700;color:var(--o2);flex:none}
+.arow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.arow:last-child{border-bottom:0}.arow .frt{flex:1;min-width:0;display:flex;flex-direction:column}.arow .frt small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.arow.a-out .frt small{color:var(--o2)}.atag{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--mut)}.arow.a-out .atag{background:var(--o);color:#fff}.arow.a-soon .atag{color:var(--o2)}.arow.a-out .nav{opacity:.55}.arow .rdel{flex:none}.asum{display:flex;gap:8px;margin:0 0 6px}.asum span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--ink)}.asum .a-out{color:var(--o2)}
 .trip{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px dashed var(--line);border-radius:14px;margin-bottom:8px;font-size:14px}.trip>span:nth-child(2){flex:1;min-width:0}.trip small{color:var(--mut)}
 .sheet.evsh .box{text-align:left;width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto}.sheet.evsh h3{overflow-wrap:anywhere}
 .fday{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:6px;color:var(--ink);font:inherit;font-weight:400;cursor:pointer;min-height:0}.fday:hover{border-color:var(--o)}.fday.best{border-color:var(--o)}
@@ -931,14 +932,14 @@ function drawCal(){const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now
  let body;
  if(!db)body=!dbDone?[h('div',{className:'empty'},'Connecting…')]:[estate('⚠️','Can\'t reach the calendar','Storage is unavailable here. Open Anon on claude.ai while signed in, then try again.',[h('button',{className:'pri',on:{click:()=>location.reload()}},'Try again')],true)];
  else if(calErr)body=[estate('⚠️','Plans didn\'t load','Check your connection and try again.',[h('button',{className:'pri',on:{click:()=>{calErr=false;watchCal();drawCal()}}},'Try again')],true)];
- else{const up=events.filter(e=>dkey(e.start)>=tk).slice(0,12),away=trips.filter(t=>t.to>=tk);body=[];
+ else{const up=events.filter(e=>dkey(e.start)>=tk).slice(0,12);body=[];
   if(calSel){const ev=byDay[calSel]||[],aw=awayOn(calSel);
    body.push(h('div',{className:'csec',id:'daySec'},h('h3',{},fmtDay(calSel),calSel>=tk?h('button',{on:{click:()=>newEvent(calSel)}},'+ Add'):''),
     ev.length?ev.map(evRow):h('div',{className:'cnone'},'No events this day.'),aw.map(tripRow),
     (()=>{const b=busyOn(calSel);return b.length?h('div',{className:'trip',id:'dayBusy'},h('span',{ariaHidden:'true'},'🗓️'),h('span',{},h('b',{},b.map(c=>c.name).join(', ')),b.length>1?' are busy':' is busy')):''})(),
     myBusy(calSel)?h('div',{className:'cnone'},'You marked this day busy.'):''))}
   body.push(h('div',{className:'csec',id:'upSec'},h('h3',{},'Upcoming'),up.length?up.map(evRow):estate('🎉','Nothing planned yet','Make an event for Friends or Community. People RSVP Going, Maybe or Can\'t.',[h('button',{className:'pri',on:{click:()=>newEvent()}},'Make an event')])));
-  body.push(h('div',{className:'csec',id:'awaySec'},h('h3',{},'Who\'s away'),away.length?away.map(tripRow):h('div',{className:'cnone'},'Nobody is away. Tap "I\'m away" when you travel so friends can plan around it.')));
+  body.push(aroundSec());
   const me=cals.find(c=>c._id===myCal),others=cals.filter(c=>c._id!==myCal);
   body.push(h('div',{className:'csec',id:'shareSec'},h('h3',{},'Shared calendars',h('button',{id:'shareBtn',on:{click:()=>shareSheet()}},me?'Edit mine':'Share mine')),
    h('button',{className:'ghost findbtn',id:'findBtn',on:{click:()=>findSheet()}},'🔎 Find a day'),
@@ -951,6 +952,30 @@ function evRow(e){const d=new Date(e.start),mine=myRsvp[e._id]?.k;
   h('span',{className:'edate',ariaHidden:'true'},h('small',{},d.toLocaleDateString([],{month:'short'})),h('b',{},String(d.getDate()))),
   h('span',{className:'einfo'},h('b',{},cov(e)[0]+' '+e.title),h('span',{},d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(e.place?' · '+e.place:'')+' · '+(CIRC[e.circle]||'Friends'))),
   h('span',{className:'ego'},mine?'You: '+RS.find(r=>r[0]===mine)[1]:`${e.going||0} going`))}
+// Who's around (R12): you + your friends + anyone with a trip coming up, each In town or Out of town, from trips.
+// A trip's "to" is the day they're back. Out of town = away today; "Away soon" = a trip starting in the next 14 days.
+function aroundList(){const tk=dkey(Date.now()),soon=dkey(Date.now()+14*864e5),ppl=new Map();
+ const key=t=>myTrips.includes(t._id)||(t.uid&&t.uid===myUid())?'me':t.uid&&people[t.uid]?t.uid:'n:'+(t.name||'').toLowerCase();
+ const add=(k,name)=>{if(!ppl.has(k))ppl.set(k,{k,name,me:k==='me',trips:[]})};
+ add('me','You');for(const id of myFriends())add(id,people[id].name);
+ const byName={};for(const id of myFriends())byName['n:'+(people[id].name||'').toLowerCase()]=id;
+ for(const t of trips){if(t.to<tk||!t.name)continue;let k=key(t);if(byName[k])k=byName[k];if(k!=='me'&&!ppl.has(k)&&t.from>soon)continue;add(k,t.name);ppl.get(k).trips.push(t)}
+ const rows=[...ppl.values()].map(p=>{const ts=p.trips.sort((a,b)=>a.from<b.from?-1:1),now=ts.find(t=>t.from<=tk),next=ts.find(t=>t.from>tk);
+  return {...p,now,next,st:now?'out':next&&next.from<=soon?'soon':'in'}});
+ const ord={out:0,soon:1,in:2};
+ return rows.sort((a,b)=>(b.me-a.me)||(ord[a.st]-ord[b.st])||(a.st==='out'?(a.now.to<b.now.to?-1:a.now.to>b.now.to?1:0):a.st==='soon'?(a.next.from<b.next.from?-1:1):0)||a.name.localeCompare(b.name))}
+const shortDay=k=>k===dkey(Date.now())?'today':k===dkey(Date.now()+864e5)?'tomorrow':new Date(k+'T12:00').toLocaleDateString([],{month:'short',day:'numeric'});
+function aroundRow(r){const t=r.now||(r.st==='soon'?r.next:null),own=t&&myTrips.includes(t._id);
+ const sub=r.st==='out'?'Out of town · back '+shortDay(r.now.to)+(r.now.place?' · '+r.now.place:''):r.st==='soon'?'In town · away '+fmtRange(r.next.from,r.next.to)+(r.next.place?' · '+r.next.place:''):'In town';
+ return h('div',{className:'arow a-'+r.st+(r.me?' me':''),'data-who':r.name,ariaLabel:r.name+', '+sub},nameAv(r.me?(myName||'Y'):r.name),
+  h('span',{className:'frt'},h('b',{},r.name),h('small',{},sub)),
+  h('span',{className:'atag'},r.st==='out'?'✈️ Away':r.st==='soon'?'Soon':'Around'),
+  own?h('button',{className:'rdel',on:{click:e=>delTrip(t,e.currentTarget)}},'Delete'):'')}
+function aroundSec(){const rows=aroundList(),out=rows.filter(r=>r.st==='out').length,inn=rows.length-out,others=rows.filter(r=>!r.me).length;
+ return h('div',{className:'csec',id:'aroundSec'},h('h3',{},'Who\'s around',h('button',{id:'awayBtn2',on:{click:()=>tripSheet()}},'✈️ I\'m away')),
+  h('div',{className:'asum',id:'aroundSum'},h('span',{className:'a-in'},inn+' in town'),h('span',{className:'a-out'},out+' out of town')),
+  h('div',{className:'alist'},rows.map(aroundRow)),
+  others?'':h('div',{className:'cnone'},'Add friends to see who\'s in town. Trips you and friends post show here.'))}
 function calRow(c){const n=aheadN(c);return h('div',{className:'trip','data-id':c._id},h('span',{ariaHidden:'true'},'🗓️'),h('span',{},h('b',{},c.name),' · '+(CIRC[c.circle]||'Friends'),h('br'),h('small',{},n?n+' busy day'+(n>1?'s':'')+' ahead':'Free on every day shared')))}
 function tripRow(t){const own=myTrips.includes(t._id);
  return h('div',{className:'trip','data-id':t._id},h('span',{ariaHidden:'true'},'✈️'),h('span',{},h('b',{},t.name),' is away',h('br'),h('small',{},fmtDay(t.from)+(t.to!==t.from?' – '+fmtDay(t.to):'')+(t.place?' · '+t.place:'')+' · '+(CIRC[t.circle]||'Friends'))),
@@ -992,7 +1017,7 @@ function tripSheet(){if(!myName){toast('Add your name first so friends know who\
  const chips=['friends','community'].map(c=>h('button',{className:'chip',type:'button','data-c':c,'aria-pressed':String(circ===c),on:{click:()=>{circ=c;chips.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===c)))}}},CIRC[c]));
  const save=async()=>{if(!from.value)return from.focus();if(!to.value||to.value<from.value){toast('Back date is before the start');return to.focus()}
   if(!db)return toast('Still connecting…');
-  try{const ref=await db.collection('trips').add({name:myName,from:from.value,to:to.value,place:place.value.trim(),circle:circ,ts:Date.now()});if(ref?.id){myTrips=[...myTrips,ref.id].slice(-100);ls.set('anon.mytrips',myTrips)}
+  try{const ref=await db.collection('trips').add({name:myName,uid:myUid()||'',from:from.value,to:to.value,place:place.value.trim(),circle:circ,ts:Date.now()});if(ref?.id){myTrips=[...myTrips,ref.id].slice(-100);ls.set('anon.mytrips',myTrips)}
    close();drawCal();toast(CIRC[circ]+' will see you\'re away, on Calendar and Home')}catch(err){toast('Not saved: '+(err.message||err.code||'error'))}};
  const box=h('div',{className:'box'},h('h3',{},'I\'m away'),h('p',{},`Friends see "${myName} is away" on those days so they can plan around it.`),
   h('div',{className:'frow'},h('div',{},h('label',{className:'flab',htmlFor:'trFrom'},'From'),from),h('div',{},h('label',{className:'flab',htmlFor:'trTo'},'Back'),to)),
@@ -1174,7 +1199,7 @@ function watchAdds(){if(!db||!user?.uid||unsubAdds)return;
   for(const id of Object.keys(adds))if(!chats[id])try{const c=await db.doc('chats/'+id).get();if(c.exists)chats[id]={id,...c.data()}}catch{}
   drawFeed()},()=>{unsubAdds=null})}
 function watchPeople(){if(!db||unsubPpl)return;
- unsubPpl=db.collection('users').orderBy('ts','desc').limit(500).onSnapshot(s=>{people={};for(const d of s.docs)people[d.id]={...d.data(),_id:d.id};frDraw?.();drawUser()},()=>{unsubPpl=null})}
+ unsubPpl=db.collection('users').orderBy('ts','desc').limit(500).onSnapshot(s=>{people={};for(const d of s.docs)people[d.id]={...d.data(),_id:d.id};frDraw?.();drawUser();if(tab==='cal')drawCal()},()=>{unsubPpl=null})}
 async function setMine(patch){if(!db||!user?.uid)return;const d=meDoc(),nx={friends:d.friends||[],hidden:d.hidden||[],...patch};
  people[user.uid]={...people[user.uid],...nx};frDraw?.();drawUser();
  try{await db.doc('users/'+user.uid).update(nx)}catch{toast('Couldn\'t save. Try again.')}}

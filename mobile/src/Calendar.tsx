@@ -5,10 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R } from './theme';
 import { COVERS, cov, dkey, evLink, pad2, type Circle, type Cover, type Ev, type Cal, type Rsvp, type Trip } from './data';
 import { Initial } from './Profile';
+import { AroundSec } from './Around';
 import { addEvent, addTrip, delEvent, delTrip, myRsvp, postWait, saveCal, setRsvp, state, stopCal, useStore, want as fab } from './useStore';
 
 // Calendar page (left tab), like Partiful, matching web's drawCal(): month grid with event dots and "away" days,
-// tap a day to see its plans, Upcoming events, Who's away, + Event and I'm away sheets, RSVP Going / Maybe / Can't.
+// tap a day to see its plans, Upcoming events, Who's around (Around.tsx), + Event and I'm away sheets, RSVP Going / Maybe / Can't.
 const CIRC: Record<Circle, string> = { friends: 'Friends', community: 'Community' };
 const RS: [Rsvp, string][] = [['going', 'Going'], ['maybe', 'Maybe'], ['cant', "Can't"]];
 const fmtDay = (k: string) => new Date(k + 'T12:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
@@ -80,7 +81,6 @@ export function Calendar() {
   while (cells.length % 7) cells.push(null);
   const shift = (d: number) => { const t = new Date(y, m + d, 1); setYm({ y: t.getFullYear(), m: t.getMonth() }); };
   const up = store.events.filter((e) => dkey(e.start) >= tk).slice(0, 12);
-  const away = store.trips.filter((t) => t.to >= tk);
   const ev = store.events.find((e) => e.id === open) || null;
 
   const EvRow = ({ e }: { e: Ev }) => {
@@ -177,8 +177,7 @@ export function Calendar() {
           )}
         </View>
         <View style={st.sec}>
-          <Text style={[st.sh, { marginBottom: 8 }]}>Who's away</Text>
-          {away.length ? away.map((t) => <TripRow key={t.id} t={t} />) : <Text style={st.none}>Nobody is away. Tap "I'm away" when you travel so friends can plan around it.</Text>}
+          <AroundSec onAway={() => (state.myName ? setTripOpen(true) : flash('Add your name first'))} Del={({ t }) => <TwoTap key="del" label="Delete" onDo={() => { delTrip(t.id); flash('Trip removed'); }} />} />
         </View>
         <View style={st.sec}>
           <View style={st.secH}>
