@@ -94,6 +94,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .welcome svg{width:min(340px,70%);height:auto}
 .welcome h2{font-size:clamp(26px,4vw,40px);margin-top:16px}
 .welcome p{color:var(--mut);max-width:420px;margin:8px auto 0}
+.offnote{font-size:40px;line-height:1;margin-bottom:6px}
 .joincard{margin:auto;max-width:380px;text-align:center;background:var(--pane);border:1px solid var(--line);border-radius:var(--r);padding:28px 22px}
 .joincard .av{width:84px;height:84px;margin:0 auto 10px;display:block}
 .joincard h3{font-size:22px}.joincard p{color:var(--mut);font-size:14px}
@@ -268,7 +269,10 @@ function drawLive(){const el=$('#typing');if(el)el.textContent=cur&&typingIn(cur
  const hr=$('#hereNow');if(hr){const k=cur?liveIn(cur):0;hr.textContent=k?` · ● ${k} here now`:''}}
 function unread(id){const c=chats[id],r=reads[id];if(!c||!r||id===cur)return 0;const n=(c.count||0)-r.n;return n>0?n:(c.lastTs||0)>r.ts?1:0}
 const curChat=()=>chats[cur]||{};
-const anonOpen=()=>test||(curChat().members||0)>=MIN;
+// Anonymous messages Off (R11): the creator picked Off when making the chat. Everyone sends as themselves (one Send button);
+// poll votes still count by secret alias, so votes stay anonymous. Off chats never offer Send as Anon.
+const anonOff=()=>curChat().anon===false;
+const anonOpen=()=>!anonOff()&&(test||(curChat().members||0)>=MIN);
 
 // ---- account: phone login (UI only; no SMS yet) + user icon ----
 const digits=v=>v.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');
@@ -377,6 +381,7 @@ async function chatEvSheet(pre){if(pre)await waitEv(pre);if(!cur)return;
  const box=h('div',{className:'box'},h('h3',{},'Send an event'),h('p',{},'Everyone here can RSVP right in the chat. Counts match Calendar, never who.'),
   h('div',{className:'atlist',id:'cevList',role:'group',ariaLabel:'Pick an event'},rows.length?rows:h('div',{className:'cnone'},'No upcoming events yet. Make one.')),
   h('button',{type:'button',className:'out',id:'cevNew',style:'width:100%',on:{click:()=>{close();newEvent(null,id=>setTimeout(()=>chatEvSheet(id)))}}},'+ New event'),
+  anonOff()?h('div',{className:'col'},h('button',{type:'button',className:'pri',id:'cevSend',disabled:!rows.length,on:{click:()=>send('named')}},'Send')):
   h('div',{className:'row2'},h('button',{type:'button',className:'pri',id:'cevAnon',disabled:!anonOpen()||!rows.length,title:anonOpen()?'Send under your secret alias':`Unlocks at ${MIN} members`,on:{click:()=>send('anon')}},'Send as Anon'),
    h('button',{type:'button',className:'out',id:'cevMe',disabled:!rows.length,on:{click:()=>send('named')}},'Send as me')),
   h('button',{type:'button',className:'ghost',style:'width:100%;margin-top:8px',on:{click:()=>close()}},'Cancel'));
@@ -401,18 +406,22 @@ function chatMenu(){const pop=h('div',{className:'cmenu',id:'chatMenu',role:'men
  return h('div',{className:'mwrap'},b,pop)}
 function drawChat(){const el=$('#chat');$('#app').classList.toggle('inchat',!!cur);$('#shell').classList.toggle('inchat',!!cur);
  if(!cur){el.replaceChildren(h('div',{className:'welcome'},h('div',{},welcomeArt(),h('h2',{},'Say what you really think'),h('p',{},'Pick a chat on the left, or start one and share the code with at least 4 friends.'))));return}
- const c=curChat(),me=mine[cur],n=c.members||0;
+ const c=curChat(),me=mine[cur],n=c.members||0,off=c.anon===false;
  const head=h('div',{className:'chead'},h('button',{className:'back',ariaLabel:'Back to chats',on:{click:()=>go(null)}},'←'),chatIcon({id:cur,name:c.name||'…'}),
-  h('button',{className:'ctitle',id:'chatTitle',title:'Chat info',ariaLabel:'Chat info: '+(c.name||''),on:{click:()=>chatInfo()}},h('h2',{},c.name||'Loading…'),h('div',{className:'sub'},`${n} member${n===1?'':'s'}`,n<MIN?` · ${MIN-n} more to unlock anon`:' · anon unlocked',h('span',{className:'here',id:'hereNow'}))),
+  h('button',{className:'ctitle',id:'chatTitle',title:'Chat info',ariaLabel:'Chat info: '+(c.name||''),on:{click:()=>chatInfo()}},h('h2',{},c.name||'Loading…'),h('div',{className:'sub'},`${n} member${n===1?'':'s'}`,c.anon===false?' · anon off':n<MIN?` · ${MIN-n} more to unlock anon`:' · anon unlocked',h('span',{className:'here',id:'hereNow'}))),
   h('button',{className:'ghost hinv',id:'headInvite',ariaLabel:'Invite friends',title:'Invite friends',innerHTML:INV_SVG+'<span class="lbl">Invite</span>',on:{click:()=>invite()}}),chatMenu());
  if(!me){el.replaceChildren(head,joinCard());return}
  const list=h('div',{className:'msgs',id:'msgs',on:{scroll:msgScroll}});
  const ta=h('textarea',{id:'msgText',placeholder:'Message',maxLength:1000,rows:1,ariaLabel:'Message',on:{keydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(anonOpen()?'anon':'named')}},input:()=>{ta.style.height='46px';ta.style.height=Math.min(ta.scrollHeight,140)+'px';typingPing()}}});
  const comp=h('div',{className:'comp'},
+  off?h('div',{className:'me-row'},nameAv(myName||'?'),h('span',{className:'mt',id:'offWho'},myName?['Sending as ',h('b',{},myName)]:'Add your name to send'),h('button',{className:'linkb',on:{click:setName}},myName?'Change name':'Set your name')):
   h('div',{className:'me-row'},avatar(me.seed,'av'),h('span',{className:'mt'},'You are ',h('b',{},me.alias),' here',myName?[' · named as ',h('b',{},myName)]:''),h('button',{className:'linkb',on:{click:setName}},myName?'Change name':'Set your name')),
+  off?h('form',{on:{submit:e=>e.preventDefault()}},h('div',{className:'trow'},plusMenu(),ta),
+   h('button',{type:'button',className:'pri',id:'sendOne',ariaLabel:'Send',on:{click:()=>send('named')}},'Send')):
   h('form',{on:{submit:e=>e.preventDefault()}},h('div',{className:'trow'},plusMenu(),ta),
    h('button',{type:'button',className:'pri',id:'sendAnon',disabled:!anonOpen(),title:anonOpen()?'Send under your secret alias':`Unlocks at ${MIN} members`,ariaLabel:'Send as Anon',on:{click:()=>send('anon')}},h('span',{className:'lg'},'Send as Anon'),h('span',{className:'sm'},'Anon')),
    h('button',{type:'button',className:'out',id:'sendMe',ariaLabel:'Send as me',on:{click:()=>send('named')}},h('span',{className:'lg'},'Send as me'),h('span',{className:'sm'},'Me'))),
+  off?h('div',{className:'hint',id:'offHint'},h('span',{className:'lg'},'Anonymous messages are off in this chat. Everyone sends as themselves; poll votes stay anonymous.'),h('span',{className:'sm'},'Anon is off here. Poll votes stay anonymous.')):
   h('div',{className:'hint'},anonOpen()?[test&&n<MIN?'Test mode is on: anon unlocked early. ':'',h('span',{className:'lg'},'Enter sends anonymously. Shift+Enter for a new line.')]:h('span',{},h('span',{className:'lg'},`Anonymous sending unlocks at ${MIN} members (${n} now). You can still send as yourself. `),h('span',{className:'sm'},`Anon unlocks at ${MIN} (${n} now). `)),anonOpen()?'':h('button',{className:'linkb',id:'testIn',on:{click:()=>tb.click()}},'Try it now (test mode)')));
  el.replaceChildren(head,list,h('div',{className:'typing',id:'typing',ariaLive:'polite'}),h('div',{className:'rate',id:'rateNote',role:'status',hidden:true}),comp);drawMsgs(true);drawLive()}
 
@@ -464,7 +473,8 @@ function updJump(){const box=$('#msgs'),j=$('#jumpLatest');if(!box||!j)return;co
 function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=!msgAnchor&&(stick||box.scrollHeight-box.scrollTop-box.clientHeight<80);
  const me=mine[cur],owner=isOwner(),muted=chats[cur]?.muted||[];box.replaceChildren();
  if(msgErr){box.append(estate('⚠️','Couldn\'t load messages','Check your connection and try again. Nothing you sent is lost.',[h('button',{className:'pri',id:'retryMsgs',on:{click:()=>go(cur)}},'Try again')],true));return}
- if(!curMsgs.length){const n=chats[cur]?.members||0;box.append(estate(me?avatar(me.seed,'av'):'💬','No messages yet',anonOpen()?`Say hi. As ${me?.alias||'your alias'} nobody knows it's you.`:`Say hi as yourself, or invite ${Math.max(0,MIN-n)} more to unlock anonymous sending.`,anonOpen()?[]:[h('button',{className:'out',id:'emptyInvite',on:{click:()=>invite()}},'Invite friends')]))}
+ if(!curMsgs.length&&anonOff())box.append(estate('💬','No messages yet','Say hi. Anonymous messages are off here, so everyone sends as themselves.',[]));
+ else if(!curMsgs.length){const n=chats[cur]?.members||0;box.append(estate(me?avatar(me.seed,'av'):'💬','No messages yet',anonOpen()?`Say hi. As ${me?.alias||'your alias'} nobody knows it's you.`:`Say hi as yourself, or invite ${Math.max(0,MIN-n)} more to unlock anonymous sending.`,anonOpen()?[]:[h('button',{className:'out',id:'emptyInvite',on:{click:()=>invite()}},'Invite friends')]))}
  if(curMsgs.length)box.append(msgMore||msgAnchor?.wait?h('button',{className:'earlier',id:'loadEarlier',disabled:!!msgAnchor?.wait,on:{click:loadEarlier}},msgAnchor?.wait?'Loading earlier…':'Load earlier messages'):h('div',{className:'mstart'},'This is the start of '+(chats[cur]?.name||'this chat')));
  let lastDay='';
  for(const m of curMsgs){const isMe=m.mode==='anon'?m.aid===me?.mid:m.local===ls.get('anon.dev','');
@@ -482,9 +492,10 @@ function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=!msgAnch
 
 function joinCard(){let r=roll();const av=h('div',{},avatar(r.seed,'av'));const nm=h('h3',{},r.alias);
  const c=curChat(),n=c.members||0,inv=invited===cur;
- return h('div',{className:'msgs'},h('div',{className:'joincard',id:'joinCard'},adds[cur]&&!inv?h('div',{className:'invban',id:'addedBanner'},(adds[cur].byName||'A friend')+' added you to ',h('b',{},c.name||'this chat'),h('span',{},` · ${(c.people||[]).length||n} people`)):inv?h('div',{className:'invban',id:'inviteBanner'},'You\'re invited to ',h('b',{},c.name||'this chat'),h('span',{},` · ${n} member${n===1?'':'s'}`)):'',av,h('p',{},'In this chat you will be'),nm,
-  h('p',{},'Nobody, including you, can link this name to your other chats.'),
-  h('div',{className:'row'},h('button',{className:'ghost',on:{click:()=>{r=roll();av.replaceChildren(avatar(r.seed,'av'));nm.textContent=r.alias}}},'Reroll'),
+ return h('div',{className:'msgs'},h('div',{className:'joincard',id:'joinCard'},adds[cur]&&!inv?h('div',{className:'invban',id:'addedBanner'},(adds[cur].byName||'A friend')+' added you to ',h('b',{},c.name||'this chat'),h('span',{},` · ${(c.people||[]).length||n} people`)):inv?h('div',{className:'invban',id:'inviteBanner'},'You\'re invited to ',h('b',{},c.name||'this chat'),h('span',{},` · ${n} member${n===1?'':'s'}`)):'',...(c.anon===false?[h('div',{className:'offnote',id:'joinOff'},'🗣️'),h('p',{},'Anonymous messages are off in this chat'),h('h3',{},'You\'ll send as '+(myName||'yourself')),
+  h('p',{},'Everyone here sends under their own name. Poll votes stay anonymous: only counts show.')]:[av,h('p',{},'In this chat you will be'),nm,
+  h('p',{},'Nobody, including you, can link this name to your other chats.')]),
+  h('div',{className:'row'},c.anon===false?'':h('button',{className:'ghost',on:{click:()=>{r=roll();av.replaceChildren(avatar(r.seed,'av'));nm.textContent=r.alias}}},'Reroll'),
    h('button',{className:'pri',on:{click:e=>{e.target.disabled=true;join(r).catch(err=>{e.target.disabled=false;toast('Could not join: '+(err.message||err.code||'error'))})}}},'Join chat'))))}
 
 // ---- actions ----
@@ -504,7 +515,8 @@ async function join(r){const col=db.collection(`chats/${cur}/members`);let snap=
 function setName(){const el=$('.me-row');const i=h('input',{id:'nameIn',value:myName,maxLength:24,placeholder:'Your name',style:'flex:1;min-width:140px'});
  el.replaceChildren(i,h('button',{className:'pri',on:{click:()=>{myName=i.value.trim();ls.set('anon.name',myName);if(user&&myName){user.name=myName;ls.set('anon.user',user);drawUser()}drawChat()}}},'Save'));i.focus()}
 // Shared checks + write for every message type. body = {type, text, ...type fields}. Returns true when stored.
-function canPost(mode){if(mode==='anon'&&!anonOpen()){toast(`Anon unlocks at ${MIN} members`);return false}
+function canPost(mode){if(mode==='anon'&&anonOff()){toast('Anonymous messages are off in this chat');return false}
+ if(mode==='anon'&&!anonOpen()){toast(`Anon unlocks at ${MIN} members`);return false}
  if(mode==='named'&&!myName){setName();toast('Add your name first');return false}
  const now=Date.now();sendLog=sendLog.filter(t=>now-t<RATE_WIN);
  if(sendLog.length>=RATE_MAX){rateNote(Math.ceil((sendLog[0]+RATE_WIN-now)/1000));return false}sendLog.push(now);return true}
@@ -542,6 +554,7 @@ function pollSheet(){const close=()=>{sh.remove();document.removeEventListener('
   if(!canPost(mode))return;close();await post(mode,{type:'poll',q:qt,opts:os,text:qt})};
  const box=h('form',{className:'box',on:{click:e=>e.stopPropagation(),submit:e=>{e.preventDefault();go(anonOpen()?'anon':'named')}}},h('h3',{},'New poll'),h('p',{},'Everyone gets one vote and can change it. Only counts show, never who.'),
   h('div',{className:'col'},q,opts,add),
+  anonOff()?h('div',{className:'col'},h('div',{className:'gtxt',id:'pollOffNote'},'Anonymous messages are off here, so the poll shows your name. Votes stay anonymous.'),h('button',{type:'button',className:'pri',id:'pollSend',on:{click:()=>go('named')}},'Send poll')):
   h('div',{className:'row2'},h('button',{type:'button',className:'pri',id:'pollAnon',disabled:!anonOpen(),title:anonOpen()?'Post under your secret alias':`Unlocks at ${MIN} members`,on:{click:()=>go('anon')}},'Send as Anon'),
    h('button',{type:'button',className:'out',id:'pollMe',on:{click:()=>go('named')}},'Send as me')),
   h('div',{className:'col',style:'margin-top:8px'},h('button',{type:'button',className:'ghost',on:{click:close}},'Cancel')));
@@ -575,17 +588,18 @@ function chatInfo(){const c=curChat(),me=mine[cur],n=c.members||0,own=isOwner(),
   own?h('button',{className:'out',id:'renameBtn',on:{click:()=>{renRow.hidden=!renRow.hidden;if(!renRow.hidden){ri.focus();ri.select()}}}},'Rename chat'):'',
   me?h('button',{className:'ghost danger',id:'leaveBtn',on:{click:confirmLeave}},'Leave chat'):'',
   h('button',{className:'ghost',on:{click:close}},'Done'));
- const confirmLeave=()=>btns.replaceChildren(h('p',{className:'lwarn'},own?`You created this chat. If you leave, nobody can rename it or remove messages, and ${me.alias} is gone for good.`:`${me.alias} is gone for good. If you rejoin you get a new secret name.`),
+ const confirmLeave=()=>btns.replaceChildren(h('p',{className:'lwarn'},own?`You created this chat. If you leave, nobody can rename it or remove messages, and ${me.alias} is gone for good.`:c.anon===false?'You can be added back by anyone in the chat.':`${me.alias} is gone for good. If you rejoin you get a new secret name.`),
   h('button',{className:'pri',id:'leaveYes',on:{click:async e=>{e.target.disabled=true;close();await leave(id)}}},'Leave '+(c.name||'chat')),
   h('button',{className:'ghost',on:{click:main}},'Cancel'));
  main();
  const box=h('div',{className:'box info',on:{click:e=>e.stopPropagation()}},chatIcon({id,name:c.name||'?'}),nameEl,
   h('p',{style:'margin-bottom:6px'},`${n} member${n===1?'':'s'}`+(own?' · you created it':'')),
+  c.anon===false?h('div',{className:'gtxt',id:'gateTxt'},'Anonymous messages: Off · everyone sends as themselves. Poll votes stay anonymous.'):
   h('div',{className:'gbar',role:'progressbar',ariaValueMin:'0',ariaValueMax:String(MIN),ariaValueNow:String(Math.min(n,MIN)),ariaLabel:'Members toward anon unlock'},h('i',{style:`width:${Math.min(100,n/MIN*100)}%`})),
-  h('div',{className:'gtxt',id:'gateTxt'},n>=MIN?'Anon unlocked':`${n}/${MIN} members · ${MIN-n} more to unlock anon`+(test?' (test mode on)':'')),
+  c.anon===false?'':h('div',{className:'gtxt',id:'gateTxt'},n>=MIN?'Anon unlocked':`${n}/${MIN} members · ${MIN-n} more to unlock anon`+(test?' (test mode on)':'')),
   (()=>{const lg=(msgSrc.lg||[]).length,docs=(c.pg!=null?c.pg+1:0)+lg,cnt=Math.max(c.count||0,curMsgs.length);return h('div',{className:'gtxt',id:'storeTxt',style:'opacity:.7;font-size:12px'},`${cnt} message${cnt===1?'':'s'} · stored in ${docs}${msgSrc.lgMore?'+':''} doc${docs===1?'':'s'}`)})(),
   memberList(c),
-  me?h('div',{className:'ime'},avatar(me.seed,'av'),h('div',{},'You are ',h('b',{},me.alias),' here',h('small',{},'Only this chat knows this name.'))):'',
+  me&&c.anon!==false?h('div',{className:'ime'},avatar(me.seed,'av'),h('div',{},'You are ',h('b',{},me.alias),' here',h('small',{},'Only this chat knows this name.'))):'',
   renRow,btns);
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Chat info',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 // Members by name (Roadmap 10): chats/{id}.people is who was added (by the creator or Add people). Names only, in

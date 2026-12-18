@@ -95,7 +95,9 @@ function ChatScreen() {
   const muted = c.muted || [];
   const repMine = !!rep && !!me && (rep.mode === 'anon' ? rep.aid === me.mid : !!rep.mine);
   const repMuted = !!rep?.aid && muted.includes(rep.aid);
-  const open = state.test || n >= MIN;
+  // Anonymous messages Off (R11): one Send, named only; poll votes still count by secret alias (counts only).
+  const off = c.anon === false;
+  const open = !off && (state.test || n >= MIN);
   const all = chatMsgs(id);
   const shown = all.length > limit ? all.slice(-limit) : all;
   const more = all.length > limit;
@@ -181,7 +183,7 @@ function ChatScreen() {
         <Pressable style={{ flex: 1, minWidth: 0 }} onPress={openInfo} accessibilityRole="button" accessibilityLabel={'Chat info: ' + c.name}>
           <Text style={st.h2} numberOfLines={1}>{c.name}</Text>
           <Text style={st.sub} numberOfLines={1}>
-            {n} member{n === 1 ? '' : 's'} · {n < MIN ? `${MIN - n} more to unlock anon` : 'anon unlocked'}
+            {n} member{n === 1 ? '' : 's'} · {off ? 'anon off' : n < MIN ? `${MIN - n} more to unlock anon` : 'anon unlocked'}
             {c.here ? <Text style={{ color: C.o2 }}>{`  ● ${c.here} here now`}</Text> : null}
           </Text>
         </Pressable>
@@ -215,10 +217,14 @@ function ChatScreen() {
               </View>
               <Text style={[st.jH, { fontSize: 20 }]}>{c.name}</Text>
               <Text style={st.jP}>{n} member{n === 1 ? '' : 's'}{own ? ' · you created it' : ''}</Text>
+              {off ? (
+                <Text style={[st.hint, { fontSize: 13 }]}>Anonymous messages: Off · everyone sends as themselves. Poll votes stay anonymous.</Text>
+              ) : (<>
               <View style={st.gBar} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: MIN, now: Math.min(n, MIN) }} accessibilityLabel="Members toward anon unlock">
                 <View style={[st.gFill, { width: `${Math.min(100, (n / MIN) * 100)}%` }]} />
               </View>
               <Text style={[st.hint, { fontSize: 13 }]}>{n >= MIN ? 'Anon unlocked' : `${n}/${MIN} members · ${MIN - n} more to unlock anon${state.test ? ' (test mode on)' : ''}`}</Text>
+              </>)}
               <Text style={[st.hint, { fontSize: 12 }]} accessibilityLabel="Storage">{`${all.length} message${all.length === 1 ? '' : 's'} · stored in ${docCount(id)} doc${docCount(id) === 1 ? '' : 's'}`}</Text>
               <View style={st.mList} accessibilityLabel="Members">
                 <Text style={st.mH}>{ppl.length ? `Members · ${ppl.length}` : 'Members'}</Text>
@@ -235,7 +241,7 @@ function ChatScreen() {
                 ) : null}
                 <Text style={[st.hint, { fontSize: 12, textAlign: 'left' }]}>{ppl.length ? "Secret names aren't linked to these names." : 'People you add show here by name.'}</Text>
               </View>
-              {me ? (
+              {me && !off ? (
                 <View style={st.iMe}>
                   <Avatar seed={me.seed} size={38} />
                   <View style={{ flexShrink: 1 }}>
@@ -441,7 +447,7 @@ function ChatScreen() {
         </Pressable>
       </Modal>
 
-      <ChatEventSheet open={!!evPick} pre={evPick?.pre} canAnon={open} onClose={() => setEvPick(null)} onSend={postEvent} onNew={() => (setEvPick(null), setNewEv(dkey(Date.now())))} />
+      <ChatEventSheet open={!!evPick} pre={evPick?.pre} canAnon={open} off={off} onClose={() => setEvPick(null)} onSend={postEvent} onNew={() => (setEvPick(null), setNewEv(dkey(Date.now())))} />
       <NewEvent day={newEv} onClose={() => setNewEv(null)} onDone={(_start, msg) => { setNewEv(null); setEvPick({ pre: lastEv }); flash(msg); }} flash={flash} />
       <Modal visible={!!poll} transparent animationType="fade" onRequestClose={() => setPoll(null)}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -475,6 +481,14 @@ function ChatScreen() {
                   <Text style={st.linkT}>+ Add option</Text>
                 </Pressable>
               ) : null}
+              {off ? (
+                <>
+                  <Text style={[st.hint, { fontSize: 12 }]}>Anonymous messages are off here, so the poll shows your name. Votes stay anonymous.</Text>
+                  <Pressable style={[st.pri, { flex: 0 }]} onPress={() => postPoll('named')} accessibilityLabel="Send poll">
+                    <Text style={st.priT}>Send poll</Text>
+                  </Pressable>
+                </>
+              ) : (
               <View style={st.btns}>
                 <Pressable style={[st.pri, !open && { opacity: 0.45 }]} disabled={!open} onPress={() => postPoll('anon')}>
                   <Text style={st.priT}>Send as Anon</Text>
@@ -483,6 +497,7 @@ function ChatScreen() {
                   <Text style={st.outT}>Send as me</Text>
                 </Pressable>
               </View>
+              )}
               <Pressable style={[st.jGhost, { flex: 0 }]} onPress={() => setPoll(null)}>
                 <Text style={st.ghostT}>Cancel</Text>
               </Pressable>
@@ -503,14 +518,27 @@ function ChatScreen() {
                 You're invited to <Text style={{ fontFamily: F[700], color: C.ink }}>{c.name}</Text> · {n} member{n === 1 ? '' : 's'}
               </Text>
             ) : null}
-            <Avatar seed={r.seed} size={72} />
-            <Text style={st.jP}>In this chat you will be</Text>
-            <Text style={st.jH}>{r.alias}</Text>
-            <Text style={st.jP}>Nobody, including you, can link this name to your other chats.</Text>
+            {off ? (
+              <>
+                <Text style={{ fontSize: 40 }}>🗣️</Text>
+                <Text style={st.jP}>Anonymous messages are off in this chat</Text>
+                <Text style={st.jH}>You'll send as {state.myName || 'yourself'}</Text>
+                <Text style={st.jP}>Everyone here sends under their own name. Poll votes stay anonymous: only counts show.</Text>
+              </>
+            ) : (
+              <>
+                <Avatar seed={r.seed} size={72} />
+                <Text style={st.jP}>In this chat you will be</Text>
+                <Text style={st.jH}>{r.alias}</Text>
+                <Text style={st.jP}>Nobody, including you, can link this name to your other chats.</Text>
+              </>
+            )}
             <View style={[st.btns, { alignSelf: 'stretch', marginTop: 8 }]}>
+              {off ? null : (
               <Pressable style={st.jGhost} onPress={() => setR(roll())}>
                 <Text style={st.ghostT}>Reroll</Text>
               </Pressable>
+              )}
               <Pressable style={st.pri} onPress={() => joinChat(id, r)}>
                 <Text style={st.priT}>Join chat</Text>
               </Pressable>
@@ -564,10 +592,10 @@ function ChatScreen() {
         }
         ListEmptyComponent={
           <Empty
-            icon={<Avatar seed={me.seed} size={52} />}
+            icon={off ? <Text style={{ fontSize: 40 }}>💬</Text> : <Avatar seed={me.seed} size={52} />}
             title="No messages yet"
-            text={open ? `Say hi. As ${me.alias} nobody knows it's you.` : `Say hi as yourself, or invite ${Math.max(0, MIN - n)} more to unlock anonymous sending.`}
-            btn={open ? undefined : 'Invite friends'}
+            text={off ? 'Say hi. Anonymous messages are off here, so everyone sends as themselves.' : open ? `Say hi. As ${me.alias} nobody knows it's you.` : `Say hi as yourself, or invite ${Math.max(0, MIN - n)} more to unlock anonymous sending.`}
+            btn={open || off ? undefined : 'Invite friends'}
             outline
             onPress={() => (setCopied(''), setInv(true))}
           />
@@ -646,10 +674,19 @@ function ChatScreen() {
       ) : null}
       <View style={[st.comp, { paddingBottom: ins.bottom + 10 }]}>
         <View style={st.meRow}>
-          <Avatar seed={me.seed} size={26} />
-          <Text style={st.meT} numberOfLines={1}>
-            You are <Text style={st.meB}>{me.alias}</Text> here · named as <Text style={st.meB}>{state.myName}</Text>
-          </Text>
+          {off ? (
+            <>
+              <Initial size={26} name={state.myName || '?'} />
+              <Text style={st.meT} numberOfLines={1}>Sending as <Text style={st.meB}>{state.myName}</Text></Text>
+            </>
+          ) : (
+            <>
+              <Avatar seed={me.seed} size={26} />
+              <Text style={st.meT} numberOfLines={1}>
+                You are <Text style={st.meB}>{me.alias}</Text> here · named as <Text style={st.meB}>{state.myName}</Text>
+              </Text>
+            </>
+          )}
         </View>
         {plus ? (
           <View style={st.pMenu} accessibilityRole="menu">
@@ -667,20 +704,28 @@ function ChatScreen() {
         </Pressable>
         <TextInput style={[st.input, { flex: 1, minWidth: 0 }]} value={text} onChangeText={setText} placeholder="Message" placeholderTextColor={C.mut} multiline maxLength={1000} />
         {/* Both send buttons stay on the composer row; short labels, full names for VoiceOver. */}
+        {off ? (
+        <Pressable style={[st.pri, st.sendSm]} onPress={() => go('named')} accessibilityLabel="Send">
+          <Text style={st.priT}>Send</Text>
+        </Pressable>
+        ) : (<>
         <Pressable style={[st.pri, st.sendSm, !open && { opacity: 0.45 }]} disabled={!open} onPress={() => go('anon')} accessibilityLabel="Send as Anon" accessibilityState={{ disabled: !open }}>
           <Text style={st.priT}>Anon</Text>
         </Pressable>
         <Pressable style={[st.out, st.sendSm]} onPress={() => go('named')} accessibilityLabel="Send as me">
           <Text style={st.outT}>Me</Text>
         </Pressable>
+        </>)}
         </View>
         <View style={st.hintRow}>
           <Text style={[st.hint, { flexShrink: 1 }]} numberOfLines={1}>
-            {open
+            {off
+              ? 'Anon is off here. Poll votes stay anonymous.'
+              : open
               ? (state.test && n < MIN ? 'Test mode is on: anon unlocked early.' : 'Anon shows only your secret name.')
               : `Anon unlocks at ${MIN} (${n} now).`}
           </Text>
-          {!open ? (
+          {!open && !off ? (
             <Pressable onPress={() => setTest(true)} accessibilityRole="button" hitSlop={8}>
               <Text style={[st.linkT, { fontSize: 12 }]}>Try it now (test mode)</Text>
             </Pressable>

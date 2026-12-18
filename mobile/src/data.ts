@@ -134,7 +134,8 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
   chats: {
     ski: { id: 'ski', name: 'Ski trip crew', members: 7, createdAt: now - 864e5, owner: true, count: 4, here: 2, lastText: 'who is actually driving saturday', lastWho: 'Cosmic Walrus', lastTs: now - 4 * 6e4 },
     book: { id: 'book', name: 'Book club', members: 8, createdAt: now - 12 * 864e5, count: 500, lastText: 'love the cover though', lastWho: 'Fuzzy Ibis', lastTs: now - 34 * 6e4 },
-    rm: { id: 'rm', name: 'Roommates', members: 3, createdAt: now - 3 * 864e5, count: 1, lastText: 'dishes. again.', lastWho: 'Jake', lastTs: now - 2 * 36e5 },
+    // Roommates has Allow anonymous messages Off: one Send button, everyone sends as themselves, poll votes stay anonymous.
+    rm: { id: 'rm', name: 'Roommates', anon: false, members: 3, createdAt: now - 3 * 864e5, count: 1, lastText: 'dishes. again.', lastWho: 'Jake', lastTs: now - 2 * 36e5 },
     // Not joined yet: try the join card with code "fridaynight".
     // Maya added you: shows in Messages as New until you join (web: users/{you}/chats/{id}).
     cabin: { id: 'cabin', name: 'Cabin weekend', members: 3, createdAt: now - 20 * 6e4, count: 0, people: ['maya', 'me', 'priya', 'leo'], anon: true, addedBy: 'maya' },

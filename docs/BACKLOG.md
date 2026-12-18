@@ -9,7 +9,6 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 
 ## Up next
 <!-- From the 2026-12-17 pm check-in email ("Next 11 hours"); the check-in couldn't push, so the 9:44pm build wrote them here. -->
-- [ ] 12:44am `[both]` Anonymous messages Off (R11): Off chats show one Send; polls stay anonymous. Done when an Off chat never shows Send as Anon.
 - [ ] 1:44am `[both]` Leave me out of anonymous chats (R11): Settings toggle; greyed in the picker for On chats. Done when an opted-out friend can't join an On chat.
 - [ ] 2:44am `[both]` In town / Out of town (R12): "Who's around" on Calendar from trips. Done when Jake shows "Out of town · back Dec 25".
 - [ ] 3:44am `[both]` Share cards (R13): og tags + preview card for event links. Done when the event sheet shows the card on both apps.
@@ -27,6 +26,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-18 `[both]` Anonymous messages Off (R11): chats made with Allow anonymous messages Off show one Send (composer, poll sheet "Send poll", event sheet), header "anon off", no unlock badge or gate bar, join card "You'll send as <name>" with no Reroll, Chat info says Off; poll votes stay anonymous (counts only); anon sends refused in Off chats. iOS sample: Roommates is Off.
 - [x] 2026-12-17 `[both]` Members by name + Add people; codes removed (R10): Messages has no code box; Chat info lists Members · N by name (You first, then A-Z, "created it" tag, never linked to secret names) with Add people (the New chat picker in add mode, people already in hidden, Add · N → they see it in Messages); Invite sheet is now "Share invite link" (link + QR, no code).
 - [x] 2026-12-17 `[both]` New chat people picker (Roadmap 10+11): pencil / + → New chat opens a picker (Friends, Friends of friends with "Friend of Maya", search, removable chips, Next · N) → Name your chat + Allow anonymous messages On / Off (no default; Create disabled until both); picked people see the chat in Messages as "New · <name> added you · tap to join" and a "<name> added you to <chat>" banner on the join card. iOS sample: Maya added you to "Cabin weekend".
 - [x] 2026-12-17 `[both]` Accounts + add friends (Roadmap 10, task 1): + menu → New friend opens Add friends (search by name or 10-digit number, Requests with Add back / ignore, People you may know with "N mutual friends"), Profile → Friends · N list with Remove; friendships are mutual (web `users/{uid}` docs with who you added + a hashed number, never the number; red dot on your profile icon for new requests). iOS: sample people graph, requests accepted after a moment.

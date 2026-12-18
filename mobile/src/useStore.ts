@@ -392,6 +392,8 @@ type Body = Pick<Msg, 'type' | 'text' | 'q' | 'opts' | 'ev' | 'title'>;
 // One write path for every message type (same as web's post()).
 function post(id: string, mode: 'anon' | 'named', body: Body) {
   const me = store.mine[id];
+  // Anonymous messages Off (R11): an Off chat never stores an anon message, whatever the caller asked for.
+  if (store.chats[id]?.anon === false) mode = 'named';
   const ts = Date.now();
   // anon carries only the per-chat alias; named carries only the name. Never both.
   const m: Msg =

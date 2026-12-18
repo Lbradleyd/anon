@@ -135,7 +135,7 @@ export function EventCard({ id, title, onOpen, flash, wide }: { id: string; titl
 
 // "Send an event" from the chat + menu (web's chatEvSheet()): pick one of your upcoming events (or make one),
 // then Send as Anon (alias only) or Send as me (name only).
-export function ChatEventSheet({ open, pre, canAnon, onClose, onSend, onNew }: { open: boolean; pre?: string; canAnon: boolean; onClose: () => void; onSend: (id: string, mode: 'anon' | 'named') => void; onNew: () => void }) {
+export function ChatEventSheet({ open, pre, canAnon, off, onClose, onSend, onNew }: { open: boolean; pre?: string; canAnon: boolean; off?: boolean; onClose: () => void; onSend: (id: string, mode: 'anon' | 'named') => void; onNew: () => void }) {
   const tk = dkey(Date.now());
   const up = store.events.filter((e) => dkey(e.start) >= tk);
   const yours = (e: Ev) => !!e.mine || !!myRsvp[e.id];
@@ -168,10 +168,14 @@ export function ChatEventSheet({ open, pre, canAnon, onClose, onSend, onNew }: {
             }) : <Text style={[st.sp, { marginBottom: 8 }]}>No upcoming events yet. Make one.</Text>}
           </ScrollView>
           <Pressable style={st.ghost} onPress={onNew} accessibilityRole="button"><Text style={st.ghostT}>+ New event</Text></Pressable>
+          {off ? (
+            <Pressable style={[st.pri, !sel && { opacity: 0.45 }]} disabled={!sel} onPress={() => sel && onSend(sel, 'named')} accessibilityRole="button" accessibilityLabel="Send"><Text style={st.priT}>Send</Text></Pressable>
+          ) : (
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Pressable style={[st.pri, { flex: 1 }, (!canAnon || !sel) && { opacity: 0.45 }]} disabled={!canAnon || !sel} onPress={() => sel && onSend(sel, 'anon')} accessibilityRole="button" accessibilityLabel="Send as Anon"><Text style={st.priT}>Send as Anon</Text></Pressable>
             <Pressable style={[st.outB, { flex: 1 }, !sel && { opacity: 0.45 }]} disabled={!sel} onPress={() => sel && onSend(sel, 'named')} accessibilityRole="button" accessibilityLabel="Send as me"><Text style={st.outT}>Send as me</Text></Pressable>
           </View>
+          )}
           <Pressable style={st.ghost} onPress={onClose} accessibilityRole="button"><Text style={st.ghostT}>Cancel</Text></Pressable>
         </Pressable>
       </Pressable>
