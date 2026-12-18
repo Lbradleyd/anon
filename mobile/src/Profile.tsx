@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { C, R, F } from '@/theme';
-import { logout, setName, state } from '@/useStore';
+import { logout, myFriends, reqsIn, setName, state, useStore } from '@/useStore';
+import { AddFriends, FriendsList } from '@/Friends';
 
 // Profile sheet from the user icon (matches web profile()): initial on orange→pink, masked number, Edit name, Log out.
 export const maskPh = (p: string) => '+1 ••• ••• ' + (p || '').slice(-4);
@@ -26,17 +27,21 @@ export function Initial({ size, name }: { size: number; name?: string }) {
 }
 
 export function Profile({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useStore();
   const [edit, setEdit] = useState<string | null>(null);
+  const [view, setView] = useState<null | 'list' | 'add'>(null);
   const u = state.user;
   const close = () => {
     setEdit(null);
+    setView(null);
     onClose();
   };
   if (!u) return null;
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
       <Pressable style={st.sheet} onPress={close}>
-        <Pressable style={st.box} onPress={() => {}}>
+        <Pressable style={[st.box, view && st.wide]} onPress={() => {}}>
+          {view === 'list' ? <FriendsList onClose={close} onAdd={() => setView('add')} /> : view === 'add' ? <AddFriends onClose={close} onList={() => setView('list')} /> : <>
           <Initial size={64} />
           <Text style={st.h}>{u.name}</Text>
           <Text style={st.p}>{maskPh(u.phone)} · stays private</Text>
@@ -44,6 +49,9 @@ export function Profile({ open, onClose }: { open: boolean; onClose: () => void 
             <View style={st.col}>
               <Pressable style={st.ghost} onPress={() => setEdit(u.name)}>
                 <Text style={st.ghostT}>Edit name</Text>
+              </Pressable>
+              <Pressable style={st.ghost} onPress={() => setView('list')} accessibilityLabel="Your friends">
+                <Text style={st.ghostT}>Friends · {myFriends().length}{reqsIn().length ? ` · ${reqsIn().length} new` : ''}</Text>
               </Pressable>
               <Pressable style={st.out} onPress={() => (close(), logout())}>
                 <Text style={st.outT}>Log out</Text>
@@ -62,6 +70,7 @@ export function Profile({ open, onClose }: { open: boolean; onClose: () => void 
               </Pressable>
             </View>
           )}
+          </>}
         </Pressable>
       </Pressable>
     </Modal>
@@ -71,6 +80,7 @@ export function Profile({ open, onClose }: { open: boolean; onClose: () => void 
 const st = StyleSheet.create({
   sheet: { flex: 1, backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'flex-end', paddingTop: 96, paddingHorizontal: 16 },
   box: { backgroundColor: C.pane, borderRadius: R, padding: 22, width: '100%', maxWidth: 320, alignItems: 'center' },
+  wide: { maxWidth: 420, alignItems: 'stretch' },
   h: { fontSize: 20, fontFamily: F[800], color: C.ink, marginTop: 10 },
   p: { color: C.mut, fontFamily: F[400], fontSize: 14, marginTop: 4, marginBottom: 14 },
   col: { alignSelf: 'stretch', gap: 8 },

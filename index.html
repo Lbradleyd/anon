@@ -171,6 +171,15 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .fabsh .box{text-align:left;width:min(380px,100%)}.fabsh h3{margin-bottom:12px}.fabsh .copt .fi{font-size:24px;width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--soft)}.fabsh .copt:hover{border-color:var(--o)}.fabsh .copt{justify-content:flex-start;min-height:0}
 @media(max-width:819px){#home .pscroll::after,#cal .pscroll::after,.feed .list::after{content:'';display:block;height:76px}}
 .frnd{font-size:44px;text-align:center;margin:4px 0 6px}
+.frsh .box{width:min(420px,100%)}.frsh h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 4px}
+.frow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.frow:last-child{border-bottom:0}
+.frow .frt{flex:1;min-width:0}.frow .frt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frow .frt small{color:var(--mut);font-size:13px}
+.frow button{min-height:36px;padding:0 14px;font-size:14px;flex:none}.frow .frx{width:36px;padding:0;background:var(--soft);color:var(--mut)}
+.frow .nav{width:38px;height:38px;min-width:38px;flex:none;padding:0;font-size:15px}
+.frow .frok{color:var(--o2);font-weight:700;font-size:14px;flex:none}
+.frnone{color:var(--mut);font-size:14px;text-align:center;padding:14px 4px}
+#frQ{margin-top:4px}
+.uicon[data-req]{position:relative}.uicon[data-req]::after{content:'';position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:var(--o);border:2px solid var(--bg)}
 #testBtn{white-space:nowrap;flex:none}.fhead .brand{min-width:0}
 .pacts .ric{width:18px;height:18px;display:block}
 @media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
@@ -258,7 +267,7 @@ const anonOpen=()=>test||(curChat().members||0)>=MIN;
 const digits=v=>v.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');
 const fmtPh=d=>d.length<4?d:d.length<7?`(${d.slice(0,3)}) ${d.slice(3)}`:`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6,10)}`;
 const maskPh=p=>'+1 ••• ••• '+(p||'').slice(-4);
-function drawUser(){for(const b of [$('#userBtn'),$('#userBtn2')])if(b)b.textContent=user?.name?user.name.trim()[0].toUpperCase():'?'}
+function drawUser(){const n=user?.uid?reqsIn().length:0;for(const b of [$('#userBtn'),$('#userBtn2')])if(b){b.textContent=user?.name?user.name.trim()[0].toUpperCase():'?';if(n)b.dataset.req=n;else delete b.dataset.req}}
 // Logged-out users see only this: intro (what Anon is + the three pages) → +1 number → 6-digit code → first name → Home.
 // Preview build: no SMS yet, so the code is shown on screen; wrong codes, tries and resend behave like the real thing will.
 const CODE_TRIES=5,RESEND_S=30;
@@ -299,13 +308,14 @@ function gate(){$('.gate')?.remove();let phone='',code='',tries=0,until=0,tick=n
  const s3=()=>{const i=h('input',{id:'nameSet',maxLength:24,value:myName,placeholder:'First name',ariaLabel:'Your name'});const e=h('div',{});
   step('What do friends call you?','Shown only when you tap Send as me. Anon messages never use it.',
    h('form',{on:{submit:ev=>{ev.preventDefault();const n=i.value.trim();if(!n)return e.replaceChildren(err('Add a name'));
-    user={phone:'+1'+phone,name:n,since:Date.now()};ls.set('anon.user',user);myName=n;ls.set('anon.name',n);stop();g.remove();$('#shell').inert=false;drawUser();drawChat();setTab(invited?'msgs':pendingEv?'cal':'home');toast(`Welcome, ${n}`);tryEv()}}},i,e,h('button',{className:'pri',id:'nameGo'},'Start using Anon')))};
+    user={phone:'+1'+phone,name:n,since:Date.now()};ls.set('anon.user',user);myName=n;ls.set('anon.name',n);stop();g.remove();$('#shell').inert=false;drawUser();drawChat();setTab(invited?'msgs':pendingEv?'cal':'home');toast(`Welcome, ${n}`);tryEv();syncMe()}}},i,e,h('button',{className:'pri',id:'nameGo'},'Start using Anon')))};
  document.body.append(g);s0()}
 function profile(){if(!user)return gate();
  const close=()=>{sh.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
  const box=h('div',{className:'box',on:{click:e=>e.stopPropagation()}},h('div',{className:'uicon big'},user.name[0].toUpperCase()),h('h3',{},user.name),h('p',{},maskPh(user.phone)+' · stays private'),
   h('div',{className:'col'},h('button',{className:'ghost',on:{click:()=>{const i=h('input',{maxLength:24,value:user.name,ariaLabel:'Your name'});
-    box.querySelector('.col').replaceChildren(i,h('button',{className:'pri',on:{click:()=>{const n=i.value.trim();if(!n)return;user.name=myName=n;ls.set('anon.user',user);ls.set('anon.name',n);close();drawUser();if(cur)drawChat()}}},'Save'));i.focus()}}},'Edit name'),
+    box.querySelector('.col').replaceChildren(i,h('button',{className:'pri',on:{click:()=>{const n=i.value.trim();if(!n)return;user.name=myName=n;ls.set('anon.user',user);ls.set('anon.name',n);setMine({name:n});close();drawUser();if(cur)drawChat()}}},'Save'));i.focus()}}},'Edit name'),
+   h('button',{className:'ghost',id:'profFriends',on:{click:()=>{close();friendsList()}}},'Friends · '+myFriends().length+(reqsIn().length?` · ${reqsIn().length} new`:'')),
    h('button',{className:'ghost',id:'themeBtn',ariaPressed:String(document.documentElement.dataset.theme==='light'),on:{click:e=>{const l=document.documentElement.dataset.theme!=='light';setTheme(l?'light':'dark');e.currentTarget.textContent=l?'Dark mode':'Light mode';e.currentTarget.ariaPressed=String(l)}}},document.documentElement.dataset.theme==='light'?'Dark mode':'Light mode'),
    h('button',{className:'out',on:{click:()=>{user=null;try{localStorage.removeItem('anon.user')}catch{}close();drawUser();gate()}}},'Log out')));
  const sh=h('div',{className:'sheet',role:'dialog',ariaLabel:'Your profile',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
@@ -1044,17 +1054,85 @@ function replyIcon(){const s=document.createElementNS(NS,'svg');s.setAttribute('
  s.innerHTML='<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>';return s}
 function newPost(){if(thread)closeThread();setTab('home');const sc=$('#homeScroll');if(sc)sc.scrollTop=0;const t=$('#postText');t?.focus()}
 function newChat(){if(cur&&innerWidth<820)document.querySelector('#chat .back')?.click();setTab('msgs');const b=$('#newBox');if(b.hidden)$('#newBtn').click();else $('#newName').focus()}
-function friendSheet(){const box=h('div',{className:'box'},h('div',{className:'frnd',ariaHidden:'true'},'👋'),h('h3',{},'Add a friend'),
-  h('p',{},'Friend lists are coming soon: add people once and pick them for Friends or Community.'),h('p',{},'For now, open a chat and share its invite link.'),
-  h('div',{className:'fbtns'},h('button',{className:'ghost',on:{click:()=>close()}},'Done'),h('button',{className:'pri',id:'frMsgs',on:{click:()=>{close();setTab('msgs')}}},'Go to Messages')));
- const close=calSheet('Add a friend',box);box.querySelector('#frMsgs').focus()}
+// ---- Friends (Roadmap 10): users/{uid} {name, ph, friends:[uids you added], hidden:[uids], ts}
+// ph is a short SHA-256 of the number so friends can find you by number; the number itself is never written.
+// Friendship is mutual: both docs list each other. One-sided = "Requested" for you, "Added you" for them.
+// Each browser writes only its own users doc.
+let people={},unsubPpl=null,frDraw=null;
+const myUid=()=>user?.uid;
+const meDoc=()=>people[myUid()]||{friends:[],hidden:[]};
+const addedBy=(a,b)=>!!people[a]?.friends?.includes(b);
+const isFriend=id=>addedBy(myUid(),id)&&addedBy(id,myUid());
+const friendsOf=id=>(people[id]?.friends||[]).filter(f=>addedBy(f,id)&&people[f]);
+const myFriends=()=>myUid()?friendsOf(myUid()):[];
+const mutualN=id=>{const mf=new Set(myFriends());return friendsOf(id).filter(f=>mf.has(f)).length};
+const reqsIn=()=>Object.keys(people).filter(id=>id!==myUid()&&addedBy(id,myUid())&&!addedBy(myUid(),id)&&!meDoc().hidden?.includes(id));
+const suggest=()=>{const d=meDoc(),seen=new Set([myUid(),...(d.friends||[]),...(d.hidden||[]),...reqsIn()]),n={};
+ for(const f of myFriends())for(const g of friendsOf(f))if(!seen.has(g))n[g]=(n[g]||0)+1;
+ return Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0])};
+async function phHash(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('anon:'+digits(String(p||'')).slice(-10)));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('').slice(0,24)}catch{return''}}
+async function syncMe(){if(!db||!user)return;if(!user.uid){user.uid=rid(12);ls.set('anon.user',user)}
+ const ref=db.doc('users/'+user.uid);let d={};try{const s=await ref.get();if(s.exists)d=s.data()}catch{}
+ const ph=d.ph||await phHash(user.phone);
+ try{await ref.set({friends:[],hidden:[],...d,name:user.name,ph,ts:Date.now()})}catch{}
+ watchPeople()}
+function watchPeople(){if(!db||unsubPpl)return;
+ unsubPpl=db.collection('users').orderBy('ts','desc').limit(500).onSnapshot(s=>{people={};for(const d of s.docs)people[d.id]={...d.data(),_id:d.id};frDraw?.();drawUser()},()=>{unsubPpl=null})}
+async function setMine(patch){if(!db||!user?.uid)return;const d=meDoc(),nx={friends:d.friends||[],hidden:d.hidden||[],...patch};
+ people[user.uid]={...people[user.uid],...nx};frDraw?.();drawUser();
+ try{await db.doc('users/'+user.uid).update(nx)}catch{toast('Couldn\'t save. Try again.')}}
+const pname=id=>people[id]?.name||'them';
+function addFriend(id){const d=meDoc(),back=addedBy(id,myUid());setMine({friends:[...new Set([...(d.friends||[]),id])],hidden:(d.hidden||[]).filter(x=>x!==id)});
+ toast(back?`You and ${pname(id)} are friends`:`Request sent to ${pname(id)}`)}
+function cancelReq(id){const d=meDoc();setMine({friends:(d.friends||[]).filter(x=>x!==id)});toast('Request canceled')}
+function unFriend(id){const d=meDoc();setMine({friends:(d.friends||[]).filter(x=>x!==id),hidden:[...new Set([...(d.hidden||[]),id])]});toast(`Removed ${pname(id)}`)}
+function ignoreReq(id){const d=meDoc();setMine({hidden:[...new Set([...(d.hidden||[]),id])]})}
+// One row per person: face, name, why (Friends / Added you / N mutual friends), and the next action.
+function personRow(id,inList){const p=people[id];if(!p)return'';const fr=isFriend(id),sent=addedBy(myUid(),id)&&!fr,inc=addedBy(id,myUid())&&!addedBy(myUid(),id),m=mutualN(id);
+ const sub=fr?'Friends'+(m?` · ${m} mutual`:''):inc?'Added you'+(m?` · ${m} mutual`:''):m?`${m} mutual friend${m>1?'s':''}`:'On Anon';
+ let act;
+ if(fr)act=inList?h('button',{className:'ghost frrm',on:{click:e=>{const b=e.currentTarget;if(b.dataset.sure)return unFriend(id);b.dataset.sure='1';b.textContent='Remove?';b.className='out frrm'}}},'Remove'):h('span',{className:'frok'},'✓ Friends');
+ else if(sent)act=h('button',{className:'ghost frreq',title:'Tap to cancel',on:{click:()=>cancelReq(id)}},'Requested');
+ else if(inc)act=[h('button',{className:'pri fradd',on:{click:()=>addFriend(id)}},'Add back'),h('button',{className:'frx',ariaLabel:'Ignore '+p.name,title:'Ignore',on:{click:()=>ignoreReq(id)}},'✕')];
+ else act=h('button',{className:'pri fradd',on:{click:()=>addFriend(id)}},'Add');
+ return h('div',{className:'frow','data-uid':id},nameAv(p.name),h('span',{className:'frt'},h('b',{},p.name),h('small',{},sub)),act)}
+const frSec=(t,ids,inList)=>ids.length?[h('h4',{},t),h('div',{},ids.map(id=>personRow(id,inList)))]:[];
+// "Add friends" sheet (New friend in the + menu): search by name or number, requests, people you may know.
+function friendSheet(){if(!user)return gate();
+ const q=h('input',{id:'frQ',type:'search',placeholder:'Search by name or phone number',ariaLabel:'Search people',autocomplete:'off',on:{input:()=>draw()}});
+ const body=h('div',{id:'frBody'});let seq=0;
+ const draw=async()=>{const t=q.value.trim(),me=myUid(),my=++seq;
+  if(!db){body.replaceChildren(h('div',{className:'frnone'},'Can\'t reach friends right now. Open Anon on claude.ai while signed in.'));return}
+  if(t){let ids;const d=digits(t);
+   if(/^[\d\s()+.-]+$/.test(t)){if(d.length<10){body.replaceChildren(h('div',{className:'frnone'},'Type the full 10-digit number.'));return}
+    const ph=await phHash(d);if(my!==seq)return;ids=Object.keys(people).filter(id=>id!==me&&people[id].ph===ph)}
+   else{const l=t.toLowerCase();ids=Object.keys(people).filter(id=>id!==me&&(people[id].name||'').toLowerCase().includes(l)).sort((a,b)=>mutualN(b)-mutualN(a)).slice(0,20)}
+   body.replaceChildren(...(ids.length?[h('h4',{},'Results'),h('div',{},ids.map(id=>personRow(id)))]:[h('div',{className:'frnone',id:'frNone'},/\d/.test(t)?'No one on Anon with that number yet. Send them the link to join.':`No one named "${t}" yet.`)]));return}
+  const rq=reqsIn(),sg=suggest();
+  body.replaceChildren(...frSec('Requests',rq),...frSec('People you may know',sg),
+   rq.length||sg.length?'':h('div',{className:'frnone'},myFriends().length?'No new suggestions. Search for someone by name or number.':'Search for friends by name or number. Once you both add each other, friends of friends show up here.'))};
+ const box=h('div',{className:'box'},h('h3',{},'Add friends'),h('p',{},'Friends are mutual: you\'re friends once you both add each other. Your number stays private.'),q,body,
+  h('div',{className:'fbtns'},h('button',{className:'ghost',id:'frList',on:{click:()=>{close();friendsList()}}},'My friends · '+myFriends().length),h('button',{className:'pri',id:'frDone',on:{click:()=>close()}},'Done')));
+ const c0=calSheet('Add friends',box,'frsh'),close=()=>{frDraw=null;c0()};
+ frDraw=()=>{draw();box.querySelector('#frList').textContent='My friends · '+myFriends().length};
+ box.closest('.sheet').addEventListener('click',e=>{if(e.target===e.currentTarget)frDraw=null});
+ draw();q.focus()}
+// Your friends list (Profile → Friends): requests on top, then friends A-Z with Remove.
+function friendsList(){if(!user)return gate();
+ const body=h('div',{id:'flBody'});
+ const draw=()=>{const fr=myFriends().sort((a,b)=>pname(a).localeCompare(pname(b)));
+  body.replaceChildren(...frSec('Requests',reqsIn()),...(fr.length?[h('h4',{},'Friends · '+fr.length),h('div',{},fr.map(id=>personRow(id,true)))]:[h('div',{className:'frnone'},'No friends yet. Add people you know and they show up here once they add you back.')]))};
+ const box=h('div',{className:'box'},h('h3',{},'Your friends'),body,
+  h('div',{className:'fbtns'},h('button',{className:'ghost',on:{click:()=>close()}},'Done'),h('button',{className:'pri',id:'flAdd',on:{click:()=>{close();friendSheet()}}},'Add friends')));
+ const c0=calSheet('Your friends',box,'frsh'),close=()=>{frDraw=null;c0()};
+ frDraw=draw;box.closest('.sheet').addEventListener('click',e=>{if(e.target===e.currentTarget)frDraw=null});draw()}
 function fabMenu(){const fb=$('#fab');
  const opt=(id,ic,t,sub,fn)=>h('button',{className:'copt',id,type:'button',on:{click:()=>{close();fn()}}},h('span',{className:'fi',ariaHidden:'true'},ic),h('span',{},h('b',{},t),h('small',{},sub)));
  const box=h('div',{className:'box'},h('h3',{},'Create'),
   opt('fabPost','📝','New post','Share with Friends or Community',newPost),
   opt('fabChat','💬','New chat','Start a group chat with secret names',newChat),
   opt('fabEvent','📅','New event','Plan something and collect RSVPs',()=>{setTab('cal');newEvent(calSel&&calSel>=dkey(Date.now())?calSel:null)}),
-  opt('fabFriend','👋','New friend','Coming soon',friendSheet),
+  opt('fabFriend','👋','New friend','Find people and add them',friendSheet),
   h('button',{className:'ghost',style:'width:100%;margin-top:4px',on:{click:()=>close()}},'Cancel'));
  const c0=calSheet('Create',box,'fabsh');fb.setAttribute('aria-expanded','true');
  const close=()=>{c0();fb.setAttribute('aria-expanded','false')};
@@ -1075,7 +1153,7 @@ setInterval(()=>{if(room){drawLive();liveFeed()}},2000);
  if(!db){drawPosts();$('#chats').replaceChildren(estate('⚠️','Can\'t reach your chats','Chat storage is unavailable here. Open Anon on claude.ai while signed in, then try again.',[h('button',{className:'pri',id:'retryFeed',on:{click:()=>location.reload()}},'Try again')],true));return}
  const ids=Object.keys(mine);
  for(const id of ids){try{const s=await db.doc('chats/'+id).get();if(s.exists)chats[id]={id,...s.data()};else if(!s.metadata?.fromCache){delete mine[id]}}catch{}}
- ls.set('anon.mine',mine);watchPosts();watchCal();drawPosts();
+ ls.set('anon.mine',mine);watchPosts();watchCal();drawPosts();syncMe();
  const m=hashCode();if(m?.invited&&!mine[m.code])invited=m.code;go(m?m.code:null)})();
 }
 </script>

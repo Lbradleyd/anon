@@ -85,7 +85,29 @@ export type MsgPage = { n: number; msgs: Msg[] };
 export const toPages = (ms: Msg[]): MsgPage[] =>
   Array.from({ length: Math.ceil(ms.length / PAGE_MAX) }, (_, n) => ({ n, msgs: ms.slice(n * PAGE_MAX, (n + 1) * PAGE_MAX) }));
 
-export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; pages: Record<string, MsgPage[]>; posts: Post[]; replies: Record<string, Reply[]>; events: Ev[]; trips: Trip[]; cals: Cal[] } = {
+// Friends (Roadmap 10), same model as web's users docs: each person lists who THEY added; a friendship is mutual
+// (both lists hold each other). One-sided = "Requested" for the adder, "Added you" for the other. 'me' is this device.
+// Sample people only, no phone numbers; searching by number matches nobody here.
+export type Person = { id: string; name: string; friends: string[] };
+export const ME = 'me';
+export const samplePeople = (): Record<string, Person> => {
+  const g: [string, string, string[]][] = [
+    ['me', 'You', ['maya', 'sam']],
+    ['maya', 'Maya', ['me', 'priya', 'leo']],
+    ['sam', 'Sam', ['me', 'leo', 'nina']],
+    ['jake', 'Jake', ['me', 'nina']],
+    ['priya', 'Priya', ['maya']],
+    ['leo', 'Leo', ['maya', 'sam']],
+    ['nina', 'Nina', ['sam', 'jake']],
+    ['omar', 'Omar', []],
+    ['tess', 'Tess', ['omar']],
+  ];
+  return Object.fromEntries(g.map(([id, name, friends]) => [id, { id, name, friends }]));
+};
+
+export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; pages: Record<string, MsgPage[]>; posts: Post[]; replies: Record<string, Reply[]>; events: Ev[]; trips: Trip[]; cals: Cal[]; people: Record<string, Person>; hidden: string[] } = {
+  people: samplePeople(),
+  hidden: [],
   events: [
     { id: 'e1', title: 'Taco Tuesday', start: at(2, 19), place: 'Los Tacos', circle: 'friends', cover: 'food', ts: now - 864e5, mode: 'named', name: 'Maya', going: 4, maybe: 2, cant: 1, names: { going: ['Maya', 'Jake'], maybe: [], cant: [] } },
     { id: 'e2', title: 'Ski day', start: at(9, 7), place: 'Big Sky', circle: 'community', cover: 'outdoors', ts: now - 2 * 864e5, mode: 'anon', alias: 'Lunar Gecko', seed: 6731, going: 6, maybe: 3, cant: 0, names: { going: [], maybe: [], cant: [] } },

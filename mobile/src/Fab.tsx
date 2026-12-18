@@ -2,20 +2,21 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { C, F } from './theme';
+import { AddFriends, FriendsList } from './Friends';
 import { setTab, startMake, useStore, want, type Make } from './useStore';
 
 // Floating + button (bottom right on Calendar, Home and Messages), matching web's #fab + fabMenu().
-// One place to create anything: New post, New chat, New event, New friend (placeholder for now).
+// One place to create anything: New post, New chat, New event, New friend (Add friends sheet, src/Friends.tsx).
 const OPTS: [Make | 'friend', string, string, string][] = [
   ['post', '📝', 'New post', 'Share with Friends or Community'],
   ['chat', '💬', 'New chat', 'Start a group chat with secret names'],
   ['event', '📅', 'New event', 'Plan something and collect RSVPs'],
-  ['friend', '👋', 'New friend', 'Coming soon'],
+  ['friend', '👋', 'New friend', 'Find people and add them'],
 ];
 
 export function Fab() {
   useStore();
-  const [open, setOpen] = useState<null | 'menu' | 'friend'>(null);
+  const [open, setOpen] = useState<null | 'menu' | 'friend' | 'list'>(null);
   if (want.hideFab) return null;
   const pick = (k: Make | 'friend') => {
     if (k === 'friend') return setOpen('friend');
@@ -33,16 +34,9 @@ export function Fab() {
         <Pressable style={st.back} onPress={() => setOpen(null)}>
           <Pressable style={st.box} onPress={() => {}}>
             {open === 'friend' ? (
-              <>
-                <Text style={st.wave}>👋</Text>
-                <Text style={[st.h, { textAlign: 'center' }]}>Add a friend</Text>
-                <Text style={st.p}>Friend lists are coming soon: add people once and pick them for Friends or Community.</Text>
-                <Text style={st.p}>For now, open a chat and share its invite link.</Text>
-                <View style={st.btns}>
-                  <Pressable style={[st.btn, st.ghost]} onPress={() => setOpen(null)}><Text style={st.ghostT}>Done</Text></Pressable>
-                  <Pressable style={[st.btn, st.pri]} onPress={() => { setOpen(null); setTab('msgs'); }}><Text style={st.priT}>Go to Messages</Text></Pressable>
-                </View>
-              </>
+              <AddFriends onClose={() => setOpen(null)} onList={() => setOpen('list')} />
+            ) : open === 'list' ? (
+              <FriendsList onClose={() => setOpen(null)} onAdd={() => setOpen('friend')} />
             ) : (
               <>
                 <Text style={st.h}>Create</Text>

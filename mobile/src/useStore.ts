@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from 'react';
-import { store, codeIn, rid, roll, chatMsgs, addMsg, updMsg, type Chat, type Circle, type Cover, type Ev, type Msg, type Post, type Reply, type Rsvp, type Trip, type Cal } from './data';
+import { store, codeIn, rid, roll, chatMsgs, addMsg, updMsg, type Chat, type Circle, type Cover, type Ev, type Msg, type Post, type Reply, type Rsvp, type Trip, type Cal, ME } from './data';
 import { preview } from './messages';
 
 // Minimal pub/sub so every screen re-renders when the in-memory store changes.
@@ -469,3 +469,41 @@ function simPost(id: string) {
   Object.assign(c, { lastText: text, lastWho: who.alias, lastTs: ts, count: (c.count || 0) + 1 });
   if (openChat === id) reads[id] = c.count || 0;
 }
+
+// ---- Friends (Roadmap 10): same rules as web's friend helpers (addedBy / isFriend / mutualN / reqsIn / suggest).
+const P = () => store.people;
+export const addedBy = (a: string, b: string) => !!P()[a]?.friends.includes(b);
+export const isFriend = (id: string) => addedBy(ME, id) && addedBy(id, ME);
+export const friendsOf = (id: string) => (P()[id]?.friends || []).filter((f) => addedBy(f, id) && P()[f]);
+export const myFriends = () => friendsOf(ME).sort((a, b) => P()[a].name.localeCompare(P()[b].name));
+export const mutualN = (id: string) => { const mf = new Set(friendsOf(ME)); return friendsOf(id).filter((f) => mf.has(f)).length; };
+export const reqsIn = () => Object.keys(P()).filter((id) => id !== ME && addedBy(id, ME) && !addedBy(ME, id) && !store.hidden.includes(id));
+export function suggest() {
+  const seen = new Set([ME, ...P()[ME].friends, ...store.hidden, ...reqsIn()]);
+  const n: Record<string, number> = {};
+  for (const f of friendsOf(ME)) for (const g of friendsOf(f)) if (!seen.has(g)) n[g] = (n[g] || 0) + 1;
+  return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]);
+}
+export function searchPeople(t: string) {
+  const l = t.trim().toLowerCase();
+  if (!l || /^[\d\s()+.-]+$/.test(l)) return [];
+  return Object.keys(P()).filter((id) => id !== ME && P()[id].name.toLowerCase().includes(l)).sort((a, b) => mutualN(b) - mutualN(a)).slice(0, 20);
+}
+const setMine = (friends: string[]) => { store.people = { ...P(), [ME]: { ...P()[ME], friends } }; };
+export let friendNote = '';
+const note = (m: string) => { friendNote = m; emit(); setTimeout(() => { if (friendNote === m) { friendNote = ''; emit(); } }, 2200); };
+// Adding someone who hasn't added you sends a request; in this preview they add you back after a moment.
+export function addFriend(id: string) {
+  const back = addedBy(id, ME);
+  setMine([...new Set([...P()[ME].friends, id])]);
+  store.hidden = store.hidden.filter((x) => x !== id);
+  note(back ? `You and ${P()[id].name} are friends` : `Request sent to ${P()[id].name}`);
+  if (!back) setTimeout(() => {
+    if (!addedBy(ME, id) || addedBy(id, ME)) return;
+    store.people = { ...P(), [id]: { ...P()[id], friends: [...P()[id].friends, ME] } };
+    note(`${P()[id].name} added you back`);
+  }, 2500);
+}
+export function cancelReq(id: string) { setMine(P()[ME].friends.filter((x) => x !== id)); note('Request canceled'); }
+export function unFriend(id: string) { setMine(P()[ME].friends.filter((x) => x !== id)); store.hidden = [...new Set([...store.hidden, id])]; note(`Removed ${P()[id].name}`); }
+export function ignoreReq(id: string) { store.hidden = [...new Set([...store.hidden, id])]; emit(); }

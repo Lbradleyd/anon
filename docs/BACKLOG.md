@@ -8,7 +8,17 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-<!-- Empty: the 8pm check-in writes the next tasks. -->
+<!-- From the 2026-12-17 pm check-in email ("Next 11 hours"); the check-in couldn't push, so the 9:44pm build wrote them here. -->
+- [ ] 10:44pm `[both]` New chat people picker (R10+11): friends, friends of friends, search, chips; then name + Allow anonymous On/Off (no default). Done when the chat shows up in members' Messages.
+- [ ] 11:44pm `[both]` Members by name + Add people; codes removed (R10): Chat info lists members, Add people via the picker. Done when Messages has no code box.
+- [ ] 12:44am `[both]` Anonymous messages Off (R11): Off chats show one Send; polls stay anonymous. Done when an Off chat never shows Send as Anon.
+- [ ] 1:44am `[both]` Leave me out of anonymous chats (R11): Settings toggle; greyed in the picker for On chats. Done when an opted-out friend can't join an On chat.
+- [ ] 2:44am `[both]` In town / Out of town (R12): "Who's around" on Calendar from trips. Done when Jake shows "Out of town · back Dec 25".
+- [ ] 3:44am `[both]` Share cards (R13): og tags + preview card for event links. Done when the event sheet shows the card on both apps.
+- [ ] 4:44am `[both]` Polish: Messages + chat (R13), web phone vs iOS side by side. Done when they match item for item.
+- [ ] 5:44am `[both]` Polish: Home + post thread (R13). Done when both match.
+- [ ] 6:44am `[both]` Polish: Calendar + event sheets (R13). Done when both match.
+- [ ] 7:44am `[both]` Polish: login, profile, + menu, empty states, dark and light (R13). Done when both match.
 
 ## Later (not until Bradley says)
 - Scheduled send: queue a message to go out later so timing can't reveal the sender; delivered messages show a small clock icon (Bradley's idea 2026-12-16, "add to the doc for later").
@@ -19,6 +29,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-17 `[both]` Accounts + add friends (Roadmap 10, task 1): + menu → New friend opens Add friends (search by name or 10-digit number, Requests with Add back / ignore, People you may know with "N mutual friends"), Profile → Friends · N list with Remove; friendships are mutual (web `users/{uid}` docs with who you added + a hashed number, never the number; red dot on your profile icon for new requests). iOS: sample people graph, requests accepted after a moment.
 - [x] 2026-12-17 `[both]` Floating + menu (Roadmap 11, part 3): round red + button bottom right on Calendar, Home and Messages (in the side rail on wide web) opens Create — New post (focuses the Home composer), New chat (opens the name row), New event (Calendar's New event sheet), New friend (placeholder sheet); Calendar header "+ Event" removed. Also: iOS named avatars on the red gradient like web, Home reply count icon now visible on web (was hidden by the chat `.rep` style) with the same bubble icon on iOS, desktop Test mode pill no longer wraps.
 - [x] 2026-12-17 `[both]` Message storage in page docs (Roadmap 11, part 2): new messages go into `chats/{id}/pages/{n}` (up to 100 each); reactions, poll votes, reports, delete and close update the message inside its page; old per-message docs still load and merge by time; Chat info shows "N messages · stored in M docs". iOS Book club now stored as 5 pages.
 - [x] 2026-12-17 `[both]` Message paging (Roadmap 11, part 1): chats open on the newest 50 messages; scrolling to the top or "Load earlier messages" loads 50 more and keeps your place, "This is the start of <chat>" once everything is loaded; day dividers (Today / Yesterday / weekday / date); a "↓ Latest" / "↓ N new messages" pill while reading older messages. iOS sample "Book club" chat with 500 messages.
