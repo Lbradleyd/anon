@@ -32,5 +32,10 @@ This repo is the source of truth for the Anon app's code. The Claude Doc (https:
 ## Rules
 - Keep the look: black main (`#0a0a0a`/`#141414`) with red accents (`#e11d2e`/`#ff4d5a`/`#a50d1c`), dark by default with a light mode, Figtree type, rounded bubbles. The check-in run keeps this line in step with the doc.
 - Anonymous messages never carry a name; named messages never carry an alias.
-- No secrets, keys or phone numbers in the repo.
+- No secrets, keys or phone numbers in the repo. (`web/firebase-config.js` is the Firebase web config, which is public by design and is allowed.)
+
+## Public web site (Firebase + GitHub Pages)
+- The public site is https://lbradleyd.github.io/anon/, served from the `gh-pages` branch. It is the same `index.html` plus `web/firebase-shim.js`, which stands in for Claude's `db`/`user` capabilities with Firestore + Google sign-in (no live typing there yet).
+- After any run that changes `index.html` or `web/`, run `./scripts/build-site.sh` and push `site/` to `gh-pages` (`git -C site init`, commit, `git push -f <repo-url> HEAD:gh-pages` from a temp clone is fine for this branch only). `site/` itself is not committed on `main`.
+- Security rules live in `firestore.rules`; Bradley pastes them into the Firebase console (no CLI login here). Keep `index.html` free of claude.ai-only assumptions the build can't swap.
 - Backend started 2026-12-18 (Bradley asked to go live, web first). The web app's backend is the artifact's `db` + `user` capabilities: `users/{uid}` is keyed on the viewer's Claude account id (`user.id()`), never a random local id. iOS stays on sample data until Bradley says otherwise.
