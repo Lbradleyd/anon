@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { C, F } from './theme';
+import { C, F, themed } from './theme';
 import { evIdIn, type Msg } from './data';
 
 // Message type registry: same shape as web's `renderers` in index.html.
@@ -67,7 +67,7 @@ export const renderBody = (m: Msg, mine: boolean, x?: Ctx) => (renderers[m.type 
 export const isCard = (m: Msg) => m.type !== 'text' && !!m.type;
 export const preview = (m: Pick<Msg, 'type' | 'q' | 'text' | 'title'>) => (m.type === 'poll' ? '📊 ' + (m.q || '') : m.type === 'event' ? '📅 ' + (m.title || '') : m.text || '');
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   bT: { fontFamily: F[400], fontSize: 16, color: C.ink, lineHeight: 22 },
   pk: { fontFamily: F[700], fontSize: 11, letterSpacing: 0.6, color: C.o2 },
   pq: { fontFamily: F[700], fontSize: 16, color: C.ink, marginTop: 2, marginBottom: 4 },
@@ -80,4 +80,4 @@ const st = StyleSheet.create({
   optT: { fontFamily: F[400], fontSize: 15, color: C.ink, flexShrink: 1 },
   optN: { fontFamily: F[600], fontSize: 13, color: C.mut },
   pf: { fontFamily: F[400], fontSize: 12, color: C.mut, flexShrink: 1 },
-});
+}));

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { C, F } from './theme';
+import { C, F, themed } from './theme';
 
 // Empty and error states, matching the web app's .estate block: icon tile, title, one line of help, optional button.
 export function Empty({ icon, title, text, btn, onPress, err, outline }: { icon: ReactNode; title: string; text: string; btn?: string; onPress?: () => void; err?: boolean; outline?: boolean }) {
@@ -31,7 +31,7 @@ export function InviteIcon({ size = 18, color = C.ink }: { size?: number; color?
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   wrap: { alignSelf: 'center', alignItems: 'center', maxWidth: 320, paddingVertical: 32, paddingHorizontal: 12, gap: 8 },
   icon: { width: 64, height: 64, borderRadius: 20, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
   h: { fontFamily: F[800], fontSize: 18, color: C.ink, textAlign: 'center' },
@@ -40,4 +40,4 @@ const st = StyleSheet.create({
   priT: { color: '#fff', fontFamily: F[700], fontSize: 16 },
   out: { marginTop: 6, borderWidth: 2, borderColor: C.o, borderRadius: 999, minHeight: 44, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
   outT: { color: C.o, fontFamily: F[700], fontSize: 16 },
-});
+}));

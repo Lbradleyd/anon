@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { C, F } from './theme';
+import { C, F, themed } from './theme';
 import { Initial } from './Profile';
 import { addFriend, addedBy, cancelReq, friendNote, ignoreReq, isFriend, myFriends, mutualN, reqsIn, searchPeople, suggest, unFriend, useStore } from './useStore';
 import { ME } from './data';
@@ -104,7 +104,7 @@ export function FriendsList({ onClose, onAdd }: { onClose: () => void; onAdd: ()
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   h: { fontFamily: F[800], fontSize: 20, color: C.ink, marginBottom: 4, alignSelf: 'stretch' },
   p: { fontFamily: F[400], fontSize: 14, color: C.mut, marginBottom: 12, alignSelf: 'stretch' },
   h4: { fontFamily: F[700], fontSize: 13, letterSpacing: 0.8, textTransform: 'uppercase', color: C.mut, marginTop: 16, marginBottom: 4 },
@@ -126,4 +126,4 @@ const st = StyleSheet.create({
   outT: { fontFamily: F[700], fontSize: 15, color: C.pk },
   pri: { backgroundColor: C.o },
   priT: { fontFamily: F[700], fontSize: 15, color: '#fff' },
-});
+}));

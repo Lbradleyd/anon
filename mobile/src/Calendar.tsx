@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, F, R } from './theme';
+import { C, F, R, themed } from './theme';
 import { COVERS, cov, dkey, evLink, pad2, type Circle, type Cover, type Ev, type Cal, type Rsvp, type Trip } from './data';
 import { Initial } from './Profile';
 import { AroundSec } from './Around';
@@ -628,7 +628,7 @@ function EvSheet({ e, onClose, flash, onEdit }: { e: Ev | null; onClose: () => v
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 16, paddingBottom: 10, gap: 8 },
   h: { fontFamily: F[800], fontSize: 28, color: C.ink, letterSpacing: -0.5 },
   mnav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 6 },
@@ -673,7 +673,7 @@ const st = StyleSheet.create({
   ghostT: { fontFamily: F[600], fontSize: 14, color: C.ink },
   pri: { minHeight: 44, paddingHorizontal: 16, borderRadius: 999, backgroundColor: C.o, justifyContent: 'center', alignItems: 'center' },
   priT: { fontFamily: F[700], fontSize: 14, color: '#fff' },
-  sheet: { flex: 1, backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  sheet: { flex: 1, backgroundColor: C.dim, alignItems: 'center', justifyContent: 'center', padding: 16 },
   box: { backgroundColor: C.pane, borderRadius: R, padding: 22, width: '100%', maxWidth: 400 },
   bh: { fontSize: 20, fontFamily: F[800], color: C.ink, textAlign: 'center' },
   bp: { color: C.mut, fontFamily: F[400], fontSize: 14, marginTop: 4, textAlign: 'center' },
@@ -726,4 +726,4 @@ const st = StyleSheet.create({
   eown: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 12 },
   toast: { position: 'absolute', bottom: 16, alignSelf: 'center', backgroundColor: C.ink, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
   toastT: { fontFamily: F[600], fontSize: 14, color: C.bg },
-});
+}));

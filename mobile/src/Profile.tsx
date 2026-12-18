@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { C, R, F } from '@/theme';
+import { C, R, F, getMode, setMode, themed } from '@/theme';
 import { ME } from '@/data';
 import { logout, myFriends, noAnon, reqsIn, setName, setNoAnon, state, useStore } from '@/useStore';
 import { AddFriends, FriendsList } from '@/Friends';
@@ -11,16 +11,17 @@ export const maskPh = (p: string) => '+1 ••• ••• ' + (p || '').slice
 
 export function Initial({ size, name }: { size: number; name?: string }) {
   const n = name || state.user?.name || state.myName || '?';
+  const id = 'ug' + useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: C.o, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Defs>
-          <LinearGradient id="ug" x1="0" y1="0" x2="1" y2="1">
+          <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={C.o} />
             <Stop offset="1" stopColor={C.pk} />
           </LinearGradient>
         </Defs>
-        <Rect width={size} height={size} fill="url(#ug)" />
+        <Rect width={size} height={size} fill={`url(#${id})`} />
       </Svg>
       <Text style={{ color: '#fff', fontFamily: F[800], fontSize: size * 0.42 }}>{n[0].toUpperCase()}</Text>
     </View>
@@ -61,6 +62,18 @@ export function Profile({ open, onClose }: { open: boolean; onClose: () => void 
                 </View>
                 <View style={[st.sw, noAnon(ME) && st.swOn]}><View style={[st.knob, noAnon(ME) && st.knobOn]} /></View>
               </Pressable>
+              <Pressable
+                style={st.tog}
+                onPress={() => setMode(getMode() === 'light' ? 'dark' : 'light')}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: getMode() === 'light' }}
+                accessibilityLabel="Light mode">
+                <View style={{ flex: 1 }}>
+                  <Text style={st.togT}>Light mode</Text>
+                  <Text style={st.togS}>{getMode() === 'light' ? 'On: white pages, red accents.' : 'Off: black pages (the default).'}</Text>
+                </View>
+                <View style={[st.sw, getMode() === 'light' && st.swOn]}><View style={[st.knob, getMode() === 'light' && st.knobOn]} /></View>
+              </Pressable>
               <Pressable style={st.out} onPress={() => (close(), logout())}>
                 <Text style={st.outT}>Log out</Text>
               </Pressable>
@@ -85,8 +98,8 @@ export function Profile({ open, onClose }: { open: boolean; onClose: () => void 
   );
 }
 
-const st = StyleSheet.create({
-  sheet: { flex: 1, backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'flex-end', paddingTop: 96, paddingHorizontal: 16 },
+const st = themed(() => StyleSheet.create({
+  sheet: { flex: 1, backgroundColor: C.dim, alignItems: 'flex-end', paddingTop: 96, paddingHorizontal: 16 },
   box: { backgroundColor: C.pane, borderRadius: R, padding: 22, width: '100%', maxWidth: 320, alignItems: 'center' },
   wide: { maxWidth: 420, alignItems: 'stretch' },
   h: { fontSize: 20, fontFamily: F[800], color: C.ink, marginTop: 10 },
@@ -106,4 +119,4 @@ const st = StyleSheet.create({
   in: { borderWidth: 1, borderColor: C.line, borderRadius: 14, minHeight: 44, paddingHorizontal: 14, fontFamily: F[400], fontSize: 16, color: C.ink },
   pri: { backgroundColor: C.o, borderRadius: 999, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   priT: { color: '#fff', fontFamily: F[700], fontSize: 15 },
-});
+}));

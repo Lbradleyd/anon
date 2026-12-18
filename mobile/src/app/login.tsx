@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, R, F } from '@/theme';
+import { C, R, F, themed } from '@/theme';
 import { login, state } from '@/useStore';
 
 // Phone login, same steps as the web gate: intro (what Anon is + the three pages) → number → 6-digit code → first name → Home.
@@ -207,7 +207,7 @@ export default function Login() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   wrap: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 20 },
   box: { backgroundColor: C.pane, borderRadius: R, padding: 24, gap: 12, borderWidth: 1, borderColor: C.line },
   brand: { fontSize: 28, fontFamily: F[800], color: C.o, letterSpacing: -1, textAlign: 'center' },
@@ -230,4 +230,4 @@ const st = StyleSheet.create({
   priT: { color: '#fff', fontFamily: F[800], fontSize: 16 },
   link: { color: C.o, fontFamily: F[700], textAlign: 'center', paddingVertical: 4, alignSelf: 'center' },
   demo: { fontFamily: F[400], fontSize: 12, color: C.mut, textAlign: 'center', backgroundColor: C.soft, borderRadius: 12, padding: 10 },
-});
+}));

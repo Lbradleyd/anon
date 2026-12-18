@@ -1,6 +1,7 @@
 import { useEffect, useReducer } from 'react';
 import { store, codeIn, rid, roll, chatMsgs, addMsg, updMsg, type Chat, type Circle, type Cover, type Ev, type Msg, type Post, type Reply, type Rsvp, type Trip, type Cal, ME } from './data';
 import { preview } from './messages';
+import { onMode } from './theme';
 
 // Minimal pub/sub so every screen re-renders when the in-memory store changes.
 const subs = new Set<() => void>();
@@ -10,7 +11,8 @@ export function useStore() {
   const [, bump] = useReducer((n: number) => n + 1, 0);
   useEffect(() => {
     subs.add(bump);
-    return () => void subs.delete(bump);
+    const off = onMode(bump); // Light / Dark switch: re-render so C.x and themed() styles follow
+    return () => (subs.delete(bump), off());
   }, []);
   return store;
 }

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { C, F, HUES } from './theme';
@@ -39,9 +40,10 @@ export function Avatar({ seed, size = 34 }: { seed: number; size?: number }) {
 // Named face: the person's initial on the red gradient (web's .nav: linear-gradient(135deg, --o, --pk)),
 // so white text keeps its contrast on both light and dark.
 export function NameAv({ name, size = 42 }: { name?: string; size?: number }) {
-  const id = 'nav' + size;
+  // Per-instance gradient id (a shared id let one avatar's gradient vanish when another unmounted) + solid red fallback.
+  const id = 'nav' + useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: C.o, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Svg style={StyleSheet.absoluteFill} viewBox="0 0 10 10" preserveAspectRatio="none">
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">

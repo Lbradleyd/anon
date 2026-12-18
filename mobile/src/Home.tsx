@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, F, R } from './theme';
+import { C, F, R, themed } from './theme';
 import { ago, dkey, evIdIn, store, type Cal, type Circle, type Ev, type Post, type Trip } from './data';
 import { Avatar, NameAv, ReplyIcon } from './Avatar';
 import { Empty } from './Empty';
@@ -345,7 +345,7 @@ export function Home() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10 },
   brand: { fontSize: 32, fontFamily: F[800], color: C.o, letterSpacing: -0.6 },
   chips: { flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: 12 },
@@ -374,7 +374,7 @@ const st = StyleSheet.create({
   act: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 10 },
   heart: { fontSize: 18, color: C.mut },
   actT: { fontFamily: F[600], fontSize: 14, color: C.mut },
-  sheet: { flex: 1, backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  sheet: { flex: 1, backgroundColor: C.dim, alignItems: 'center', justifyContent: 'center', padding: 16 },
   box: { backgroundColor: C.pane, borderRadius: R, padding: 22, width: '100%', maxWidth: 340 },
   sh: { fontSize: 20, fontFamily: F[800], color: C.ink, textAlign: 'center' },
   sp: { color: C.mut, fontFamily: F[400], fontSize: 14, marginTop: 4, marginBottom: 14, textAlign: 'center' },
@@ -389,4 +389,4 @@ const st = StyleSheet.create({
   hpa: { fontFamily: F[400], fontSize: 22, color: C.mut },
   hevc: { borderRadius: 20, borderWidth: 1, borderColor: C.line, backgroundColor: C.them, overflow: 'hidden' },
   quote: { fontFamily: F[400], fontSize: 14, color: C.ink, backgroundColor: C.soft, borderRadius: 14, padding: 12, marginBottom: 14 },
-});
+}));

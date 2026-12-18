@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { C, F, MIN } from './theme';
+import { C, F, MIN, themed } from './theme';
 import { Initial } from './Profile';
 import { ME } from './data';
 import { addPeople, createChat, fofs, myFriends, noAnon, useStore } from './useStore';
@@ -109,7 +109,7 @@ export function NewChat({ onClose, onMade, addTo }: { onClose: () => void; onMad
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   h: { fontFamily: F[800], fontSize: 20, color: C.ink, marginBottom: 4, alignSelf: 'stretch' },
   p: { fontFamily: F[400], fontSize: 14, color: C.mut, marginBottom: 12, alignSelf: 'stretch' },
   lab: { fontFamily: F[600], fontSize: 13, color: C.mut, marginTop: 10, marginBottom: 4, alignSelf: 'stretch' },
@@ -135,4 +135,4 @@ const st = StyleSheet.create({
   ghostT: { fontFamily: F[700], fontSize: 15, color: C.ink },
   pri: { backgroundColor: C.o },
   priT: { fontFamily: F[700], fontSize: 15, color: '#fff' },
-});
+}));

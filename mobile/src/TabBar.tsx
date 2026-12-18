@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
-import { C, F } from './theme';
+import { C, F, themed } from './theme';
 import { setTab, state, unread, useStore, type Tab } from './useStore';
 
 // Bottom tab bar: Calendar (left) · Home (middle) · Messages (right), matching web's #tabs.
@@ -47,9 +47,9 @@ export function TabBar() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   bar: { flexDirection: 'row', justifyContent: 'space-around', backgroundColor: C.pane, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 4, paddingHorizontal: 8 },
   tab: { flex: 1, maxWidth: 150, alignItems: 'center', justifyContent: 'center', minHeight: 54, gap: 2 },
   lbl: { fontFamily: F[600], fontSize: 12 },
   dot: { position: 'absolute', top: 6, left: '50%', marginLeft: 7, width: 10, height: 10, borderRadius: 5, backgroundColor: C.o2, borderWidth: 2, borderColor: C.pane },
-});
+}));

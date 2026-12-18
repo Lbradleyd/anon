@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { C, F, R } from './theme';
+import { C, F, R, themed } from './theme';
 import { cov, dkey, store, type Ev, type Rsvp } from './data';
 import { CoverArt } from './Calendar';
 import { myRsvp, openEvent, setRsvp } from './useStore';
@@ -68,7 +68,7 @@ export function LinkCard({ id, still, onOpen }: { id: string; still?: boolean; o
     </Pressable>
   );
 }
-const lc = StyleSheet.create({
+const lc = themed(() => StyleSheet.create({
   card: { marginTop: 8, width: '100%', maxWidth: 300, borderRadius: 16, borderWidth: 1, borderColor: C.line, backgroundColor: C.pane, overflow: 'hidden' },
   gone: { padding: 10 },
   goneT: { fontFamily: F[600], fontSize: 13, color: C.mut },
@@ -79,7 +79,7 @@ const lc = StyleSheet.create({
   domT: { fontFamily: F[700], fontSize: 11, letterSpacing: 0.5, color: C.mut },
   t: { fontFamily: F[800], fontSize: 15, color: C.ink },
   s: { fontFamily: F[400], fontSize: 13, color: C.mut },
-});
+}));
 
 // "Attach event" picker for the post composer (same as web's attachSheet()): your upcoming events first
 // (hosting or RSVP'd), then the rest, plus "+ New event".
@@ -216,7 +216,7 @@ export function ChatEventSheet({ open, pre, canAnon, off, onClose, onSend, onNew
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   cT: { fontFamily: F[800], fontSize: 17, color: C.ink },
   rs: { flexDirection: 'row', gap: 6, marginTop: 10, marginBottom: 6 },
   rb: { flex: 1, minHeight: 46, borderRadius: 14, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
@@ -235,7 +235,7 @@ const st = StyleSheet.create({
   goT: { fontFamily: F[700], fontSize: 13, color: C.ink },
   x: { fontSize: 22, color: C.mut, paddingHorizontal: 6 },
   gone: { flex: 1, fontFamily: F[600], fontSize: 14, color: C.mut, paddingVertical: 6 },
-  sheet: { flex: 1, backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  sheet: { flex: 1, backgroundColor: C.dim, alignItems: 'center', justifyContent: 'center', padding: 16 },
   box: { backgroundColor: C.pane, borderRadius: R, padding: 22, width: '100%', maxWidth: 360 },
   sh: { fontSize: 20, fontFamily: F[800], color: C.ink, textAlign: 'center' },
   sp: { color: C.mut, fontFamily: F[400], fontSize: 14, marginTop: 4, marginBottom: 14, textAlign: 'center' },
@@ -244,4 +244,4 @@ const st = StyleSheet.create({
   priT: { fontFamily: F[700], fontSize: 15, color: '#fff' },
   ghost: { minHeight: 44, borderRadius: 999, backgroundColor: C.soft, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
   ghostT: { fontFamily: F[600], fontSize: 15, color: C.ink },
-});
+}));

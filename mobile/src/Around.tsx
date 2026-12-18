@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { C, F } from './theme';
+import { C, F, themed } from './theme';
 import { dkey, type Trip } from './data';
 import { NameAv } from './Avatar';
 import { store } from './data';
@@ -80,7 +80,7 @@ export function AroundSec({ onAway, Del }: { onAway: () => void; Del: (p: { t: T
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   h: { fontFamily: F[800], fontSize: 18, color: C.ink },
   away: { minHeight: 34, paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.soft, justifyContent: 'center' },
@@ -94,4 +94,4 @@ const s = StyleSheet.create({
   tag: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: C.soft },
   tagT: { fontFamily: F[700], fontSize: 12, color: C.mut },
   none: { fontFamily: F[400], fontSize: 14, color: C.mut, paddingVertical: 4 },
-});
+}));

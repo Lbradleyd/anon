@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { C, F, R } from './theme';
+import { C, F, R, themed } from './theme';
 import { type Circle, type Post } from './data';
 import { EventChip } from './EventChip';
 import { addIdea, ideaVote, myIv, postWait, state } from './useStore';
@@ -102,7 +102,7 @@ export function IdeaSheet({ open, onClose, onDone, flash }: { open: boolean; onC
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   box: { marginTop: 6, marginBottom: 4, padding: 12, borderWidth: 1, borderColor: C.line, borderRadius: 18, backgroundColor: C.pane },
   k: { fontFamily: F[700], fontSize: 11, letterSpacing: 0.6, color: C.o2 },
   q: { fontFamily: F[800], fontSize: 17, color: C.ink, marginTop: 2 },
@@ -116,7 +116,7 @@ const st = StyleSheet.create({
   footT: { fontFamily: F[400], fontSize: 12, color: C.mut },
   make: { fontFamily: F[700], fontSize: 13, color: C.o },
   made: { fontFamily: F[700], fontSize: 14, color: C.o2, marginTop: 8 },
-  sheet: { flex: 1, backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  sheet: { flex: 1, backgroundColor: C.dim, alignItems: 'center', justifyContent: 'center', padding: 16 },
   sbox: { backgroundColor: C.pane, borderRadius: R, padding: 22, width: '100%', maxWidth: 360 },
   sh: { fontSize: 20, fontFamily: F[800], color: C.ink, textAlign: 'center' },
   sp: { color: C.mut, fontFamily: F[400], fontSize: 14, marginTop: 4, marginBottom: 6, textAlign: 'center' },
@@ -128,4 +128,4 @@ const st = StyleSheet.create({
   pri: { minHeight: 44, borderRadius: 999, backgroundColor: C.o, justifyContent: 'center', alignItems: 'center' },
   priT: { fontFamily: F[700], fontSize: 15, color: '#fff' },
   hint: { fontFamily: F[400], fontSize: 12, color: C.mut, marginTop: 10, textAlign: 'center' },
-});
+}));

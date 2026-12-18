@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, Animated, Easing, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { C, F } from './theme';
+import { C, F, themed } from './theme';
 import { AddFriends, FriendsList } from './Friends';
 import { setTab, startMake, useStore, want, type Make } from './useStore';
 
@@ -101,7 +101,7 @@ export function Fab() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   fab: { position: 'absolute', right: 18, bottom: 18, width: 58, height: 58, borderRadius: 29, backgroundColor: C.o, alignItems: 'center', justifyContent: 'center', shadowColor: C.o, shadowOpacity: 0.4, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
   dx: { right: undefined, bottom: undefined },
   dim: { backgroundColor: 'rgba(0,0,0,.72)' },
@@ -113,7 +113,7 @@ const st = StyleSheet.create({
   dlT: { fontFamily: F[800], fontSize: 15, color: '#fff' },
   dlS: { fontFamily: F[400], fontSize: 12, color: '#b9b9b9' },
   db: { width: S, height: S, borderRadius: S / 2, backgroundColor: '#1b1b1b', borderWidth: 2, borderColor: C.o2, alignItems: 'center', justifyContent: 'center', shadowColor: C.o, shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
-  back: { flex: 1, backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  back: { flex: 1, backgroundColor: C.dim, alignItems: 'center', justifyContent: 'center', padding: 16 },
   box: { width: '100%', maxWidth: 380, backgroundColor: C.pane, borderRadius: 24, padding: 20 },
   h: { fontFamily: F[800], fontSize: 20, color: C.ink, marginBottom: 12 },
   opt: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 12, marginBottom: 8 },
@@ -128,4 +128,4 @@ const st = StyleSheet.create({
   ghostT: { fontFamily: F[700], fontSize: 15, color: C.ink },
   pri: { backgroundColor: C.o },
   priT: { fontFamily: F[700], fontSize: 15, color: '#fff' },
-});
+}));

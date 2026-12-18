@@ -3,7 +3,7 @@ import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView,
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
-import { C, HUES, MIN, F } from '@/theme';
+import { C, HUES, MIN, F, themed } from '@/theme';
 import { ME, ago, chatMsgs, dayLabel, dkey, docCount, roll, type Msg } from '@/data';
 import { RX, setName, closePoll, delMsg, dismissReport, joinChat, memN, inPeople, noAnon, setNoAnon, lastEv, leaveChat, markRead, myRsvp, muteAlias, myRx, myVote, openEvent, rateWait, react, renameChat, report, reportedMsgs, send, sendEvent, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
 import { isCard, preview, renderBody } from '@/messages';
@@ -747,7 +747,7 @@ function ChatScreen() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingBottom: 12, backgroundColor: C.pane, borderBottomWidth: 1, borderBottomColor: C.line },
   back: { backgroundColor: C.soft, borderRadius: 999, width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   backT: { fontSize: 18, color: C.ink, fontFamily: F[700] },
@@ -800,7 +800,7 @@ const st = StyleSheet.create({
   repPri: { backgroundColor: C.o, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 },
   repOut: { borderWidth: 2, borderColor: C.o, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
   repGhost: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
-  iSheet: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 16 },
+  iSheet: { flex: 1, backgroundColor: C.dim, justifyContent: 'center', padding: 16 },
   rxPick: { flexDirection: 'row', gap: 4, backgroundColor: C.bg, borderRadius: 999, padding: 6, borderWidth: 1, borderColor: C.line },
   rxP: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   rxs: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
@@ -833,4 +833,4 @@ const st = StyleSheet.create({
   mName: { flex: 1, fontFamily: F[600], fontSize: 15, color: C.ink },
   iMe: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.soft, borderRadius: 14, padding: 10 },
   jGhost: { flex: 1, backgroundColor: C.soft, borderRadius: 999, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
-});
+}));

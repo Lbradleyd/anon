@@ -1,6 +1,6 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { C, F, R } from './theme';
+import { C, F, R, themed } from './theme';
 import { ago, evIdIn, store, type Post, type Reply } from './data';
 import { Avatar, NameAv, ReplyIcon } from './Avatar';
 import { Empty } from './Empty';
@@ -204,7 +204,7 @@ export function Thread({ pid, onBack, onProfile, onReport }: { pid: string; onBa
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, paddingTop: 8, paddingBottom: 6 },
   back: { minHeight: 44, minWidth: 70, paddingHorizontal: 8, justifyContent: 'center' },
   backT: { fontFamily: F[700], fontSize: 16, color: C.o2 },
@@ -226,7 +226,7 @@ const st = StyleSheet.create({
   heart: { fontSize: 18, color: C.mut },
   actT: { fontFamily: F[600], fontSize: 14, color: C.mut },
   cnt: { fontFamily: F[600], fontSize: 12, color: C.mut },
-  sheet: { flex: 1, backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  sheet: { flex: 1, backgroundColor: C.dim, alignItems: 'center', justifyContent: 'center', padding: 16 },
   box: { backgroundColor: C.pane, borderRadius: R, padding: 22, width: '100%', maxWidth: 340 },
   sh: { fontSize: 20, fontFamily: F[800], color: C.ink, textAlign: 'center' },
   sp: { color: C.mut, fontFamily: F[400], fontSize: 14, marginTop: 4, marginBottom: 14, textAlign: 'center' },
@@ -242,4 +242,4 @@ const st = StyleSheet.create({
   ghostT: { fontFamily: F[600], fontSize: 14, color: C.ink },
   pri: { minHeight: 38, paddingHorizontal: 16, borderRadius: 999, backgroundColor: C.o, justifyContent: 'center' },
   priT: { fontFamily: F[700], fontSize: 14, color: '#fff' },
-});
+}));

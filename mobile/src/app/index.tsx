@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, FlatList, Modal, Pressable, StyleSheet, Te
 import { Redirect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { C, HUES, MIN, R, F } from '@/theme';
+import { C, HUES, MIN, R, F, themed } from '@/theme';
 import { ME, ago } from '@/data';
 import { Initial, Profile } from '@/Profile';
 import { Empty } from '@/Empty';
@@ -177,7 +177,7 @@ function Feed() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   wrap: { flex: 1, backgroundColor: C.pane },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12 },
   brand: { fontSize: 32, fontFamily: F[800], color: C.o, letterSpacing: -0.6 },
@@ -209,7 +209,7 @@ const st = StyleSheet.create({
   ring: { position: 'absolute', left: -4, top: -4, width: 22, height: 22, borderRadius: 11, backgroundColor: C.o2 },
   live: { width: 14, height: 14, borderRadius: 7, backgroundColor: C.o2, borderWidth: 2.5, borderColor: C.pane },
   newT: { color: C.o2, fontFamily: F[700] },
-  back: { flex: 1, backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  back: { flex: 1, backgroundColor: C.dim, alignItems: 'center', justifyContent: 'center', padding: 16 },
   box: { width: '100%', maxWidth: 420, backgroundColor: C.pane, borderRadius: 24, padding: 20 },
   badge: { color: C.o, backgroundColor: C.soft, fontFamily: F[600], fontSize: 12 },
-});
+}));
