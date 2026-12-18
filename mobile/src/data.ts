@@ -64,6 +64,19 @@ export const dkey = (t: number) => { const d = new Date(t); return `${d.getFullY
 
 const now = Date.now();
 const at = (days: number, h: number) => { const d = new Date(now); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d.getTime(); };
+// "Book club": a long sample chat (500 messages over the past 12 days) so message paging and day dividers can be tried.
+const BOOK_LINES = ['ok who actually finished it', 'chapter 9 broke me', 'no spoilers please I am on page 80', 'the ending was rushed, fight me', 'can we pick something shorter next time', 'I listened to the audiobook at 2x, counts', 'the dog was the best character', 'unpopular opinion: the narrator is lying', 'wine or snacks this time?', 'I will bring the snacks', 'same time thursday?', 'honestly I skimmed the middle', 'that twist!!', 'I called it on page 40', 'next pick should be a thriller', 'vote for a memoir', 'my copy has coffee stains now', 'who has the library copy', 'I cried on the train', 'the sister was so annoying', 'love the cover though', 'this is the best one we have read'];
+const BOOK_ANON: [string, string, number][] = [['b1', 'Misty Lynx', 2210], ['b2', 'Golden Tapir', 845], ['b3', 'Witty Orca', 6120], ['b4', 'Fuzzy Ibis', 3377]];
+const BOOK_NAMES = ['Maya', 'Sam', 'Jake'];
+const bookMsgs = (): Msg[] =>
+  Array.from({ length: 500 }, (_, i) => {
+    const ts = now - (500 - i) * 34 * 6e4;
+    const text = BOOK_LINES[(i * 7 + 3) % BOOK_LINES.length];
+    if (i % 5 === 2) return { id: 'bk' + i, type: 'text', mode: 'named', text, ts, name: BOOK_NAMES[i % 3] };
+    const [aid, alias, seed] = BOOK_ANON[i % 4];
+    return { id: 'bk' + i, type: 'text', mode: 'anon', text, ts, aid, alias, seed };
+  });
+
 export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msgs: Record<string, Msg[]>; posts: Post[]; replies: Record<string, Reply[]>; events: Ev[]; trips: Trip[]; cals: Cal[] } = {
   events: [
     { id: 'e1', title: 'Taco Tuesday', start: at(2, 19), place: 'Los Tacos', circle: 'friends', cover: 'food', ts: now - 864e5, mode: 'named', name: 'Maya', going: 4, maybe: 2, cant: 1, names: { going: ['Maya', 'Jake'], maybe: [], cant: [] } },
@@ -88,6 +101,7 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
   ],
   chats: {
     ski: { id: 'ski', name: 'Ski trip crew', members: 7, createdAt: now - 864e5, owner: true, count: 4, here: 2, lastText: 'who is actually driving saturday', lastWho: 'Cosmic Walrus', lastTs: now - 4 * 6e4 },
+    book: { id: 'book', name: 'Book club', members: 8, createdAt: now - 12 * 864e5, count: 500, lastText: 'love the cover though', lastWho: 'Fuzzy Ibis', lastTs: now - 34 * 6e4 },
     rm: { id: 'rm', name: 'Roommates', members: 3, createdAt: now - 3 * 864e5, count: 1, lastText: 'dishes. again.', lastWho: 'Jake', lastTs: now - 2 * 36e5 },
     // Not joined yet: try the join card with code "fridaynight".
     fridaynight: { id: 'fridaynight', name: 'Friday night', members: 6, createdAt: now - 2 * 864e5, count: 2, here: 1, lastText: '📊 Friday plan?', lastWho: 'Neon Badger', lastTs: now - 50 * 6e4 },
@@ -95,6 +109,7 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
   mine: {
     ski: { mid: 'me1', alias: 'Velvet Otter', seed: 4242 },
     rm: { mid: 'me2', alias: 'Lucky Heron', seed: 913 },
+    book: { mid: 'me3', alias: 'Sneaky Crane', seed: 7781 },
   },
   msgs: {
     ski: [
@@ -108,8 +123,19 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
       { id: 'e', type: 'text', mode: 'anon', text: 'karaoke or bowling', ts: now - 55 * 6e4, aid: 'x3', alias: 'Neon Badger', seed: 3301 },
       { id: 'f', type: 'poll', mode: 'anon', q: 'Friday plan?', opts: ['Karaoke', 'Bowling', 'Both, obviously'], v: [2, 1, 0], text: 'Friday plan?', ts: now - 50 * 6e4, aid: 'x3', alias: 'Neon Badger', seed: 3301 },
     ],
+    book: bookMsgs(),
     rm: [{ id: 'd', type: 'text', mode: 'named', text: 'dishes. again.', ts: now - 2 * 36e5, name: 'Jake' }],
   },
+};
+
+// Day dividers in chats: Today / Yesterday / weekday this week / "Mon, Dec 7" (year added if not this year). Same as web dayLabel().
+export const dayLabel = (t: number) => {
+  const d = new Date(t), n = new Date(), y = new Date(n);
+  y.setDate(n.getDate() - 1);
+  if (d.toDateString() === n.toDateString()) return 'Today';
+  if (d.toDateString() === y.toDateString()) return 'Yesterday';
+  if (n.getTime() - t < 6 * 864e5) return d.toLocaleDateString([], { weekday: 'long' });
+  return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(d.getFullYear() !== n.getFullYear() ? { year: 'numeric' as const } : {}) });
 };
 
 export const ago = (t?: number) => {

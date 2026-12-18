@@ -68,7 +68,13 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .me .who{text-align:right;margin:0 4px 2px 0}
 .named{font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;background:var(--pk);color:#fff;margin-left:6px}
 .av{width:34px;height:34px;flex:none;border-radius:50%}
-.sys{align-self:center;font-size:13px;color:var(--mut);background:var(--soft);border-radius:999px;padding:4px 12px}.sys.del{font-style:italic}.m.muted{opacity:.45}.mtag{font-size:11px;background:var(--soft);border-radius:999px;padding:1px 7px;margin-left:4px}
+.sys{align-self:center;font-size:13px;color:var(--mut);background:var(--soft);border-radius:999px;padding:4px 12px}.sys.del{font-style:italic}
+.day{align-self:center;font-size:12px;font-weight:600;letter-spacing:.3px;color:var(--mut);padding:6px 0 2px}
+.mstart{align-self:center;font-size:13px;color:var(--mut);padding:4px 0 8px}
+.earlier{align-self:center;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 13px Figtree,sans-serif;cursor:pointer}
+.earlier:disabled{opacity:.6;cursor:default}
+.jump{position:sticky;bottom:4px;align-self:center;margin-top:auto;border:0;border-radius:999px;padding:8px 14px;background:var(--o);color:#fff;font:700 13px Figtree,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:2}
+.jump[hidden]{display:none}.m.muted{opacity:.45}.mtag{font-size:11px;background:var(--soft);border-radius:999px;padding:1px 7px;margin-left:4px}
 .game{border:2px dashed var(--o);border-radius:16px;padding:10px 14px;color:var(--mut)}
 .poll{background:var(--them);border:1px solid var(--line);border-radius:20px 20px 20px 6px;padding:12px 14px;min-width:min(240px,60vw)}.me .poll{border-color:var(--o);border-radius:20px 20px 6px 20px}.poll .pk{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--o2)}.poll .pq{font-weight:700;margin:2px 0 8px;overflow-wrap:anywhere}.popt{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--soft);border:1px solid transparent;border-radius:12px;padding:8px 12px;margin-top:6px;font-size:15px;font-weight:400;overflow-wrap:anywhere;min-height:0}.popt:disabled{cursor:default;opacity:1}.popt span{position:relative}.popt .pbar{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--o) 28%,transparent);transition:width .3s}.popt.on{border-color:var(--o2)}.popt.on span:first-child{font-weight:700}.poll.closed .pbar{background:color-mix(in srgb,var(--mut) 25%,transparent)}.pf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.pclose{font-size:12px}.popt span:last-child{color:var(--mut);font-size:13px;flex:none}.poll .pf{font-size:12px;color:var(--mut);margin-top:8px}
 .trow{display:flex;gap:8px;align-items:end}.trow textarea{flex:1}.plus{width:46px;min-height:46px;padding:0;flex:none;background:var(--soft);color:var(--o2);font-size:24px;font-weight:700;line-height:1}
@@ -373,7 +379,7 @@ function drawChat(){const el=$('#chat');$('#app').classList.toggle('inchat',!!cu
   h('button',{className:'ctitle',id:'chatTitle',title:'Chat info',ariaLabel:'Chat info: '+(c.name||''),on:{click:()=>chatInfo()}},h('h2',{},c.name||'Loading…'),h('div',{className:'sub'},`${n} member${n===1?'':'s'}`,n<MIN?` · ${MIN-n} more to unlock anon`:' · anon unlocked',h('span',{className:'here',id:'hereNow'}))),
   h('button',{className:'ghost hinv',id:'headInvite',ariaLabel:'Invite friends',title:'Invite friends',innerHTML:INV_SVG+'<span class="lbl">Invite</span>',on:{click:()=>invite()}}),chatMenu());
  if(!me){el.replaceChildren(head,joinCard());return}
- const list=h('div',{className:'msgs',id:'msgs'});
+ const list=h('div',{className:'msgs',id:'msgs',on:{scroll:msgScroll}});
  const ta=h('textarea',{id:'msgText',placeholder:'Message',maxLength:1000,rows:1,ariaLabel:'Message',on:{keydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(anonOpen()?'anon':'named')}},input:()=>{ta.style.height='46px';ta.style.height=Math.min(ta.scrollHeight,140)+'px';typingPing()}}});
  const comp=h('div',{className:'comp'},
   h('div',{className:'me-row'},avatar(me.seed,'av'),h('span',{className:'mt'},'You are ',h('b',{},me.alias),' here',myName?[' · named as ',h('b',{},myName)]:''),h('button',{className:'linkb',on:{click:setName}},myName?'Change name':'Set your name')),
@@ -383,17 +389,45 @@ function drawChat(){const el=$('#chat');$('#app').classList.toggle('inchat',!!cu
   h('div',{className:'hint'},anonOpen()?[test&&n<MIN?'Test mode is on: anon unlocked early. ':'',h('span',{className:'lg'},'Enter sends anonymously. Shift+Enter for a new line.')]:h('span',{},h('span',{className:'lg'},`Anonymous sending unlocks at ${MIN} members (${n} now). You can still send as yourself. `),h('span',{className:'sm'},`Anon unlocks at ${MIN} (${n} now). `)),anonOpen()?'':h('button',{className:'linkb',id:'testIn',on:{click:()=>tb.click()}},'Try it now (test mode)')));
  el.replaceChildren(head,list,h('div',{className:'typing',id:'typing',ariaLive:'polite'}),h('div',{className:'rate',id:'rateNote',role:'status',hidden:true}),comp);drawMsgs(true);drawLive()}
 
-function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=stick||box.scrollHeight-box.scrollTop-box.clientHeight<80;
+// Message paging (Roadmap 11): a chat opens on its newest PAGE messages (one extra is asked for to know if older ones exist).
+// Scrolling to the top or "Load earlier messages" asks for PAGE more and keeps your place; a pill jumps back to the latest
+// and counts new messages that arrive while you read older ones. Day dividers: Today / Yesterday / weekday / date.
+const PAGE=50;let msgLimit=PAGE,msgMore=false,msgAnchor=null,newBelow=0;
+function dayLabel(t){const d=new Date(t),n=new Date(),y=new Date(n);y.setDate(n.getDate()-1);
+ if(d.toDateString()===n.toDateString())return'Today';if(d.toDateString()===y.toDateString())return'Yesterday';
+ if(n-t<6*864e5)return d.toLocaleDateString([],{weekday:'long'});
+ return d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',...(d.getFullYear()!==n.getFullYear()?{year:'numeric'}:{})})}
+const dayKey=t=>new Date(t).toDateString();
+function isMineMsg(m){const me=mine[cur];return m.mode==='anon'?m.aid===me?.mid:m.local===ls.get('anon.dev','')}
+function subMsgs(id){unsubMsgs?.();unsubMsgs=db.collection(`chats/${id}/messages`).orderBy('ts','desc').limit(msgLimit+1).onSnapshot(s=>{if(id!==cur)return;msgErr=false;
+  const box=$('#msgs'),atEnd=!box||box.scrollHeight-box.scrollTop-box.clientHeight<80,prev=curMsgs[curMsgs.length-1];
+  curMsgs=s.docs.slice(0,msgLimit).map(d=>({...d.data(),_id:d.id})).reverse();msgMore=s.docs.length>msgLimit;
+  if(msgAnchor)msgAnchor.wait=false;
+  else if(prev&&!atEnd){const i=curMsgs.findIndex(m=>m._id===prev._id);const fresh=(i<0?[]:curMsgs.slice(i+1)).filter(m=>!isMineMsg(m));newBelow+=fresh.length}
+  drawMsgs(!!prev&&curMsgs.length&&isMineMsg(curMsgs[curMsgs.length-1])&&curMsgs[curMsgs.length-1]._id!==prev._id)},e=>{msgErr=true;drawMsgs()})}
+function loadEarlier(){if(!msgMore||msgAnchor||!cur||!db)return;const box=$('#msgs');msgAnchor={h:box?.scrollHeight||0,t:box?.scrollTop||0,wait:true};msgLimit+=PAGE;drawMsgs();subMsgs(cur)}
+function msgScroll(){const box=$('#msgs');if(!box)return;const fromEnd=box.scrollHeight-box.scrollTop-box.clientHeight;
+ if(fromEnd<80&&newBelow){newBelow=0}updJump();if(box.scrollTop<60)loadEarlier()}
+function updJump(){const box=$('#msgs'),j=$('#jumpLatest');if(!box||!j)return;const fromEnd=box.scrollHeight-box.scrollTop-box.clientHeight;
+ j.hidden=!(newBelow||fromEnd>400);j.textContent=newBelow?`↓ ${newBelow} new message${newBelow===1?'':'s'}`:'↓ Latest'}
+function drawMsgs(stick){const box=$('#msgs');if(!box)return;const near=!msgAnchor&&(stick||box.scrollHeight-box.scrollTop-box.clientHeight<80);
  const me=mine[cur],owner=isOwner(),muted=chats[cur]?.muted||[];box.replaceChildren();
  if(msgErr){box.append(estate('⚠️','Couldn\'t load messages','Check your connection and try again. Nothing you sent is lost.',[h('button',{className:'pri',id:'retryMsgs',on:{click:()=>go(cur)}},'Try again')],true));return}
  if(!curMsgs.length){const n=chats[cur]?.members||0;box.append(estate(me?avatar(me.seed,'av'):'💬','No messages yet',anonOpen()?`Say hi. As ${me?.alias||'your alias'} nobody knows it's you.`:`Say hi as yourself, or invite ${Math.max(0,MIN-n)} more to unlock anonymous sending.`,anonOpen()?[]:[h('button',{className:'out',id:'emptyInvite',on:{click:()=>invite()}},'Invite friends')]))}
+ if(curMsgs.length)box.append(msgMore||msgAnchor?h('button',{className:'earlier',id:'loadEarlier',disabled:!!msgAnchor?.wait,on:{click:loadEarlier}},msgAnchor?.wait?'Loading earlier…':'Load earlier messages'):h('div',{className:'mstart'},'This is the start of '+(chats[cur]?.name||'this chat')));
+ let lastDay='';
  for(const m of curMsgs){const isMe=m.mode==='anon'?m.aid===me?.mid:m.local===ls.get('anon.dev','');
+  const dk=dayKey(m.ts||Date.now());if(dk!==lastDay){lastDay=dk;box.append(h('div',{className:'day'},dayLabel(m.ts||Date.now())))}
   if(m.deleted){box.append(h('div',{className:'sys del'},'Message removed by the chat creator'));continue}
   const mu=m.mode==='anon'&&muted.includes(m.aid);if(mu&&!owner)continue;
   const who=m.mode==='anon'?m.alias:m.name,tools=true;
   box.append(h('div',{className:'m'+(isMe?' me':'')+(mu?' muted':''),on:tools?{contextmenu:e=>{e.preventDefault();report(m,isMe)}}:{}},m.mode==='anon'?avatar(m.seed):h('div',{className:'av gi',style:'width:34px;height:34px;border-radius:50%;font-size:14px;background:#1b1210'},(m.name||'?')[0].toUpperCase()),
    h('div',{},h('div',{className:'who'},isMe?'You'+(m.mode==='anon'?' ('+who+')':''):who,m.mode==='named'?h('span',{className:'named'},'named'):'',mu?h('span',{className:'mtag'},'muted'):'',' · ',ago(m.ts),h('button',{className:'rep',title:'React or report',ariaLabel:'Message options',on:{click:()=>report(m,isMe)}},'⋯')),renderBody(m,isMe),rxRow(m))))}
- if(near)box.scrollTop=box.scrollHeight}
+ box.append(h('button',{className:'jump',id:'jumpLatest',hidden:true,on:{click:()=>{newBelow=0;box.scrollTo({top:box.scrollHeight,behavior:'smooth'});updJump()}}}));
+ if(msgAnchor&&!msgAnchor.wait){box.scrollTop=box.scrollHeight-msgAnchor.h+msgAnchor.t;msgAnchor=null}
+ else if(msgAnchor)box.scrollTop=msgAnchor.t;
+ else if(near){box.scrollTop=box.scrollHeight;newBelow=0}
+ updJump()}
 
 function joinCard(){let r=roll();const av=h('div',{},avatar(r.seed,'av'));const nm=h('h3',{},r.alias);
  const c=curChat(),n=c.members||0,inv=invited===cur;
@@ -532,11 +566,11 @@ function report(m,isMe){const own=isOwner();const close=()=>{sh.remove();documen
   h('div',{className:'col'},own?h('button',{className:'pri',id:'delBtn',on:{click:()=>{close();delMsg(m)}}},'Delete for everyone'):'',own&&!isMe&&m.mode==='anon'&&m.aid?(mt=>h('button',{className:'out',id:'muteBtn',on:{click:()=>{close();muteAlias(m,!mt)}}},(mt?'Unmute ':'Mute ')+m.alias))((chats[cur]?.muted||[]).includes(m.aid)):'',isMe?'':h('button',{className:own?'out':'pri',id:'reportBtn',on:{click:send}},'Report'),h('button',{className:'ghost',on:{click:close}},'Cancel')));
  const sh=h('div',{className:'sheet invite',role:'dialog',ariaLabel:'Message options',on:{click:close}},box);document.body.append(sh);document.addEventListener('keydown',esc)}
 function go(id){cur=id;if(id&&tab!=='msgs')setTab('msgs');try{const q=location.search.replace(/([?&])join=[^&]*&?/,'$1').replace(/[?&]$/,'');history.replaceState(null,'',location.pathname+q+(id?'#c-'+id:''))}catch{}
- unsubMsgs?.();unsubChat?.();unsubMsgs=unsubChat=null;curMsgs=[];msgErr=false;if(id)markRead(id);clearTimeout(typingOff);typingAt=0;setPresence({chat:id?tagOf(id):null,typing:false});drawFeed();drawChat();if(!id||!db)return;
+ unsubMsgs?.();unsubChat?.();unsubMsgs=unsubChat=null;curMsgs=[];msgErr=false;msgLimit=PAGE;msgMore=false;msgAnchor=null;newBelow=0;if(id)markRead(id);clearTimeout(typingOff);typingAt=0;setPresence({chat:id?tagOf(id):null,typing:false});drawFeed();drawChat();if(!id||!db)return;
  unsubChat=db.doc('chats/'+id).onSnapshot(s=>{if(!s.exists){if(!s.metadata?.fromCache){toast('No chat with that code');go(null)}return}
   const before=chats[id]?.members;chats[id]={id,...s.data()};if(id===cur)markRead(id);drawFeed();
   if(before!==chats[id].members||!$('#msgs'))drawChat();else{drawMsgs();const h2=$('.chead h2');if(h2)h2.textContent=chats[id].name}});
- unsubMsgs=db.collection(`chats/${id}/messages`).orderBy('ts','desc').limit(200).onSnapshot(s=>{msgErr=false;curMsgs=s.docs.map(d=>({...d.data(),_id:d.id})).reverse();drawMsgs()},e=>{msgErr=true;drawMsgs()})}
+ subMsgs(id)}
 
 function welcomeArt(){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 320 220');s.setAttribute('aria-hidden','true');
  s.innerHTML=`<defs><linearGradient id="g1" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff4d5a"/><stop offset="1" stop-color="#e11d2e"/></linearGradient><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#a50d1c"/><stop offset="1" stop-color="#e11d2e"/></linearGradient></defs>

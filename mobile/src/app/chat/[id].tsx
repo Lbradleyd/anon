@@ -5,13 +5,15 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
-import { ago, dkey, linkOf, roll, type Msg } from '@/data';
+import { ago, dayLabel, dkey, linkOf, roll, type Msg } from '@/data';
 import { RX, closePoll, delMsg, dismissReport, joinChat, lastEv, leaveChat, markRead, myRsvp, muteAlias, myRx, myVote, openEvent, rateWait, react, renameChat, report, reportedMsgs, send, sendEvent, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
 import { isCard, preview, renderBody } from '@/messages';
 import { ChatEventSheet, EventCard } from '@/EventChip';
 import { NewEvent } from '@/Calendar';
 import { qr } from '@/qr';
 import { Empty, InviteIcon } from '@/Empty';
+
+const PAGE = 50;
 
 // Chat screen: header (back, icon, name, member count, Invite), message list, composer
 // with "You are <alias> here" and the two send buttons.
@@ -53,6 +55,22 @@ function ChatScreen() {
     const t = setTimeout(() => setWait(wait - 1), 1000);
     return () => clearTimeout(t);
   }, [wait]);
+  // Message paging (Roadmap 11): open on the newest PAGE messages; scrolling to the top or "Load earlier"
+  // adds PAGE more and keeps your place. A pill jumps back to the latest and counts new messages while you read older ones.
+  const [limit, setLimit] = useState(PAGE);
+  const [away, setAway] = useState(false);
+  const [fresh, setFresh] = useState(0);
+  const atEnd = useRef(true);
+  const loading = useRef(false);
+  const pos = useRef({ y: 0, h: 0 });
+  const lastN = useRef(-1);
+  useEffect(() => {
+    setLimit(PAGE);
+    setFresh(0);
+    setAway(false);
+    atEnd.current = true;
+    lastN.current = -1;
+  }, [id]);
   // Opening a chat clears its unread pill; leaving it lets the pill count again.
   useEffect(() => {
     markRead(id);
@@ -74,6 +92,25 @@ function ChatScreen() {
   const repMine = !!rep && !!me && (rep.mode === 'anon' ? rep.aid === me.mid : !!rep.mine);
   const repMuted = !!rep?.aid && muted.includes(rep.aid);
   const open = state.test || n >= MIN;
+  const all = s.msgs[id] || [];
+  const shown = all.length > limit ? all.slice(-limit) : all;
+  const more = all.length > limit;
+  const isMine = (m: Msg) => (m.mode === 'anon' ? m.aid === me?.mid : !!m.mine);
+  const loadEarlier = () => {
+    if (!more || loading.current) return;
+    loading.current = true;
+    setLimit((l) => l + PAGE);
+  };
+  // a day divider above the first message of each day (Today / Yesterday / weekday / date)
+  const withDay = (m: Msg, i: number, el: React.ReactNode) =>
+    i === 0 || dkey(shown[i - 1].ts) !== dkey(m.ts) ? (
+      <>
+        <Text style={st.day}>{dayLabel(m.ts)}</Text>
+        {el}
+      </>
+    ) : (
+      el
+    );
   const link = linkOf(id);
   const inviteText = `Join my Anon chat "${c.name}": ${link}\n(or open Anon and paste code: ${id})`;
   let h = 0;
@@ -437,14 +474,49 @@ function ChatScreen() {
         </View>
       ) : (
       <>
+      <View style={{ flex: 1 }}>
       <FlatList
         ref={list}
-        data={s.msgs[id] || []}
+        data={shown}
         // event cards read live events: re-render when counts or my RSVP change
         extraData={s.events.map((e) => `${e.id}:${e.going}/${e.maybe}/${e.cant}:${myRsvp[e.id]?.k || ''}`).join()}
         keyExtractor={(m) => m.id}
         contentContainerStyle={{ padding: 16, gap: 10 }}
-        onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
+        scrollEventThrottle={64}
+        onScroll={(e) => {
+          const { contentOffset: o, contentSize: z, layoutMeasurement: l } = e.nativeEvent;
+          const fromEnd = z.height - o.y - l.height;
+          pos.current = { y: o.y, h: z.height };
+          atEnd.current = fromEnd < 80;
+          setAway(fromEnd > 400);
+          if (atEnd.current && fresh) setFresh(0);
+          if (o.y < 40 && more) loadEarlier();
+        }}
+        onContentSizeChange={(_, h) => {
+          // after loading older messages, keep the message you were reading in place
+          if (loading.current) {
+            loading.current = false;
+            list.current?.scrollToOffset({ offset: Math.max(0, h - pos.current.h + pos.current.y), animated: false });
+            pos.current.h = h;
+            return;
+          }
+          const n = all.length, last = all[n - 1], grew = lastN.current >= 0 && n > lastN.current;
+          if (grew && !atEnd.current && last && !isMine(last)) setFresh((f) => f + n - lastN.current);
+          lastN.current = n;
+          if (atEnd.current || (grew && last && isMine(last))) list.current?.scrollToEnd({ animated: false });
+          pos.current.h = h;
+        }}
+        ListHeaderComponent={
+          shown.length ? (
+            more ? (
+              <Pressable style={st.earlier} onPress={loadEarlier} accessibilityRole="button" accessibilityLabel="Load earlier messages">
+                <Text style={st.earlierT}>Load earlier messages</Text>
+              </Pressable>
+            ) : (
+              <Text style={st.start}>This is the start of {c.name}</Text>
+            )
+          ) : undefined
+        }
         ListEmptyComponent={
           <Empty
             icon={<Avatar seed={me.seed} size={52} />}
@@ -455,7 +527,7 @@ function ChatScreen() {
             onPress={() => (setCopied(''), setInv(true))}
           />
         }
-        renderItem={({ item: m }) => {
+        renderItem={({ item: m, index }) => withDay(m, index, (() => {
           if (m.deleted) return <Text style={[st.sys, { fontStyle: 'italic' }]}>Message removed by the chat creator</Text>;
           const mu = m.mode === 'anon' && !!m.aid && muted.includes(m.aid);
           if (mu && !own) return null;
@@ -505,8 +577,18 @@ function ChatScreen() {
               </View>
             </View>
           );
-        }}
+        })())}
       />
+      {away || fresh ? (
+        <Pressable
+          style={st.jump}
+          onPress={() => (setFresh(0), list.current?.scrollToEnd({ animated: true }))}
+          accessibilityRole="button"
+          accessibilityLabel={fresh ? `${fresh} new messages, jump to latest` : 'Jump to latest'}>
+          <Text style={st.jumpT}>{fresh ? `↓ ${fresh} new message${fresh === 1 ? '' : 's'}` : '↓ Latest'}</Text>
+        </Pressable>
+      ) : null}
+      </View>
 
       {/* Never says who: only that someone in this chat is typing. */}
       <Text style={[st.typing, !typing[id] && { opacity: 0 }]} accessibilityLiveRegion="polite">
@@ -582,6 +664,12 @@ const st = StyleSheet.create({
   typing: { fontFamily: F[600], fontSize: 13, color: C.mut, fontStyle: 'italic', paddingHorizontal: 18, paddingBottom: 4 },
   ghost: { backgroundColor: C.soft, borderRadius: 999, minHeight: 40, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center' },
   ghostT: { color: C.ink, fontFamily: F[600] },
+  day: { alignSelf: 'center', fontFamily: F[600], fontSize: 12, color: C.mut, paddingVertical: 4, marginBottom: 10, letterSpacing: 0.3 },
+  start: { alignSelf: 'center', fontFamily: F[400], fontSize: 13, color: C.mut, paddingTop: 4, paddingBottom: 12 },
+  earlier: { alignSelf: 'center', borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, marginBottom: 12 },
+  earlierT: { fontFamily: F[600], fontSize: 13, color: C.ink },
+  jump: { position: 'absolute', alignSelf: 'center', bottom: 10, backgroundColor: C.o, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
+  jumpT: { fontFamily: F[700], fontSize: 13, color: '#fff' },
   sys: { alignSelf: 'center', fontFamily: F[400], fontSize: 13, color: C.mut, backgroundColor: C.soft, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, overflow: 'hidden' },
   m: { flexDirection: 'row', gap: 8, alignItems: 'flex-end', maxWidth: '86%' },
   mMe: { alignSelf: 'flex-end', flexDirection: 'row-reverse' },

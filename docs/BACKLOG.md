@@ -8,6 +8,8 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
+- [ ] `[both]` Message storage in page docs (Roadmap 11, part 2): new messages go into `chats/{id}/pages/{n}` docs (up to 100 messages each, `msgs` array) instead of one doc per message, so a chat can't hit the 25,000-document cap; reactions, poll votes, reports, delete and mute update the message inside its page; old per-message docs still load. Done when a 500-message chat uses about 5 docs and every message action still works on web and iOS.
+- [ ] `[both]` Floating + menu (Roadmap 11, part 3, from the doc's Pages row): a round + button in the bottom right on Calendar, Home and Messages opens a small menu — New post, New chat, New event, New friend (placeholder sheet) — replacing the scattered entry points; plus consistency fixes from "Needs work" (iOS named-avatar contrast, web reply icon on Home cards, desktop Test mode pill wrap). Done when the + menu reaches each create flow from every page on both apps and side-by-side screenshots match.
 
 ## Later (not until Bradley says)
 - Scheduled send: queue a message to go out later so timing can't reveal the sender; delivered messages show a small clock icon (Bradley's idea 2026-12-16, "add to the doc for later").
@@ -18,6 +20,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-17 `[both]` Message paging (Roadmap 11, part 1): chats open on the newest 50 messages; scrolling to the top or "Load earlier messages" loads 50 more and keeps your place, "This is the start of <chat>" once everything is loaded; day dividers (Today / Yesterday / weekday / date); a "↓ Latest" / "↓ N new messages" pill while reading older messages. iOS sample "Book club" chat with 500 messages.
 - [x] 2026-12-17 `[both]` Plans on Home (Roadmap 10, part 3): "Plans" cards between Home posts for trips posted / calendars shared in the last 7 days ("✈️ Maya is away Dec 20-27", "🗓️ Sam shared their calendar with Friends"), filtered by the Home circle; tap opens Calendar on that day. Trips now pick Friends / Community ("Show to").
 - [x] 2026-12-17 `[both]` Find a day (Roadmap 10, part 2): Calendar "🔎 Find a day" sheet (Friends / Community, start date, 1-4 weeks); each day shows "N of M free" with a free bar from shared calendars' busy days + trips, best days first; tap a day → New event prefilled with that date and circle.
 - [x] 2026-12-17 `[both]` Shared calendars (Roadmap 10, part 1): Calendar "Shared calendars" section with Share mine / Edit mine sheet (Friends or Community, tap busy days on a small month grid, Stop sharing); friends' busy-day count on each grid day, your busy days outlined, tapped day lists who is busy. Only "Busy" is shared, never what the plan is.
