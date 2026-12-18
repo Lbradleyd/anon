@@ -2,6 +2,15 @@
 <title>Anon chat</title>
 <meta name="claude:search" content="Anon is an anonymous group chat for friend groups. Log in with a phone number, create a chat, share its code, and everyone joins under a fresh random alias and avatar. Messages can be sent anonymously or under your own name. Sleek black-and-red messaging app layout with a chat list and a conversation view, similar to a group messenger.">
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Anon: group chats, plans and events with your friends. Say it as yourself or say it anonymously.">
+<meta property="og:site_name" content="Anon">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Anon chat">
+<meta property="og:description" content="Group chats, plans and events with your friends. Say it as yourself or say it anonymously.">
+<meta property="og:url" content="https://claude.ai/artifact/9S6vo5sqSKc4ayAFgsWoSQ">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Anon chat">
+<meta name="twitter:description" content="Group chats, plans and events with your friends. Say it as yourself or say it anonymously.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -203,6 +212,7 @@ button.frow.pkrow{width:100%;background:none;border-radius:0;color:var(--ink);fo
 #testBtn{white-space:nowrap;flex:none}.fhead .brand{min-width:0}
 .pacts .ric{width:18px;height:18px;display:block}
 @media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
+.lcard{display:flex;flex-direction:column;width:100%;max-width:320px;margin-top:8px;background:var(--pane);color:var(--ink);border:1px solid var(--line);border-radius:16px;overflow:hidden;padding:0;text-align:left;font:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}.lcard:hover{border-color:var(--o)}.lcard .lcv{position:relative;height:84px;width:100%;align-self:stretch;display:grid;place-items:center}.lcard .lcb{width:100%;box-sizing:border-box}.b .lcard{width:min(280px,64vw)}.lcard .lcv .cemo{font-size:40px;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}.lcard .lcv .lgo{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.5);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px}.lcard .lcb{padding:9px 12px 11px;display:flex;flex-direction:column;gap:2px;min-width:0}.lcard .lcd{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;font-weight:700;display:flex;align-items:center;gap:6px}.lcard .lcd i{font-style:normal;width:14px;height:14px;border-radius:4px;background:linear-gradient(135deg,var(--o2),var(--pk));display:inline-block}.lcard .lct{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcard .lcs{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcard.gone{cursor:default;padding:10px 12px;color:var(--mut);font-size:13px}.b .lcard{box-shadow:none}.lprev{margin-top:14px}.lprev h4{margin:0 0 2px;font-size:14px}.lprev p{margin:0;font-size:12px;color:var(--mut)}.lprev .lcard{max-width:none;cursor:default}
 </style>
 
 <div class="shell" id="shell" data-tab="home">
@@ -348,7 +358,7 @@ function profile(){if(!user)return gate();
 // Every message has {type, mode, ts, text} (+ alias fields if anon, name if named). text is a plain fallback/preview.
 //   text: {text}   poll: {q, opts:[2-4 strings], text:q}   event: {ev:<event id>, title, text:'📅 '+title}   unknown types render a placeholder (same registry in mobile/src/messages.tsx)
 const renderers={
- text:m=>h('div',{className:'b'},m.text),
+ text:m=>{const id=evIdIn(m.text);return h('div',{className:'b'},m.text,id?linkCard(id):'')},
  poll:(m,isMe)=>pollCard(m,isMe),
  event:(m,isMe)=>evCard(m,isMe),
  game:m=>h('div',{className:'game'},'Game: '+(m.game||'coming soon')),
@@ -762,7 +772,7 @@ function drawPost(box,p){{const anon=p.mode==='anon',own=myPosts.includes(p._id)
   box.append(h('article',{className:'post','data-id':p._id,on:{click:e=>{if(!e.target.closest('button'))openThread(p._id)}}},anon?avatar(p.seed||0):nameAv(p.name),
    h('div',{className:'pbody'},
     h('div',{className:'pmeta'},h('b',{},anon?p.alias:p.name),anon?h('span',{className:'badge'},'Anon'):'',h('span',{className:'ctag'},CIRC[p.circle]||'Friends'),h('span',{className:'tm'},'· '+ago(p.ts))),
-    p.text?h('div',{className:'ptxt'},p.text):'',p.kind==='idea'?ideaBox(p):'',p.event?evChip(p.event):'',
+    p.text?h('div',{className:'ptxt'},p.text):'',p.kind==='idea'?ideaBox(p):'',p.event?evChip(p.event):'',!p.event&&evIdIn(p.text)?linkCard(evIdIn(p.text)):'',
     h('div',{className:'pacts'},
      h('button',{className:'like'+(lk?' on':''),'aria-pressed':String(lk),ariaLabel:`Like. ${n} like${n===1?'':'s'}`,on:{click:()=>likePost(p)}},h('span',{className:'lk',ariaHidden:'true'},lk?'♥':'♡'),String(n)),
      h('button',{className:'rbtn',ariaLabel:`Reply. ${rn} repl${rn===1?'y':'ies'}`,on:{click:()=>openThread(p._id)}},replyIcon(),String(rn)),
@@ -854,14 +864,14 @@ function drawThread(){const op=$('#op'),box=$('#replies');if(!op||!thread)return
  if(!p){op.replaceChildren(estate('🫥','Post not found','It may have been deleted.',[h('button',{className:'pri',on:{click:closeThread}},'Back to Home')]));box.replaceChildren();return}
  const anon=p.mode==='anon',rn=Math.max(p.replies||0,replies.length);
  op.replaceChildren(h('div',{className:'op'},h('div',{className:'ophead'},anon?avatar(p.seed||0):nameAv(p.name),h('div',{},h('b',{},anon?p.alias:p.name),h('div',{className:'tm'},(anon?'Anon · ':'')+(CIRC[p.circle]||'Friends')+' · '+ago(p.ts)))),
-  p.text?h('div',{className:'optxt'},p.text):'',p.kind==='idea'?ideaBox(p):'',p.event?evChip(p.event):'',h('div',{className:'opcnt',id:'opCnt'},`${p.likes||0} like${p.likes===1?'':'s'} · ${rn} repl${rn===1?'y':'ies'}`)));
+  p.text?h('div',{className:'optxt'},p.text):'',p.kind==='idea'?ideaBox(p):'',p.event?evChip(p.event):'',!p.event&&evIdIn(p.text)?linkCard(evIdIn(p.text)):'',h('div',{className:'opcnt',id:'opCnt'},`${p.likes||0} like${p.likes===1?'':'s'} · ${rn} repl${rn===1?'y':'ies'}`)));
  const a=ls.get('anon.ralias',{})[thread];$('#replyHint').textContent=a?`Anon replies here show as ${a.alias}`:'Anon replies get their own secret name';
  if(repErr)return box.replaceChildren(estate('⚠️','Replies didn\'t load','Check your connection and try again.',[h('button',{className:'pri',on:{click:()=>openThread(thread)}},'Try again')],true));
  if(!replies.length)return box.replaceChildren(h('div',{className:'rnone'},'No replies yet. Be the first.'));
  box.replaceChildren(...replies.map(r=>{const an=r.mode==='anon',own=myReplies.includes(r._id);
   return h('div',{className:'reply'},an?avatar(r.seed||0):nameAv(r.name),h('div',{className:'pbody'},
    h('div',{className:'pmeta'},h('b',{},an?r.alias:r.name),an?h('span',{className:'badge'},'Anon'):'',h('span',{className:'tm'},'· '+ago(r.ts))),
-   h('div',{className:'ptxt'},r.text),own?h('button',{className:'rdel',on:{click:e=>delReply(r,e.currentTarget)}},'Delete'):''))}))}
+   h('div',{className:'ptxt'},r.text),evIdIn(r.text)?linkCard(evIdIn(r.text)):'',own?h('button',{className:'rdel',on:{click:e=>delReply(r,e.currentTarget)}},'Delete'):''))}))}
 async function sendReply(mode){const ta=$('#replyText'),text=ta.value.trim(),pid=thread;if(!text)return ta.focus();
  if(!db)return toast('Still connecting…');
  if(mode==='named'&&!myName){toast('Add your name first');return profile()}
@@ -908,6 +918,20 @@ const RS=[['going','Going'],['maybe','Maybe'],['cant','Can\'t']];
 const COVERS={party:['🎉','Party','#e11d2e','#3a0610'],outdoors:['🎿','Outdoors','#ff4d5a','#16233f'],food:['🌮','Food','#ff7a45','#7a0b18'],movie:['🍿','Movie night','#a50d1c','#0a0a0a'],music:['🎶','Music','#ff4d5a','#4a1450'],chill:['☕','Chill','#c2410c','#1c1917']};
 const cov=e=>COVERS[e?.cover]||COVERS.party,covBg=e=>{const c=cov(e);return `background:linear-gradient(135deg,${c[2]},${c[3]})`};
 const evLink=id=>WEB+'#event-'+id;
+// ---- Share cards: event links unfurl into a preview card (chat bubbles, posts, replies) like iMessage / WhatsApp link previews ----
+// Matches <artifact>#event-<id> and anon://event/<id> (the iOS link). Only public event details: title, when, place, circle, going count.
+const evIdIn=t=>{const m=String(t||'').match(/(?:#event-|anon:\/\/event\/)([A-Za-z0-9_-]{4,40})/);return m?m[1]:null};
+const evSub=e=>fmtWhen(e.start)+(e.place?' · '+e.place:'');
+function linkCard(id,still){const e=events.find(x=>x._id===id);
+ if(!e)return h('div',{className:'lcard gone'},evLoaded?'📅 Anon event · no longer available':'📅 Anon event');
+ const [em]=cov(e),n=e.going||0,open=ev=>{ev.stopPropagation();if(!still)openEvent(id)};
+ return h(still?'div':'button',{className:'lcard','data-lc':id,type:still?null:'button',ariaLabel:`Event link: ${e.title}, ${fmtWhen(e.start)}. ${n} going`+(still?'':'. Open on Calendar'),on:{click:open}},
+  h('span',{className:'lcv',style:covBg(e)},h('span',{className:'cemo',ariaHidden:'true'},em),h('span',{className:'lgo'},n?`${n} going`:'Be the first to go')),
+  h('span',{className:'lcb'},h('span',{className:'lcd'},h('i',{ariaHidden:'true'}),'Anon · '+(CIRC[e.circle]||'Friends')+' event'),h('span',{className:'lct'},e.title),h('span',{className:'lcs'},evSub(e))))}
+// og tags follow the open event, so the browser's own Share / bookmarks pick up the event's title + time
+const OG0={t:document.title,d:document.querySelector('meta[property="og:description"]')?.content||''};
+function shareMeta(e){const t=e?`${cov(e)[0]} ${e.title} · Anon`:OG0.t,d=e?evSub(e)+' · '+(e.going||0)+' going':OG0.d,u=e?evLink(e._id):WEB;document.title=t;
+ for(const[k,v]of[['og:title',t],['og:description',d],['og:url',u],['twitter:title',t],['twitter:description',d]]){const m=document.querySelector(`meta[property="${k}"],meta[name="${k}"]`);if(m)m.content=v}}
 function tryEv(){if(!pendingEv||!user||$('.gate')||!db)return;if(!evLoaded)return;const id=pendingEv;pendingEv=null;openEvent(id)}
 let evLoaded=false;
 const pad2=n=>String(n).padStart(2,'0');
@@ -920,7 +944,7 @@ let cals=[],unsubCa=null,myCal=ls.get('anon.mycal',null);
 const busyOn=k=>cals.filter(c=>c._id!==myCal&&c.busy?.includes(k)),myBusy=k=>!!cals.find(c=>c._id===myCal)?.busy?.includes(k);
 const aheadN=c=>(c.busy||[]).filter(k=>k>=dkey(Date.now())).length;
 function watchCal(){if(!db)return;
- if(!unsubEv)unsubEv=db.collection('events').orderBy('start','asc').limit(300).onSnapshot(s=>{calErr=false;events=s.docs.map(d=>({...d.data(),_id:d.id})).filter(e=>!e.deleted);evLoaded=true;if(tab==='cal')drawCal();if(tab==='home')drawHome();if(cur&&curMsgs.some(m=>m.type==='event'))drawMsgs();drawAtt();drawEvSheet();tryEv()},()=>{calErr=true;unsubEv=null;if(tab==='cal')drawCal()});
+ if(!unsubEv)unsubEv=db.collection('events').orderBy('start','asc').limit(300).onSnapshot(s=>{calErr=false;events=s.docs.map(d=>({...d.data(),_id:d.id})).filter(e=>!e.deleted);evLoaded=true;if(tab==='cal')drawCal();if(tab==='home')drawHome();if(cur&&curMsgs.some(m=>m.type==='event'||evIdIn(m.text)))drawMsgs();drawAtt();drawEvSheet();tryEv()},()=>{calErr=true;unsubEv=null;if(tab==='cal')drawCal()});
  if(!unsubCa)unsubCa=db.collection('cals').orderBy('ts','desc').limit(200).onSnapshot(s=>{cals=s.docs.map(d=>({...d.data(),_id:d.id})).filter(c=>!c.off&&!c.deleted);if(tab==='cal')drawCal();if(tab==='home'&&!thread)drawPosts()},()=>{unsubCa=null});
  if(!unsubTr)unsubTr=db.collection('trips').orderBy('from','asc').limit(200).onSnapshot(s=>{trips=s.docs.map(d=>({...d.data(),_id:d.id})).filter(t=>!t.deleted);if(tab==='cal')drawCal();if(tab==='home'&&!thread)drawPosts()},()=>{unsubTr=null})}
 function drawCal(){const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now.getMonth()};const {y,m}=calM,tk=dkey(Date.now());
@@ -1081,9 +1105,10 @@ function findSheet(){const tk=dkey(Date.now());let circ=aud,weeks=2;
   sum,list);
  const close=calSheet('Find a day',box);draw()}
 function evSheet(id){evOpen=id;const box=h('div',{className:'box',id:'evBox'});
- const c=calSheet('Event',box,'evview');closeEv=()=>{evOpen=null;closeEv=null;c()};
- box.closest('.sheet').addEventListener('click',()=>{evOpen=null;closeEv=null});drawEvSheet()}
+ const c=calSheet('Event',box,'evview');closeEv=()=>{evOpen=null;closeEv=null;shareMeta(null);c()};
+ box.closest('.sheet').addEventListener('click',()=>{evOpen=null;closeEv=null;shareMeta(null)});drawEvSheet()}
 function drawEvSheet(){const box=$('#evBox');if(!box||!evOpen)return;const e=events.find(x=>x._id===evOpen),done=h('button',{className:'ghost',id:'evDone',style:'width:100%;margin-top:12px',on:{click:()=>closeEv?.()}},'Done');
+ shareMeta(e||null);
  if(!e)return box.replaceChildren(h('h3',{},'Event not found'),h('p',{},'It may have been deleted.'),done);
  const anon=e.mode==='anon',mine=myRsvp[e._id],own=myEvents.includes(e._id),past=e.start<Date.now()-36e5;
  const ck=h('input',{type:'checkbox',id:'rsvpName',checked:!!mine?.named,on:{change:()=>{if(mine)setRsvp(e,{k:mine.k,named:ck.checked})}}});
@@ -1102,9 +1127,10 @@ function drawEvSheet(){const box=$('#evBox');if(!box||!evOpen)return;const e=eve
    total?h('div',{className:'glist'},named.map(g=>h('div',{className:'guest'},nameAv(g.n),h('span',{},h('b',{},g.n),h('small',{},g.l)))),
     anonN?h('div',{className:'guest'},h('div',{className:'nav ganon',ariaHidden:'true'},'?'),h('span',{},h('b',{},`+${anonN} anon`),h('small',{},'Nobody sees who'))):''):h('div',{className:'enames'},'No RSVPs yet. Anon RSVPs only add to the count.')),
   h('div',{className:'eshare'},h('input',{className:'ilink',id:'evLink',readOnly:true,value:url,ariaLabel:'Event link',on:{focus:x=>x.target.select()}}),h('button',{className:'out',id:'evShare',on:{click:()=>shareEv(e)}},'🔗 Share link')),
+  h('div',{className:'lprev',id:'evPrev'},h('h4',{},'Link preview'),h('p',{style:'margin-bottom:8px'},'What friends see when you paste the link in a chat or post.'),linkCard(e._id,true)),
   own?h('button',{className:'rdel',id:'evDel',style:'margin-top:10px',on:{click:ev=>delEvent(e,ev.currentTarget)}},'Delete event'):'',done)}
 async function shareEv(e){const url=evLink(e._id);
- try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:e.title,text:`${e.title} · ${fmtWhen(e.start)}`,url});return}}catch(x){if(x?.name==='AbortError')return}
+ try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:`${cov(e)[0]} ${e.title}`,text:`${e.title} · ${evSub(e)}`,url});return}}catch(x){if(x?.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);toast('Event link copied')}catch{$('#evLink')?.select();toast('Copy the link above')}}
 async function setRsvp(e,next){const prev=myRsvp[e._id];
  if(next?.named&&!myName){toast('Add your name first');return profile()}

@@ -8,7 +8,7 @@ import { C, HUES, MIN, F } from '@/theme';
 import { ME, ago, chatMsgs, dayLabel, dkey, docCount, linkOf, roll, type Msg } from '@/data';
 import { RX, closePoll, delMsg, dismissReport, joinChat, noAnon, setNoAnon, lastEv, leaveChat, markRead, myRsvp, muteAlias, myRx, myVote, openEvent, rateWait, react, renameChat, report, reportedMsgs, send, sendEvent, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
 import { isCard, preview, renderBody } from '@/messages';
-import { ChatEventSheet, EventCard } from '@/EventChip';
+import { ChatEventSheet, EventCard, LinkCard } from '@/EventChip';
 import { NewEvent } from '@/Calendar';
 import { qr } from '@/qr';
 import { Empty, InviteIcon } from '@/Empty';
@@ -651,6 +651,7 @@ function ChatScreen() {
                     vote: (i) => (vote(id, m.id, i) ? null : flash('This poll is closed')),
                     close: () => (closePoll(id, m.id), flash('Poll closed')),
                     ev: (x) => <EventCard id={x.ev || ''} title={x.title} onOpen={showEvent} flash={flash} />,
+                    link: (eid) => <LinkCard id={eid} onOpen={showEvent} />,
                   })}
                 </Pressable>
                 {RX.some((e) => (m.rx?.[e] || 0) > 0) ? (

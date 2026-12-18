@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { C, F } from './theme';
-import type { Msg } from './data';
+import { evIdIn, type Msg } from './data';
 
 // Message type registry: same shape as web's `renderers` in index.html.
 //   text: { text }   poll: { q, opts: 2-4 strings, text: q }   event: { ev: event id, title, text: '📅 ' + title }
@@ -9,11 +9,16 @@ import type { Msg } from './data';
 // Games plug in here later.
 // Ctx lets interactive types (polls now, games later) act without importing the store.
 // ev renders an event card from the live event (src/EventChip.tsx), so this file never imports the store.
-export type Ctx = { owner: boolean; pick?: number; vote: (i: number) => void; close: () => void; ev?: (m: Msg) => ReactElement };
+export type Ctx = { owner: boolean; pick?: number; vote: (i: number) => void; close: () => void; ev?: (m: Msg) => ReactElement; link?: (id: string) => ReactElement };
 type R = (m: Msg, mine: boolean, x?: Ctx) => ReactElement;
 export const renderers: Record<string, R> = {
   event: (m, mine, x) => (x?.ev ? x.ev(m) : <Text style={[st.bT, mine && { color: '#fff' }]}>{'📅 ' + (m.title || '')}</Text>),
-  text: (m, mine) => <Text style={[st.bT, mine && { color: '#fff' }]}>{m.text}</Text>,
+  // text with an event link unfurls into a share card under it (ctx.link renders it; web's linkCard())
+  text: (m, mine, x) => {
+    const t = <Text style={[st.bT, mine && { color: '#fff' }]}>{m.text}</Text>;
+    const id = evIdIn(m.text);
+    return id && x?.link ? <View style={{ minWidth: 220 }}>{t}{x.link(id)}</View> : t;
+  },
   poll: (m, mine, x) => {
     const o = (m.opts || []).slice(0, 4);
     const v = o.map((_, i) => Math.max(0, m.v?.[i] || 0));

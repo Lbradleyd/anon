@@ -48,6 +48,39 @@ export function EventChip({ id, onRemove, flash }: { id: string; onRemove?: () =
   );
 }
 
+// Share card: what an event link unfurls into in chats, posts and replies, and the "Link preview" in the event sheet (web's linkCard()).
+// Only public event details: cover, title, when, place, circle, going count. `still` = preview only (not tappable).
+export function LinkCard({ id, still, onOpen }: { id: string; still?: boolean; onOpen?: (id: string) => void }) {
+  const e = store.events.find((x) => x.id === id);
+  if (!e) return <View style={[lc.card, lc.gone]}><Text style={lc.goneT}>📅 Anon event · no longer available</Text></View>;
+  const circ = e.circle === 'community' ? 'Community' : 'Friends';
+  return (
+    <Pressable disabled={still} onPress={() => (onOpen || openEvent)(e.id)} style={lc.card} accessibilityRole={still ? undefined : 'link'} accessibilityLabel={`Event link: ${e.title}, ${fmtShort(e.start)} ${fmtTime(e.start)}. ${e.going} going${still ? '' : '. Open on Calendar'}`}>
+      <View>
+        <CoverArt cover={e.cover} h={84} flat />
+        <Text style={lc.go}>{e.going ? `${e.going} going` : 'Be the first to go'}</Text>
+      </View>
+      <View style={lc.body}>
+        <View style={lc.dom}><View style={lc.dot} /><Text style={lc.domT}>{`ANON · ${circ.toUpperCase()} EVENT`}</Text></View>
+        <Text style={lc.t} numberOfLines={1}>{e.title}</Text>
+        <Text style={lc.s} numberOfLines={1}>{fmtShort(e.start)}, {fmtTime(e.start)}{e.place ? ' · ' + e.place : ''}</Text>
+      </View>
+    </Pressable>
+  );
+}
+const lc = StyleSheet.create({
+  card: { marginTop: 8, width: '100%', maxWidth: 300, borderRadius: 16, borderWidth: 1, borderColor: C.line, backgroundColor: C.pane, overflow: 'hidden' },
+  gone: { padding: 10 },
+  goneT: { fontFamily: F[600], fontSize: 13, color: C.mut },
+  go: { position: 'absolute', right: 8, bottom: 8, backgroundColor: 'rgba(0,0,0,0.5)', color: '#fff', fontFamily: F[700], fontSize: 11, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, overflow: 'hidden' },
+  body: { paddingHorizontal: 12, paddingTop: 9, paddingBottom: 11, gap: 2 },
+  dom: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dot: { width: 14, height: 14, borderRadius: 4, backgroundColor: C.o },
+  domT: { fontFamily: F[700], fontSize: 11, letterSpacing: 0.5, color: C.mut },
+  t: { fontFamily: F[800], fontSize: 15, color: C.ink },
+  s: { fontFamily: F[400], fontSize: 13, color: C.mut },
+});
+
 // "Attach event" picker for the post composer (same as web's attachSheet()): your upcoming events first
 // (hosting or RSVP'd), then the rest, plus "+ New event".
 export function AttachSheet({ open, onClose, onPick, onNew }: { open: boolean; onClose: () => void; onPick: (id: string) => void; onNew: () => void }) {

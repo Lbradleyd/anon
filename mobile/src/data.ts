@@ -17,6 +17,11 @@ export const WEB = 'https://claude.ai/artifact/9S6vo5sqSKc4ayAFgsWoSQ';
 export const linkOf = (code: string) => `${WEB}#join-${code}`;
 // Event links: web opens <artifact>#event-<id>; iOS opens anon://event/<id> (src/app/event/[id].tsx).
 export const evLink = (id: string) => `${WEB}#event-${id}`;
+// Share cards: finds an event link (<artifact>#event-<id> or anon://event/<id>) in message / post text so it unfurls into a preview card (web's evIdIn).
+export const evIdIn = (t?: string) => {
+  const m = String(t || '').match(/(?:#event-|anon:\/\/event\/)([A-Za-z0-9_-]{4,40})/);
+  return m ? m[1] : null;
+};
 // Pulls the code out of a pasted invite link (#join-x, ?join=x, /join/x, #c-x) or returns the text as typed.
 export const codeIn = (t: string) => {
   const m = t.trim().match(/(?:#join-|[?&]join=|\/join\/|#c-)([a-z0-9]{4,24})/i);
@@ -157,6 +162,7 @@ export const store: { chats: Record<string, Chat>; mine: Record<string, Me>; msg
       // Event card: keeps only the event id (+ title for previews); counts come from the live event, same as Calendar.
       { id: 'g', type: 'event', mode: 'anon', ev: 'e2', title: 'Ski day', text: '📅 Ski day', ts: now - 8 * 6e4, aid: 'x1', alias: 'Spicy Moose', seed: 77 },
       { id: 'c', type: 'text', mode: 'anon', text: 'who is actually driving saturday', ts: now - 4 * 6e4, aid: 'x2', alias: 'Cosmic Walrus', seed: 5120 },
+      { id: 'h', type: 'text', mode: 'named', text: 'also tacos before? ' + `${WEB}#event-e1`, ts: now - 2 * 6e4, name: 'Maya' },
     ],
     fridaynight: [
       { id: 'e', type: 'text', mode: 'anon', text: 'karaoke or bowling', ts: now - 55 * 6e4, aid: 'x3', alias: 'Neon Badger', seed: 3301 },

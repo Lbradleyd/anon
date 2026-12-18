@@ -6,6 +6,7 @@ import { C, F, R } from './theme';
 import { COVERS, cov, dkey, evLink, pad2, type Circle, type Cover, type Ev, type Cal, type Rsvp, type Trip } from './data';
 import { Initial } from './Profile';
 import { AroundSec } from './Around';
+import { LinkCard } from './EventChip';
 import { addEvent, addTrip, delEvent, delTrip, myRsvp, postWait, saveCal, setRsvp, state, stopCal, useStore, want as fab } from './useStore';
 
 // Calendar page (left tab), like Partiful, matching web's drawCal(): month grid with event dots and "away" days,
@@ -528,7 +529,7 @@ function EvSheet({ e, onClose, flash }: { e: Ev | null; onClose: () => void; fla
   const guests = RS.flatMap(([k, l]) => e.names[k].map((n) => ({ n, l })));
   const total = e.going + e.maybe + e.cant, anonN = Math.max(0, total - guests.length);
   const share = async () => {
-    try { await Share.share({ message: `${e.title} · ${fmtWhen(e.start)}\n${evLink(e.id)}`, url: evLink(e.id) }); } catch { flash('Could not open the share sheet'); }
+    try { await Share.share({ title: `${cov(e)[0]} ${e.title}`, message: `${cov(e)[0]} ${e.title} · ${fmtWhen(e.start)}${e.place ? ' · ' + e.place : ''}\n${evLink(e.id)}`, url: evLink(e.id) }); } catch { flash('Could not open the share sheet'); }
   };
   const pick = (k: Rsvp) => {
     if (mine?.k === k) return setRsvp(e.id, null);
@@ -582,6 +583,9 @@ function EvSheet({ e, onClose, flash }: { e: Ev | null; onClose: () => void; fla
             <Text style={st.elink} numberOfLines={1} selectable>{evLink(e.id)}</Text>
             <Pressable style={st.outS} onPress={share} accessibilityRole="button" accessibilityLabel="Share event link"><Text style={st.outT}>🔗 Share link</Text></Pressable>
           </View>
+          <Text style={[st.gh, { marginBottom: 0 }]}>Link preview</Text>
+          <Text style={st.gs}>What friends see when you paste the link in a chat or post.</Text>
+          <LinkCard id={e.id} still />
           {e.mine ? <View style={{ marginTop: 10 }}><TwoTap label="Delete event" onDo={() => { delEvent(e.id); onClose(); flash('Event deleted'); }} /></View> : null}
           <Pressable style={[st.ghost, { marginTop: 12, alignItems: 'center' }]} onPress={onClose}><Text style={st.ghostT}>Done</Text></Pressable>
           </ScrollView>

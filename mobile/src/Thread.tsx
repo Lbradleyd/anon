@@ -1,10 +1,10 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { C, F, R } from './theme';
-import { ago, store, type Reply } from './data';
+import { ago, evIdIn, store, type Reply } from './data';
 import { Avatar, NameAv } from './Avatar';
 import { Empty } from './Empty';
-import { EventChip } from './EventChip';
+import { EventChip, LinkCard } from './EventChip';
 import { IdeaBox } from './Idea';
 import { addReply, delReply, replyAlias, state, useStore } from './useStore';
 
@@ -33,6 +33,7 @@ function ReplyRow({ pid, r }: { pid: string; r: Reply }) {
           <Text style={st.tm}>· {ago(r.ts)}</Text>
         </View>
         <Text style={st.rtxt}>{r.text}</Text>
+        {evIdIn(r.text) ? <LinkCard id={evIdIn(r.text)!} /> : null}
         {r.mine ? (
           <Pressable
             style={st.rdel}
@@ -94,6 +95,7 @@ export function Thread({ pid, onBack, onProfile }: { pid: string; onBack: () => 
         {p.text ? <Text style={st.optxt}>{p.text}</Text> : null}
         {p.kind === 'idea' ? <IdeaBox p={p} /> : null}
         {p.event ? <EventChip id={p.event} /> : null}
+        {!p.event && evIdIn(p.text) ? <LinkCard id={evIdIn(p.text)!} /> : null}
         <Text style={st.counts}>{p.likes} like{p.likes === 1 ? '' : 's'} · {n} repl{n === 1 ? 'y' : 'ies'}</Text>
       </View>
     </View>

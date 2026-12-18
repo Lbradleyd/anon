@@ -2,13 +2,13 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R } from './theme';
-import { ago, dkey, store, type Cal, type Circle, type Ev, type Post, type Trip } from './data';
+import { ago, dkey, evIdIn, store, type Cal, type Circle, type Ev, type Post, type Trip } from './data';
 import { Avatar, NameAv, ReplyIcon } from './Avatar';
 import { Empty } from './Empty';
 import { Initial, Profile } from './Profile';
 import { addPost, delPost, likePost, liked, postWait, reportPost, reportedPosts, setAud, setCircle, setHideFab, state, useStore, want } from './useStore';
 import { Thread } from './Thread';
-import { AttachSheet, EventCard, EventChip } from './EventChip';
+import { AttachSheet, EventCard, EventChip, LinkCard } from './EventChip';
 import { IdeaBox, IdeaSheet } from './Idea';
 import { NewEvent } from './Calendar';
 import * as S from './useStore';
@@ -40,6 +40,7 @@ function PostRow({ p, onOpen, onReport, onMake, flash }: { p: Post; onOpen: () =
         {p.text ? <Text style={st.txt}>{p.text}</Text> : null}
         {p.kind === 'idea' ? <IdeaBox p={p} onMake={onMake} flash={flash} /> : null}
         {p.event ? <EventChip id={p.event} flash={flash} /> : null}
+        {!p.event && evIdIn(p.text) ? <LinkCard id={evIdIn(p.text)!} /> : null}
         <View style={st.acts}>
           <Pressable style={st.act} onPress={() => likePost(p.id)} accessibilityRole="button" accessibilityState={{ selected: lk }} accessibilityLabel={`Like. ${p.likes} like${p.likes === 1 ? '' : 's'}`}>
             <Text style={[st.heart, lk && { color: C.o2 }]}>{lk ? '♥' : '♡'}</Text>
