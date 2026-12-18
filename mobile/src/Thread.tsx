@@ -2,7 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { C, F, R } from './theme';
 import { ago, store, type Reply } from './data';
-import { Avatar } from './Avatar';
+import { Avatar, NameAv } from './Avatar';
 import { Empty } from './Empty';
 import { EventChip } from './EventChip';
 import { IdeaBox } from './Idea';
@@ -16,9 +16,7 @@ function Face({ anon, seed, name, size }: { anon: boolean; seed?: number; name?:
   return anon ? (
     <Avatar seed={seed || 0} size={size} />
   ) : (
-    <View style={[st.nav, { width: size, height: size, borderRadius: size / 2 }]}>
-      <Text style={[st.navT, { fontSize: size * 0.4 }]}>{(name || '?').trim()[0].toUpperCase()}</Text>
-    </View>
+    <NameAv name={name} size={size} />
   );
 }
 
@@ -143,8 +141,6 @@ const st = StyleSheet.create({
   opHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   optxt: { fontFamily: F[400], fontSize: 19, lineHeight: 26, color: C.ink, marginTop: 10 },
   counts: { fontFamily: F[600], fontSize: 13, color: C.mut, marginTop: 10 },
-  nav: { backgroundColor: C.o, alignItems: 'center', justifyContent: 'center' },
-  navT: { color: '#fff', fontFamily: F[800] },
   reply: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line },
   meta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
   who: { fontFamily: F[700], fontSize: 14, color: C.ink, flexShrink: 1 },

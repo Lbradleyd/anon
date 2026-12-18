@@ -8,7 +8,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-- [ ] `[both]` Floating + menu (Roadmap 11, part 3, from the doc's Pages row): a round + button in the bottom right on Calendar, Home and Messages opens a small menu — New post, New chat, New event, New friend (placeholder sheet) — replacing the scattered entry points; plus consistency fixes from "Needs work" (iOS named-avatar contrast, web reply icon on Home cards, desktop Test mode pill wrap). Done when the + menu reaches each create flow from every page on both apps and side-by-side screenshots match.
+<!-- Empty: the 8pm check-in writes the next tasks. -->
 
 ## Later (not until Bradley says)
 - Scheduled send: queue a message to go out later so timing can't reveal the sender; delivered messages show a small clock icon (Bradley's idea 2026-12-16, "add to the doc for later").
@@ -19,6 +19,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-17 `[both]` Floating + menu (Roadmap 11, part 3): round red + button bottom right on Calendar, Home and Messages (in the side rail on wide web) opens Create — New post (focuses the Home composer), New chat (opens the name row), New event (Calendar's New event sheet), New friend (placeholder sheet); Calendar header "+ Event" removed. Also: iOS named avatars on the red gradient like web, Home reply count icon now visible on web (was hidden by the chat `.rep` style) with the same bubble icon on iOS, desktop Test mode pill no longer wraps.
 - [x] 2026-12-17 `[both]` Message storage in page docs (Roadmap 11, part 2): new messages go into `chats/{id}/pages/{n}` (up to 100 each); reactions, poll votes, reports, delete and close update the message inside its page; old per-message docs still load and merge by time; Chat info shows "N messages · stored in M docs". iOS Book club now stored as 5 pages.
 - [x] 2026-12-17 `[both]` Message paging (Roadmap 11, part 1): chats open on the newest 50 messages; scrolling to the top or "Load earlier messages" loads 50 more and keeps your place, "This is the start of <chat>" once everything is loaded; day dividers (Today / Yesterday / weekday / date); a "↓ Latest" / "↓ N new messages" pill while reading older messages. iOS sample "Book club" chat with 500 messages.
 - [x] 2026-12-17 `[both]` Plans on Home (Roadmap 10, part 3): "Plans" cards between Home posts for trips posted / calendars shared in the last 7 days ("✈️ Maya is away Dec 20-27", "🗓️ Sam shared their calendar with Friends"), filtered by the Home circle; tap opens Calendar on that day. Trips now pick Friends / Community ("Show to").

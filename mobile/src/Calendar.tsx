@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R } from './theme';
 import { COVERS, cov, dkey, evLink, pad2, type Circle, type Cover, type Ev, type Cal, type Rsvp, type Trip } from './data';
 import { Initial } from './Profile';
-import { addEvent, addTrip, delEvent, delTrip, myRsvp, postWait, saveCal, setRsvp, state, stopCal, useStore } from './useStore';
+import { addEvent, addTrip, delEvent, delTrip, myRsvp, postWait, saveCal, setRsvp, state, stopCal, useStore, want as fab } from './useStore';
 
 // Calendar page (left tab), like Partiful, matching web's drawCal(): month grid with event dots and "away" days,
 // tap a day to see its plans, Upcoming events, Who's away, + Event and I'm away sheets, RSVP Going / Maybe / Can't.
@@ -48,6 +48,13 @@ export function Calendar() {
     setSel(dkey(e.start));
     setOpen(e.id);
   }, [want]);
+  // The floating + menu asked for a new event.
+  const wantMake = fab.make;
+  useEffect(() => {
+    if (wantMake !== 'event') return;
+    fab.make = null;
+    setNewOpen(sel && sel >= tk ? sel : tk);
+  }, [wantMake]);
   // A Plans card on Home sent us here: jump to that day.
   const wantDay = state.openDay;
   useEffect(() => {
@@ -105,12 +112,11 @@ export function Calendar() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ paddingTop: ins.top, paddingBottom: 28 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: ins.top, paddingBottom: 92 }}>
         <View style={st.head}>
           <Text style={st.h}>Calendar</Text>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             <Pressable style={st.ghostS} onPress={() => (state.myName ? setTripOpen(true) : flash('Add your name first'))}><Text style={st.ghostT}>✈️ I'm away</Text></Pressable>
-            <Pressable style={st.priS} onPress={() => setNewOpen(sel && sel >= tk ? sel : tk)}><Text style={st.priT}>+ Event</Text></Pressable>
           </View>
         </View>
         <View style={st.mnav}>

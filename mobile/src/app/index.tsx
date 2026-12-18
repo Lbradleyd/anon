@@ -10,7 +10,8 @@ import { Empty } from '@/Empty';
 import { Home } from '@/Home';
 import { Calendar } from '@/Calendar';
 import { TabBar } from '@/TabBar';
-import { createChat, markRead, openCode, setTest, startLive, state, typing, unread, useStore } from '@/useStore';
+import { Fab } from '@/Fab';
+import { createChat, markRead, openCode, setTest, startLive, state, typing, unread, useStore, want } from '@/useStore';
 
 // Unread count pill: orange→pink gradient, matching web's .un.
 function Pill({ n }: { n: number }) {
@@ -36,7 +37,10 @@ export default function Index() {
   if (!state.user) return <Redirect href="/login" />;
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <View style={{ flex: 1 }}>{state.tab === 'home' ? <Home /> : state.tab === 'cal' ? <Calendar /> : <Feed />}</View>
+      <View style={{ flex: 1 }}>
+        {state.tab === 'home' ? <Home /> : state.tab === 'cal' ? <Calendar /> : <Feed />}
+        <Fab />
+      </View>
       <TabBar />
     </View>
   );
@@ -55,6 +59,13 @@ function Feed() {
     markRead(null);
     startLive();
   }, []);
+  // The floating + menu asked for a new chat: open the name row.
+  const wantMake = want.make;
+  useEffect(() => {
+    if (wantMake !== 'chat') return;
+    want.make = null;
+    setCompose(true);
+  }, [wantMake]);
   const ids = Object.keys(s.mine)
     .filter((id) => s.chats[id])
     .sort((a, b) => (s.chats[b].lastTs || s.chats[b].createdAt) - (s.chats[a].lastTs || s.chats[a].createdAt));
@@ -125,7 +136,7 @@ function Feed() {
       <FlatList
         data={ids}
         keyExtractor={(id) => id}
-        contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 92 }}
         ListEmptyComponent={<Empty icon="💬" title="No chats yet" text="Start one for your friends, or paste an invite link above." btn="Start a chat" onPress={() => setCompose(true)} />}
         renderItem={({ item: id }) => {
           const c = s.chats[id];

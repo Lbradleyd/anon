@@ -1,12 +1,12 @@
-import { useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R } from './theme';
 import { ago, dkey, store, type Cal, type Circle, type Ev, type Post, type Trip } from './data';
-import { Avatar } from './Avatar';
+import { Avatar, NameAv, ReplyIcon } from './Avatar';
 import { Empty } from './Empty';
 import { Initial, Profile } from './Profile';
-import { addPost, delPost, likePost, liked, postWait, reportPost, reportedPosts, setAud, setCircle, state, useStore } from './useStore';
+import { addPost, delPost, likePost, liked, postWait, reportPost, reportedPosts, setAud, setCircle, setHideFab, state, useStore, want } from './useStore';
 import { Thread } from './Thread';
 import { AttachSheet, EventCard, EventChip } from './EventChip';
 import { IdeaBox, IdeaSheet } from './Idea';
@@ -28,9 +28,7 @@ function PostRow({ p, onOpen, onReport, onMake, flash }: { p: Post; onOpen: () =
       {anon ? (
         <Avatar seed={p.seed || 0} size={42} />
       ) : (
-        <View style={st.nav}>
-          <Text style={st.navT}>{(p.name || '?').trim()[0].toUpperCase()}</Text>
-        </View>
+        <NameAv name={p.name} size={42} />
       )}
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={st.meta}>
@@ -48,7 +46,7 @@ function PostRow({ p, onOpen, onReport, onMake, flash }: { p: Post; onOpen: () =
             <Text style={[st.actT, lk && { color: C.o2 }]}>{p.likes}</Text>
           </Pressable>
           <Pressable style={st.act} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Reply. ${rn} repl${rn === 1 ? 'y' : 'ies'}`}>
-            <Text style={st.heart}>💬</Text>
+            <ReplyIcon color={C.mut} />
             <Text style={st.actT}>{rn}</Text>
           </Pressable>
           {p.mine ? (
@@ -208,6 +206,17 @@ export function Home() {
     setEv(null);
     flash(mode === 'anon' ? `Posted as ${alias}` : `Posted to ${CIRC[state.aud]}`);
   };
+  // The floating + menu sits over Home, but not over a reply thread (it has its own composer).
+  useEffect(() => setHideFab(!!thread), [thread]);
+  useEffect(() => () => setHideFab(false), []);
+  // + menu → New post: close any thread and focus the composer.
+  const wantMake = want.make;
+  useEffect(() => {
+    if (wantMake !== 'post') return;
+    want.make = null;
+    setThread(null);
+    setTimeout(() => input.current?.focus(), 80);
+  }, [wantMake]);
   const list = store.posts.filter((p) => state.circle === 'all' || p.circle === state.circle);
   // Upcoming events open to this circle sit between posts: one after every second post, the rest at the end (max 4).
   const soon = Date.now() - 36e5;
@@ -311,7 +320,7 @@ export function Home() {
         keyExtractor={(x) => (x.t === 'p' ? 'p' + x.p.id : x.t === 'e' ? 'e' + x.e.id : 'l' + (x.l.k === 'trip' ? x.l.tr.id : x.l.c.id))}
         ListHeaderComponent={header}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 92 }}
         renderItem={({ item }) =>
           item.t === 'e' ? (
             <HomeEvent e={item.e} flash={flash} />
@@ -354,8 +363,6 @@ const st = StyleSheet.create({
   priT: { fontFamily: F[700], fontSize: 15, color: '#fff' },
   hint: { fontFamily: F[400], fontSize: 12, color: C.mut, marginTop: 8, marginHorizontal: 4 },
   post: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: 1, borderTopColor: C.line },
-  nav: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.o, alignItems: 'center', justifyContent: 'center' },
-  navT: { color: '#fff', fontFamily: F[800], fontSize: 17 },
   meta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
   who: { fontFamily: F[700], fontSize: 14, color: C.ink, flexShrink: 1 },
   badge: { fontFamily: F[600], fontSize: 12, color: C.o, backgroundColor: C.soft, borderRadius: 999, overflow: 'hidden' },

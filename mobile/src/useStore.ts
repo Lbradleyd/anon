@@ -37,6 +37,20 @@ export function openDay(k: string) {
   state.openDay = k;
   emit();
 }
+// Floating + menu (web's #fab): switch to the page that owns the create flow and ask it to open.
+// Home focuses the composer, Messages opens the new-chat row, Calendar opens New event. Each page clears want.make.
+export type Make = 'post' | 'chat' | 'event';
+export const want: { make: Make | null; hideFab: boolean } = { make: null, hideFab: false };
+export function startMake(k: Make) {
+  state.tab = k === 'post' ? 'home' : k === 'chat' ? 'msgs' : 'cal';
+  want.make = k;
+  emit();
+}
+export function setHideFab(v: boolean) {
+  if (want.hideFab === v) return;
+  want.hideFab = v;
+  emit();
+}
 export function setCircle(c: Circle | 'all') {
   state.circle = c;
   emit();

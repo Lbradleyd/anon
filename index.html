@@ -164,11 +164,20 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .guests{margin:12px 0 0;text-align:left}.guests h4{margin:0 0 8px;font-size:15px}.guests h4 small{color:var(--mut);font-weight:600;font-size:12px}.glist{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow:auto}.guest{display:flex;align-items:center;gap:10px;font-size:14px}.guest .nav{width:32px;height:32px;font-size:14px;flex:none}.guest small{display:block;color:var(--mut);font-size:12px}.ganon{background:var(--soft)!important;color:var(--mut)!important}
 .eshare{display:flex;gap:8px;margin-top:12px;align-items:center}.eshare .ilink{flex:1;min-width:0;margin:0;text-align:left}.eshare button{flex:none}
 .edl{margin:6px 0;font-size:15px;display:flex;gap:8px}.edl span:first-child{width:20px;flex:none;text-align:center}.enames{font-size:13px;color:var(--mut);margin:6px 0 0}
+.tabs .fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:30;flex:none;width:58px;height:58px;min-height:0;max-width:none;padding:0;border-radius:50%;background:linear-gradient(135deg,var(--o),var(--pk));color:#fff;box-shadow:0 8px 22px rgba(225,29,46,.38),0 2px 6px rgba(0,0,0,.35)}.tabs .fab svg{width:28px;height:28px;transition:transform .15s}.tabs .fab:hover{color:#fff;filter:brightness(1.08)}.tabs .fab[aria-expanded=true] svg{transform:rotate(45deg)}
+.shell:has(#thread) .fab{display:none}
+@media(min-width:820px){.tabs .fab{position:static;margin:14px auto 0;width:54px;height:54px}}
+@media(max-width:819px){.shell:not([data-tab=msgs].inchat)~.toast{bottom:calc(144px + env(safe-area-inset-bottom,0px))}}
+.fabsh .box{text-align:left;width:min(380px,100%)}.fabsh h3{margin-bottom:12px}.fabsh .copt .fi{font-size:24px;width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--soft)}.fabsh .copt:hover{border-color:var(--o)}.fabsh .copt{justify-content:flex-start;min-height:0}
+@media(max-width:819px){#home .pscroll::after,#cal .pscroll::after,.feed .list::after{content:'';display:block;height:76px}}
+.frnd{font-size:44px;text-align:center;margin:4px 0 6px}
+#testBtn{white-space:nowrap;flex:none}.fhead .brand{min-width:0}
+.pacts .ric{width:18px;height:18px;display:block}
 @media(prefers-reduced-motion:no-preference){.m{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
 </style>
 
 <div class="shell" id="shell" data-tab="home">
-<nav class="tabs" id="tabs" aria-label="Pages"><button data-tab="cal" id="tabCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button data-tab="home" id="tabHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button data-tab="msgs" id="tabMsgs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>Messages</span><i class="tdot" id="msgDot" hidden></i></button></nav>
+<nav class="tabs" id="tabs" aria-label="Pages"><button data-tab="cal" id="tabCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button data-tab="home" id="tabHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button data-tab="msgs" id="tabMsgs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span>Messages</span><i class="tdot" id="msgDot" hidden></i></button><button class="fab" id="fab" type="button" aria-label="Create" title="Create" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></nav>
 <section class="pane" id="cal" aria-label="Calendar"></section>
 <section class="pane" id="home" aria-label="Home"></section>
 <div class="app" id="app">
@@ -615,7 +624,7 @@ let myPosts=ls.get('anon.myposts',[]),liked=ls.get('anon.liked',{});
 let thread=null,replies=[],repErr=false,unsubReplies=null,myReplies=ls.get('anon.myreplies',[]),pReported=ls.get('anon.preported',[]);   // replies: posts/<id>/replies {text,ts,mode}+{alias,seed}|{name}   // this browser only; never who liked
 const CIRC={friends:'Friends',community:'Community'};
 function setTab(t){if(!['cal','home','msgs'].includes(t))t='home';tab=t;ls.set('anon.tab',t);$('#shell').dataset.tab=t;
- for(const b of document.querySelectorAll('#tabs button'))b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+ for(const b of document.querySelectorAll('#tabs button[data-tab]'))b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
  if(t==='home')drawHome();if(t==='cal')drawCal();drawTabDot()}
 function drawTabDot(){const d=$('#msgDot');if(d)d.hidden=!Object.keys(mine).some(id=>chats[id]&&unread(id))}
 const nameAv=n=>h('div',{className:'nav',ariaHidden:'true'},(n||'?').trim()[0].toUpperCase());
@@ -686,7 +695,7 @@ function drawPost(box,p){{const anon=p.mode==='anon',own=myPosts.includes(p._id)
     p.text?h('div',{className:'ptxt'},p.text):'',p.kind==='idea'?ideaBox(p):'',p.event?evChip(p.event):'',
     h('div',{className:'pacts'},
      h('button',{className:'like'+(lk?' on':''),'aria-pressed':String(lk),ariaLabel:`Like. ${n} like${n===1?'':'s'}`,on:{click:()=>likePost(p)}},h('span',{className:'lk',ariaHidden:'true'},lk?'♥':'♡'),String(n)),
-     h('button',{className:'rbtn',ariaLabel:`Reply. ${rn} repl${rn===1?'y':'ies'}`,on:{click:()=>openThread(p._id)}},h('span',{className:'rep',ariaHidden:'true'},'💬'),String(rn)),
+     h('button',{className:'rbtn',ariaLabel:`Reply. ${rn} repl${rn===1?'y':'ies'}`,on:{click:()=>openThread(p._id)}},replyIcon(),String(rn)),
      own?h('button',{className:'pdel',on:{click:e=>delPost(p,e.currentTarget)}},'Delete'):h('button',{className:'prep',disabled:rep,on:{click:()=>reportPost(p)}},rep?'Reported':'Report')))))}}
 // ---- Events on Home ----
 // Upcoming events (not yet an hour past start) open to the circle you're viewing, soonest first, max 4.
@@ -854,7 +863,7 @@ function drawCal(){const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now
   cells.push(h('button',{className:['day',k===tk?'today':k<tk?'past':'',calSel===k?'sel':'',aw.length?'away':'',mb?'mybusy':''].join(' '),'data-day':k,ariaLabel:lab,'aria-pressed':String(calSel===k),on:{click:()=>{calSel=calSel===k?null:k;drawCal()}}},
    bz?h('i',{className:'bz',ariaHidden:'true'},String(bz)):'',h('span',{},String(i)),h('span',{className:'edots',ariaHidden:'true'},ev.slice(0,3).map(()=>h('i')))))}
  const shift=d=>{const t=new Date(y,m+d,1);calM={y:t.getFullYear(),m:t.getMonth()};drawCal()};
- const head=h('div',{className:'hhead'},h('h2',{},'Calendar'),h('div',{className:'calbar'},h('button',{className:'ghost',id:'awayBtn',on:{click:()=>tripSheet()}},'✈️ I\'m away'),h('button',{className:'pri',id:'newEvBtn',on:{click:()=>newEvent()}},'+ Event')));
+ const head=h('div',{className:'hhead'},h('h2',{},'Calendar'),h('div',{className:'calbar'},h('button',{className:'ghost',id:'awayBtn',on:{click:()=>tripSheet()}},'✈️ I\'m away')));
  const grid=[h('div',{className:'mnav'},h('button',{id:'calPrev',ariaLabel:'Previous month',on:{click:()=>shift(-1)}},'‹'),h('b',{id:'calMonth',ariaLive:'polite'},label),h('button',{id:'calNext',ariaLabel:'Next month',on:{click:()=>shift(1)}},'›')),
   h('div',{className:'mgrid',id:'mgrid',role:'group',ariaLabel:label},cells)];
  let body;
@@ -1030,7 +1039,30 @@ tb.addEventListener('click',()=>{test=!test;ls.set('anon.test',test);drawTest();
 $('#userBtn').addEventListener('click',profile);
 document.addEventListener('click',e=>{for(const m of [$('#chatMenu'),$('#plusMenu')])if(m&&!m.contains(e.target))m.hidden=true});
 window.addEventListener('hashchange',()=>{const ev=hashEv();if(ev){pendingEv=ev;tryEv();return}const m=hashCode();if(m&&m.code!==cur){if(m.invited&&!mine[m.code])invited=m.code;go(m.code)}});
-for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('click',()=>setTab(b.dataset.tab));
+// ---- Floating + menu: one place to create anything, from Calendar, Home and Messages ----
+function replyIcon(){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','ric');s.setAttribute('aria-hidden','true');
+ s.innerHTML='<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>';return s}
+function newPost(){if(thread)closeThread();setTab('home');const sc=$('#homeScroll');if(sc)sc.scrollTop=0;const t=$('#postText');t?.focus()}
+function newChat(){if(cur&&innerWidth<820)document.querySelector('#chat .back')?.click();setTab('msgs');const b=$('#newBox');if(b.hidden)$('#newBtn').click();else $('#newName').focus()}
+function friendSheet(){const box=h('div',{className:'box'},h('div',{className:'frnd',ariaHidden:'true'},'👋'),h('h3',{},'Add a friend'),
+  h('p',{},'Friend lists are coming soon: add people once and pick them for Friends or Community.'),h('p',{},'For now, open a chat and share its invite link.'),
+  h('div',{className:'fbtns'},h('button',{className:'ghost',on:{click:()=>close()}},'Done'),h('button',{className:'pri',id:'frMsgs',on:{click:()=>{close();setTab('msgs')}}},'Go to Messages')));
+ const close=calSheet('Add a friend',box);box.querySelector('#frMsgs').focus()}
+function fabMenu(){const fb=$('#fab');
+ const opt=(id,ic,t,sub,fn)=>h('button',{className:'copt',id,type:'button',on:{click:()=>{close();fn()}}},h('span',{className:'fi',ariaHidden:'true'},ic),h('span',{},h('b',{},t),h('small',{},sub)));
+ const box=h('div',{className:'box'},h('h3',{},'Create'),
+  opt('fabPost','📝','New post','Share with Friends or Community',newPost),
+  opt('fabChat','💬','New chat','Start a group chat with secret names',newChat),
+  opt('fabEvent','📅','New event','Plan something and collect RSVPs',()=>{setTab('cal');newEvent(calSel&&calSel>=dkey(Date.now())?calSel:null)}),
+  opt('fabFriend','👋','New friend','Coming soon',friendSheet),
+  h('button',{className:'ghost',style:'width:100%;margin-top:4px',on:{click:()=>close()}},'Cancel'));
+ const c0=calSheet('Create',box,'fabsh');fb.setAttribute('aria-expanded','true');
+ const close=()=>{c0();fb.setAttribute('aria-expanded','false')};
+ const sh=box.closest('.sheet');sh?.addEventListener('click',e=>{if(e.target===sh)fb.setAttribute('aria-expanded','false')});
+ document.addEventListener('keydown',function k(e){if(e.key==='Escape'){fb.setAttribute('aria-expanded','false');document.removeEventListener('keydown',k)}});
+ $('#fabPost').focus()}
+$('#fab').addEventListener('click',fabMenu);
+for(const b of document.querySelectorAll('#tabs button[data-tab]'))b.addEventListener('click',()=>setTab(b.dataset.tab));
 drawUser();drawFeed();drawChat();setTab(hashCode()?'msgs':pendingEv?'cal':tab);if(!user)gate();
 setInterval(()=>{drawFeed()},60000);
 let liveSig='';const liveFeed=()=>{const g=Object.keys(mine).map(id=>liveIn(id)+(typingIn(id)?'t':'')).join();if(g!==liveSig){liveSig=g;drawFeed()}};

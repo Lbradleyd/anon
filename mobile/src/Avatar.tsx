@@ -1,5 +1,6 @@
-import Svg, { Circle, Path, Rect, Ellipse } from 'react-native-svg';
-import { HUES } from './theme';
+import { StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { C, F, HUES } from './theme';
 
 // Same seeded face as the web app: seed picks color, eye style, mouth and eye offset.
 export function Avatar({ seed, size = 34 }: { seed: number; size?: number }) {
@@ -31,6 +32,35 @@ export function Avatar({ seed, size = 34 }: { seed: number; size?: number }) {
       {m === 0 && <Path d="M14 25q6 6 12 0" stroke={k} strokeWidth={2.2} fill="none" strokeLinecap="round" />}
       {m === 1 && <Ellipse cx={20} cy={27} rx={3} ry={2.4} fill={k} />}
       {m === 2 && <Path d="M15 26h10" stroke={k} strokeWidth={2.2} strokeLinecap="round" />}
+    </Svg>
+  );
+}
+
+// Named face: the person's initial on the red gradient (web's .nav: linear-gradient(135deg, --o, --pk)),
+// so white text keeps its contrast on both light and dark.
+export function NameAv({ name, size = 42 }: { name?: string; size?: number }) {
+  const id = 'nav' + size;
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg style={StyleSheet.absoluteFill} viewBox="0 0 10 10" preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={C.o} />
+            <Stop offset="1" stopColor={C.pk} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="10" height="10" fill={`url(#${id})`} />
+      </Svg>
+      <Text style={{ color: '#fff', fontFamily: F[800], fontSize: Math.round(size * 0.4) }}>{(name || '?').trim()[0].toUpperCase()}</Text>
+    </View>
+  );
+}
+
+// Reply count icon on Home posts: outline speech bubble, same path as web's .ric and the Messages tab.
+export function ReplyIcon({ color, size = 18 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round">
+      <Path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z" />
     </Svg>
   );
 }
