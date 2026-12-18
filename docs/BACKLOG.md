@@ -8,7 +8,17 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
 
 ## Up next
-<!-- From the 2026-12-17 pm check-in email ("Next 11 hours"); the check-in couldn't push, so the 9:44pm build wrote them here. -->
+<!-- From the 2026-12-18 am check-in email ("Next 11 hours"); the check-in couldn't push, so the 9:44am build wrote them here. -->
+- [ ] 10:44am `[ios]` Light mode on iOS, part 1: light palette + Light/Dark switch in Profile; Messages, chat, tab bar. Also the check-in's avatar fix: in Initial (Profile.tsx) and NameAv (Avatar.tsx) use a per-instance gradient id via useId() and a solid backgroundColor: C.o. Done when Light turns Messages and a chat light. (R13)
+- [ ] 11:44am `[ios]` Light mode on iOS, part 2: Home, thread, Calendar, event sheets, speed dial, login, Profile/Friends. Done when every iOS screen reads well in Light. (R13)
+- [ ] 12:44pm `[both]` Polish: login + Profile: same copy, sizes, error/resend states. Done when each step matches side by side. (R13)
+- [ ] 1:44pm `[both]` Polish: Friends + Add friends: search, requests, suggestions, Friends list. Done when the request flow matches end to end. (R13)
+- [ ] 2:44pm `[both]` Polish: New chat + Chat info: picker, On/Off step, members list, gate bar. Done when both match for an On and an Off chat. (R13)
+- [ ] 3:44pm `[both]` Polish: in-chat sheets: join card, poll, event, reactions/report, name sheet, creator tools. Done when each sheet matches. (R13)
+- [ ] 4:44pm `[web]` Desktop web layout: Home and Calendar use the width at 1280, sheets as centered dialogs. Done when no stretched rows or empty half-screens. (R13)
+- [ ] 5:44pm `[both]` Game-plugin interface, part 1: poll and event become plugins; composer + menu built from the registry. Done when both work as before from the registry. (R13)
+- [ ] 6:44pm `[both]` Game-plugin interface, part 2: one update path with counts-only enforced; docs/PLUGINS.md for the Tech stack section. Done when votes/RSVPs still count anonymously. (R13)
+- [ ] 7:44pm `[both]` Side-by-side check: screenshot script for every screen in dark and light, fix what's left. Done when the pairs match (R13 finished).
 
 ## Later (not until Bradley says)
 - Scheduled send: queue a message to go out later so timing can't reveal the sender; delivered messages show a small clock icon (Bradley's idea 2026-12-16, "add to the doc for later").
@@ -19,6 +29,7 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 - Backend: Firebase (Firestore + phone auth), security rules that keep aliases unlinkable, outside hosting, App Store builds.
 
 ## Done
+- [x] 2026-12-18 `[both]` Members straight in (R13): everyone picked for a chat counts as a member at once (count = people list, or joined aliases for older chats), so a new chat with 3 friends says "4 members" and the anon gate counts them; added people open the chat straight in with a secret name picked for them (no join card, left-out people still get their card); chat header Invite → Add people (also ⋯ menu, Chat info, empty state); invite link sheet and QR removed from chats; leaving takes you off the people list.
 - [x] 2026-12-18 `[both]` Polish: Calendar + event sheets (R13): host can ✏️ Edit event (title, cover, date/time, place, Open to; keeps how it was hosted and every RSVP; "· edited" after the time), past events show "This event has ended. RSVPs are closed." and no Edit; month nav gets a Today pill when you're on another month; legend under the grid (Event · Someone away · Friends busy · You're busy); delete asks "Tap again to delete" on both. iOS: Open to chip text white when picked, Host as me needs a name. Web: the + button hides while a sheet is open (it covered Delete).
 - [x] 2026-12-18 `[both]` Polish: Home + post thread (R13): the post in a thread gets the Home card's actions (Like / Reply focuses the composer / Report, or Delete which goes back to Home); replies get Report (sheet with quote, count only), the post's owner gets Remove on others' replies and sees "⚑ N reports"; reply composer "N left" after 240 of 300 characters; new reply scrolls into view; iOS replies rate-limited like web (5 a minute, shared with posts); web Esc leaves the thread. iOS sample: your Anon post about the pizza has a reported reply.
 - [x] 2026-12-18 `[both]` Polish: Messages + chat (R13): unread pill now red (was the old orange→pink) on both; named senders' bubble avatars use the red-gradient initial on both (iOS was white-on-white, web the old brown); iOS chat icons 46px like web, italic "someone is typing…" preview, pulsing live dot; iOS composer gets Change name / Set your name (name sheet) and drops "named as" when no name; iOS muted tag matches web; web phone hint "Anon shows only your secret name." like iOS; web welcome no longer mentions codes.

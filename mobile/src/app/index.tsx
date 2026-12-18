@@ -4,7 +4,7 @@ import { Redirect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { C, HUES, MIN, R, F } from '@/theme';
-import { ago } from '@/data';
+import { ME, ago } from '@/data';
 import { Initial, Profile } from '@/Profile';
 import { Empty } from '@/Empty';
 import { Home } from '@/Home';
@@ -12,7 +12,7 @@ import { Calendar } from '@/Calendar';
 import { TabBar } from '@/TabBar';
 import { Fab } from '@/Fab';
 import { NewChat } from '@/NewChat';
-import { feedIds, markRead, setTest, startLive, state, typing, unread, useStore, want } from '@/useStore';
+import { feedIds, inPeople, markRead, memN, noAnon, setTest, startLive, state, typing, unread, useStore, want } from '@/useStore';
 
 // Live dot: pulses a soft red ring like web's .ldot (still when Reduce Motion is on).
 function LiveDot() {
@@ -161,10 +161,10 @@ function Feed() {
                   <Text style={st.tm}>{ago(c.lastTs || c.createdAt)}</Text>
                 </View>
                 {!s.mine[id] ? (
-                  <Text style={st.p} numberOfLines={1}><Text style={st.newT}>New</Text> · {s.people[c.addedBy || '']?.name || 'A friend'} added you · tap to join</Text>
+                  <Text style={st.p} numberOfLines={1}><Text style={st.newT}>New</Text> · {s.people[c.addedBy || '']?.name || 'A friend'} added you{inPeople(id) && !(c.anon !== false && noAnon(ME)) ? '' : ' · tap to join'}</Text>
                 ) : <Text style={[st.p, u > 0 && { color: C.ink }, !!typing[id] && st.ty]} numberOfLines={1}>
-                  {c.members < MIN && c.anon !== false ? <Text style={st.badge}> {c.members}/{MIN} to unlock </Text> : null}
-                  {c.members < MIN && c.anon !== false ? ' ' : ''}
+                  {memN(c) < MIN && c.anon !== false ? <Text style={st.badge}> {memN(c)}/{MIN} to unlock </Text> : null}
+                  {memN(c) < MIN && c.anon !== false ? ' ' : ''}
                   {typing[id] ? 'someone is typing…' : c.lastText ? `${c.lastWho}: ${c.lastText}` : 'No messages yet'}
                 </Text>}
               </View>

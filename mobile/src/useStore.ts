@@ -300,6 +300,11 @@ export function openCode(raw: string) {
   return id;
 }
 
+// Members straight in (R13): everyone picked for a chat (its people list) counts as a member right away, joined or not.
+// Older chats without a people list count joined aliases. Same as web's memN().
+export const memN = (c?: Chat) => Math.max(c?.members || 0, new Set(c?.people || []).size);
+export const inPeople = (id: string) => !!store.chats[id]?.people?.includes(ME);
+
 // Takes the alias shown on the join card; rerolls if someone in the chat already uses it.
 export function joinChat(id: string, r: { alias: string; seed: number }) {
   if (store.chats[id]?.anon !== false && noAnon(ME)) return false;
@@ -327,6 +332,7 @@ export function leaveChat(id: string) {
   delete store.mine[id];
   delete reads[id];
   c.members = Math.max(0, c.members - 1);
+  if (c.people) c.people = c.people.filter((u) => u !== ME);
   c.owner = false;
   delete c.addedBy;
   emit();

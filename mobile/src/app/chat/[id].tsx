@@ -1,23 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
-import * as Clipboard from 'expo-clipboard';
+import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '@/Avatar';
 import { C, HUES, MIN, F } from '@/theme';
-import { ME, ago, chatMsgs, dayLabel, dkey, docCount, linkOf, roll, type Msg } from '@/data';
-import { RX, setName, closePoll, delMsg, dismissReport, joinChat, noAnon, setNoAnon, lastEv, leaveChat, markRead, myRsvp, muteAlias, myRx, myVote, openEvent, rateWait, react, renameChat, report, reportedMsgs, send, sendEvent, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
+import { ME, ago, chatMsgs, dayLabel, dkey, docCount, roll, type Msg } from '@/data';
+import { RX, setName, closePoll, delMsg, dismissReport, joinChat, memN, inPeople, noAnon, setNoAnon, lastEv, leaveChat, markRead, myRsvp, muteAlias, myRx, myVote, openEvent, rateWait, react, renameChat, report, reportedMsgs, send, sendEvent, sendPoll, setTest, startLive, state, typing, useStore, vote } from '@/useStore';
 import { isCard, preview, renderBody } from '@/messages';
 import { ChatEventSheet, EventCard, LinkCard } from '@/EventChip';
 import { NewEvent } from '@/Calendar';
-import { qr } from '@/qr';
 import { Empty, InviteIcon } from '@/Empty';
 import { Initial } from '@/Profile';
 import { NewChat } from '@/NewChat';
 
 const PAGE = 50;
 
-// Chat screen: header (back, icon, name, member count, Invite), message list, composer
+// Chat screen: header (back, icon, name, member count, Add people), message list, composer
 // with "You are <alias> here" and the two send buttons.
 // Logged-out users see only the login (matches web's gate); the chat opens after sign-in.
 export default function ChatRoute() {
@@ -34,8 +32,6 @@ function ChatScreen() {
   const [text, setText] = useState('');
   const list = useRef<FlatList<Msg>>(null);
   const [r, setR] = useState(roll);
-  const [inv, setInv] = useState(false);
-  const [copied, setCopied] = useState('');
   const [rep, setRep] = useState<Msg | null>(null);
   const [toast, setToast] = useState('');
   // "Change name" / "Set your name" in the composer (matches web setName()): the name Send as me uses.
@@ -46,7 +42,7 @@ function ChatScreen() {
   // + menu → Event: pick an upcoming event (or make one) and drop it in as a card
   const [evPick, setEvPick] = useState<{ pre?: string } | null>(null);
   const [newEv, setNewEv] = useState<string | null>(null);
-  // ⋯ chat menu (Test mode, Invite, Chat info) and the chat info sheet (rename = creator only; leave asks first)
+  // ⋯ chat menu (Test mode, Add people, Chat info) and the chat info sheet (rename = creator only; leave asks first)
   const [menu, setMenu] = useState(false);
   const [info, setInfo] = useState(false);
   const [ren, setRen] = useState<string | null>(null);
@@ -84,6 +80,16 @@ function ChatScreen() {
     return () => markRead(null);
   }, [id]);
   const flash = (t: string) => (setToast(t), setTimeout(() => setToast(''), 2200));
+  // Members straight in (R13): people added to a chat are members already, so opening it picks their secret name
+  // (no join card), matching web's autoJoin(). Left-out people opening an anon chat still get the left-out card.
+  useEffect(() => {
+    const ch = s.chats[id];
+    if (!ch || s.mine[id] || !inPeople(id) || (ch.anon !== false && noAnon(ME))) return;
+    if (joinChat(id, roll())) {
+      const m = s.mine[id] as { alias: string } | undefined;
+      if (m && ch.anon !== false) flash(`You're ${m.alias} in ${ch.name}`);
+    }
+  }, [id, !!s.mine[id]]);
   const c = s.chats[id];
   const me = s.mine[id];
   if (!c)
@@ -92,7 +98,7 @@ function ChatScreen() {
         <Empty icon="⚠️" err title="Chat not found" text="You may have left this chat, or the code or link is wrong." btn="Back to chats" onPress={() => router.replace('/')} />
       </View>
     );
-  const n = c.members;
+  const n = memN(c);
   const own = !!c.owner;
   const muted = c.muted || [];
   const repMine = !!rep && !!me && (rep.mode === 'anon' ? rep.aid === me.mid : !!rep.mine);
@@ -120,8 +126,6 @@ function ChatScreen() {
     ) : (
       el
     );
-  const link = linkOf(id);
-  const inviteText = `Join my Anon chat "${c.name}": ${link}`;
   // Members by name (Roadmap 10): who was added, alphabetical with You first, so the list never hints which secret name is whose.
   const pn = (u: string) => (u === ME ? 'You' : s.people[u]?.name || 'Someone');
   const maker = own ? ME : c.addedBy;
@@ -190,7 +194,7 @@ function ChatScreen() {
             {c.here ? <Text style={{ color: C.o2 }}>{`  ● ${c.here} here now`}</Text> : null}
           </Text>
         </Pressable>
-        <Pressable style={[st.ghost, { width: 40, paddingHorizontal: 0, alignItems: 'center' }]} onPress={() => (setCopied(''), setInv(true))} accessibilityLabel="Invite friends">
+        <Pressable style={[st.ghost, { width: 40, paddingHorizontal: 0, alignItems: 'center' }]} onPress={() => (setMenu(false), setAdding(true))} accessibilityLabel="Add people">
           <InviteIcon />
         </Pressable>
         <Pressable style={[st.ghost, { width: 40, paddingHorizontal: 0 }]} onPress={() => setMenu(!menu)} accessibilityLabel="Chat options" accessibilityState={{ expanded: menu }}>
@@ -202,8 +206,8 @@ function ChatScreen() {
           <Pressable style={st.pItem} onPress={() => (setMenu(false), setTest(!state.test))} accessibilityRole="menuitem" accessibilityState={{ checked: state.test }}>
             <Text style={st.ghostT}>Test mode: {state.test ? 'on' : 'off'}</Text>
           </Pressable>
-          <Pressable style={st.pItem} onPress={() => (setMenu(false), setCopied(''), setInv(true))} accessibilityRole="menuitem">
-            <Text style={st.ghostT}>Invite friends</Text>
+          <Pressable style={st.pItem} onPress={() => (setMenu(false), setAdding(true))} accessibilityRole="menuitem">
+            <Text style={st.ghostT}>Add people</Text>
           </Pressable>
           <Pressable style={st.pItem} onPress={openInfo} accessibilityRole="menuitem">
             <Text style={st.ghostT}>Chat info</Text>
@@ -310,13 +314,8 @@ function ChatScreen() {
                 </>
               ) : (
                 <>
-                  {me ? (
-                    <Pressable style={[st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setInfo(false), setAdding(true))}>
-                      <Text style={st.priT}>Add people</Text>
-                    </Pressable>
-                  ) : null}
-                  <Pressable style={[me ? st.out : st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setInfo(false), setCopied(''), setInv(true))}>
-                    <Text style={me ? st.outT : st.priT}>Share invite link</Text>
+                  <Pressable style={[st.pri, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setInfo(false), setAdding(true))}>
+                    <Text style={st.priT}>Add people</Text>
                   </Pressable>
                   {own ? (
                     <Pressable style={[st.out, { alignSelf: 'stretch', flex: 0 }]} onPress={() => (setRen(null), setReps(true))} accessibilityLabel={`Reports, ${reported.length} open`}>
@@ -351,48 +350,12 @@ function ChatScreen() {
                 addTo={id}
                 onClose={() => setAdding(false)}
                 onMade={() => {
-                  const k = (s.chats[id]?.people || []).length;
+                  const k = memN(s.chats[id]);
                   setAdding(false);
-                  flash(`Added. ${k} people in this chat now`);
+                  flash(`Added. ${k} members now`);
                 }}
               />
             ) : null}
-          </Pressable>
-        </Pressable>
-      </Modal>
-
-      <Modal visible={inv} transparent animationType="fade" onRequestClose={() => setInv(false)}>
-        <Pressable style={st.iSheet} onPress={() => setInv(false)}>
-          <Pressable style={st.iBox} onPress={() => {}} accessibilityLabel="Invite friends">
-            <Text style={st.jH}>Share invite link</Text>
-            <Text style={st.jP}>For people not on Anon yet. Friends already here: use Add people in Chat info.</Text>
-            <View style={st.qr} accessibilityLabel="QR code for the invite link">
-              {qr(link).map((row, y) => (
-                <View key={y} style={{ flexDirection: 'row' }}>
-                  {row.map((d, x) => <View key={x} style={{ width: 4, height: 4, backgroundColor: d ? '#000' : '#fff' }} />)}
-                </View>
-              ))}
-            </View>
-            <Text style={st.iLink} numberOfLines={1} ellipsizeMode="middle" selectable>{link}</Text>
-            <Pressable
-              style={[st.pri, { alignSelf: 'stretch', flex: 0 }]}
-              accessibilityLabel="Share invite link"
-              onPress={async () => {
-                try {
-                  const r = await Share.share({ message: inviteText, url: link });
-                  if (r.action === Share.sharedAction) setInv(false);
-                } catch {
-                  flash('Could not open sharing');
-                }
-              }}>
-              <Text style={st.priT}>Share link</Text>
-            </Pressable>
-            <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={async () => (await Clipboard.setStringAsync(inviteText), setCopied('link'))}>
-              <Text style={st.ghostT}>{copied === 'link' ? 'Link copied' : 'Copy link'}</Text>
-            </Pressable>
-            <Pressable style={[st.jGhost, { alignSelf: 'stretch', flex: 0 }]} onPress={() => setInv(false)}>
-              <Text style={st.ghostT}>Done</Text>
-            </Pressable>
           </Pressable>
         </Pressable>
       </Modal>
@@ -614,10 +577,10 @@ function ChatScreen() {
           <Empty
             icon={off ? <Text style={{ fontSize: 40 }}>💬</Text> : <Avatar seed={me.seed} size={52} />}
             title="No messages yet"
-            text={off ? 'Say hi. Anonymous messages are off here, so everyone sends as themselves.' : open ? `Say hi. As ${me.alias} nobody knows it's you.` : `Say hi as yourself, or invite ${Math.max(0, MIN - n)} more to unlock anonymous sending.`}
-            btn={open || off ? undefined : 'Invite friends'}
+            text={off ? 'Say hi. Anonymous messages are off here, so everyone sends as themselves.' : open ? `Say hi. As ${me.alias} nobody knows it's you.` : `Say hi as yourself, or add ${Math.max(0, MIN - n)} more to unlock anonymous sending.`}
+            btn={open || off ? undefined : 'Add people'}
             outline
-            onPress={() => (setCopied(''), setInv(true))}
+            onPress={() => setAdding(true)}
           />
         }
         renderItem={({ item: m, index }) => withDay(m, index, (() => {
