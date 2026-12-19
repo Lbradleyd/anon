@@ -6,12 +6,12 @@ Rules for tasks: each one is a whole feature or flow slice a user would notice (
 
 ## Bradley's requests
 <!-- Review runs and hourly runs put requests from Bradley's emails here, newest last. Always done before "Up next". -->
-<!-- (none open) -->
+- [ ] `[web]` One-page desktop layout (Bradley 2026-12-18 5:34pm chat: "put everything onto one page for just the web app, like maybe calendar on the left, community and friend feed in the middle, and gc on the right… the feed in the middle can have a filter to choose what you want"). On wide screens (1100px and up) the web app drops the tab bar and shows three columns at once: **left** Calendar (compact month grid + day strip/Upcoming list + Who's around, same data and sheets as the Calendar tab), **middle** one feed with a filter pill row All · Friends · Community (remembered in localStorage; All merges both circles, each card shows a small Friends / Community tag; composer posts to the selected circle, and asks which circle when the filter is All), **right** Chats (chat list; tapping a chat opens it inside the right column with a back arrow; New chat at the top). Profile icon and the + speed dial stay (+ bottom right of the middle column). Sheets open as centered dialogs. Below 1100px nothing changes (four tabs). Supersedes the 4:44pm "Desktop web layout" task. Must work on both the Claude build and the public build (run scripts/build-site.sh; no room/live typing on the public site). Done when at 1440x900 all three columns show with live data, the filter switches the feed without a reload, a chat opens and sends in the right column, and at 390px wide the app looks exactly as before.
 
 ## Up next
 <!-- From the 2026-12-18 am check-in email ("Next 11 hours"); the check-in couldn't push, so the 9:44am build wrote them here. -->
 - [ ] 3:44pm `[both]` Polish: in-chat sheets: join card, poll, event, reactions/report, name sheet, creator tools. Done when each sheet matches. (R13)
-- [ ] 4:44pm `[web]` Desktop web layout: Home and Calendar use the width at 1280, sheets as centered dialogs. Done when no stretched rows or empty half-screens. (R13)
+- [x] (superseded by Bradley's one-page desktop layout request) 4:44pm `[web]` Desktop web layout: Home and Calendar use the width at 1280, sheets as centered dialogs. Done when no stretched rows or empty half-screens. (R13)
 - [ ] 5:44pm `[both]` Game-plugin interface, part 1: poll and event become plugins; composer + menu built from the registry. Done when both work as before from the registry. (R13)
 - [ ] 6:44pm `[both]` Game-plugin interface, part 2: one update path with counts-only enforced; docs/PLUGINS.md for the Tech stack section. Done when votes/RSVPs still count anonymously. (R13)
 
