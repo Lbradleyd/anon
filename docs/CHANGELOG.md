@@ -73,3 +73,4 @@ One line per build run: date — what changed (technical note); next; issues.
 - 2026-12-18 17:10: Backend, part 2 (web): public build for GitHub Pages + Firebase (Firestore stand-in for db, Google sign-in, firestore.rules, scripts/build-site.sh).
 - 2026-12-18 17:50 — Cleaner look (web): red reserved for primary actions/today/unread/active tab; selected states ink-on-bg; neutral avatars, surfaces and hover borders; red glows and red→#a50d1c gradients removed.
 - 2026-12-18 17:55 — Notices restyled (web, Bradley's request): no pill; slide in from the top right into the header with a red dot and a soft pulsing glow, slide out after 2.4 s; reduced-motion respected.
+- 2026-12-18 18:00 — Calendar fix + separators (web): selected-day panel printed "[object HTMLButtonElement]" (daySecBody returned a nested array; now flattened); Calendar sections get hairline dividers, spacing and red accent-bar headings.

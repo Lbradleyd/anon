@@ -161,7 +161,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 body:has(> .sheet) #fab{visibility:hidden}
 @media(min-width:820px){.mgrid>*:not(.dow){aspect-ratio:1.5}}@media(max-width:819px){}
 .calbar{display:flex;gap:6px}.calbar button{min-height:38px;padding:0 14px;font-size:14px}.mnav{display:flex;align-items:center;justify-content:space-between;padding:0 16px 6px}.mnav b{font-size:17px}.mnav button{background:var(--soft);color:var(--ink);width:40px;height:40px;min-height:40px;padding:0;font-size:20px}
-.csec{padding:0 16px;margin-top:16px}.csec h3{font-size:18px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}.csec h3 button{min-height:34px;padding:0 12px;font-size:13px;background:var(--soft);color:var(--o2)}.cnone{color:var(--mut);font-size:14px;padding:4px 0 8px}
+.csec{padding:18px 16px 10px;margin-top:14px;border-top:1px solid var(--line)}.csec h3{padding-bottom:2px}.csec h3::before{content:'';width:3px;height:16px;border-radius:2px;background:var(--o);margin-right:2px;flex:none}#cal .csec h3{justify-content:flex-start}#cal .csec h3>button{margin-left:auto}.csec .ev+.ev,.csec .ev+.trip,.csec .trip+.ev{margin-top:8px}.csec .cnone{padding:2px 0 6px}.csec h3{font-size:18px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}.csec h3 button{min-height:34px;padding:0 12px;font-size:13px;background:var(--soft);color:var(--o2)}.cnone{color:var(--mut);font-size:14px;padding:4px 0 8px}
 .ev{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--pane);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;color:var(--ink);font:inherit;cursor:pointer;min-height:0;font-weight:400}.ev:hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
 .edate{width:48px;flex:none;text-align:center;border-radius:12px;background:var(--soft);padding:6px 0}.edate small{display:block;font-size:11px;font-weight:700;color:var(--o2);text-transform:uppercase}.edate b{font-size:20px;line-height:1.1}
 .einfo{flex:1;min-width:0}.einfo b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.einfo span{color:var(--mut);font-size:13px}.ego{font-size:12px;font-weight:700;color:var(--o2);flex:none}
@@ -1081,7 +1081,7 @@ function calSwipe(el){let x0=null,y0=0;
 function daySecBody(k,byDay){const ev=byDay[k]||[],aw=awayOn(k),b=busyOn(k);
  return [ev.length?ev.map(evRow):h('div',{className:'cnone'},'No events this day.'),aw.map(tripRow),
   b.length?h('div',{className:'trip',id:'dayBusy'},h('span',{ariaHidden:'true'},'🗓️'),h('span',{},h('b',{},b.map(c=>c.name).join(', ')),b.length>1?' are busy':' is busy')):'',
-  myBusy(k)?h('div',{className:'cnone'},'You marked this day busy.'):'']}
+  myBusy(k)?h('div',{className:'cnone'},'You marked this day busy.'):''].flat()}
 function weekView(byDay,tk){const s=wkStart(calAnchor());
  return h('div',{className:'wkv',id:'wkView'},Array.from({length:7},(_,i)=>{const k=addD(s,i),d=new Date(k+'T12:00'),ev=byDay[k]||[],aw=awayOn(k),bz=busyOn(k).length;
   return h('div',{className:['wday',k===tk?'today':k<tk?'past':'',k===calSel?'sel':''].join(' '),'data-wd':k},
