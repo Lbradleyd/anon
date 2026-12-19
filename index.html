@@ -108,7 +108,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .joincard .av{width:84px;height:84px;margin:0 auto 10px;display:block}
 .joincard h3{font-size:22px}.joincard p{color:var(--mut);font-size:14px}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:9}
+.toast{position:fixed;top:calc(28px + env(safe-area-inset-top,0px));right:calc(max(18px,env(safe-area-inset-right,0px)) + 58px);z-index:90;display:flex;align-items:center;gap:10px;max-width:min(300px,calc(100vw - 210px));line-height:1.25;padding:6px 4px;background:none;color:var(--ink);font-size:14px;font-weight:600;letter-spacing:-.01em;text-shadow:0 1px 10px var(--bg),0 0 2px var(--bg);pointer-events:none;animation:tin .42s cubic-bezier(.2,.9,.25,1.15) both}.toast::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--o);box-shadow:0 0 0 3px color-mix(in srgb,var(--o) 22%,transparent)}.toast::after{content:'';position:absolute;z-index:-1;inset:-14px -22px;border-radius:999px;background:radial-gradient(closest-side,color-mix(in srgb,var(--o) 26%,transparent),transparent);filter:blur(6px);animation:tpulse 1.6s ease-in-out infinite}.toast.out{animation:tout .3s ease-in both}@keyframes tin{from{opacity:0;transform:translate(36px,-10px)}to{opacity:1;transform:none}}@keyframes tout{to{opacity:0;transform:translateX(28px)}}@keyframes tpulse{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.04)}}@media (prefers-reduced-motion:reduce){.toast,.toast::after{animation:none}}
 .gate{position:fixed;inset:0;z-index:8;background:var(--bg);display:grid;place-items:center;padding:24px 16px;overflow:auto}
 .gate .box{width:100%;max-width:380px;text-align:center}
 .gate .brand{justify-content:center;font-size:46px}
@@ -159,7 +159,7 @@ input,textarea{background:var(--pane);border:2px solid var(--line);border-radius
 .clegend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:2px 2px 0;color:var(--mut);font-size:12px;font-weight:600}.clegend span{display:flex;align-items:center;gap:5px}.clegend i{display:inline-block;width:12px;height:12px;border-radius:4px}.clegend .lg-ev{width:6px;height:6px;border-radius:50%;background:var(--o2)}.clegend .lg-away{background:repeating-linear-gradient(135deg,var(--pane) 0 3px,var(--soft) 3px 6px);box-shadow:inset 0 0 0 1px var(--line)}.clegend .lg-mine{box-shadow:inset 0 0 0 2px var(--line)}.clegend b{font-size:10px;font-weight:800;color:var(--mut)}
 .eended{background:var(--soft);color:var(--o2);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;margin:4px 0 6px}.eedit{color:var(--mut);font-size:12px}.eown{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.eown .out{min-height:40px}
 body:has(> .sheet) #fab{visibility:hidden}
-@media(min-width:820px){.mgrid>*:not(.dow){aspect-ratio:1.5}}@media(max-width:819px){.shell:not([data-tab=msgs].inchat)~.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+@media(min-width:820px){.mgrid>*:not(.dow){aspect-ratio:1.5}}@media(max-width:819px){}
 .calbar{display:flex;gap:6px}.calbar button{min-height:38px;padding:0 14px;font-size:14px}.mnav{display:flex;align-items:center;justify-content:space-between;padding:0 16px 6px}.mnav b{font-size:17px}.mnav button{background:var(--soft);color:var(--ink);width:40px;height:40px;min-height:40px;padding:0;font-size:20px}
 .csec{padding:0 16px;margin-top:16px}.csec h3{font-size:18px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}.csec h3 button{min-height:34px;padding:0 12px;font-size:13px;background:var(--soft);color:var(--o2)}.cnone{color:var(--mut);font-size:14px;padding:4px 0 8px}
 .ev{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--pane);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;color:var(--ink);font:inherit;cursor:pointer;min-height:0;font-weight:400}.ev:hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
@@ -183,7 +183,7 @@ body:has(> .sheet) #fab{visibility:hidden}
 body:has(.gate) .fab{display:none}
 .shell:has(#thread) .fab{display:none}
 @media(min-width:820px){.tabs .fab{position:static;margin:14px auto 0;width:54px;height:54px}}
-@media(max-width:819px){.shell:not([data-tab=msgs].inchat)~.toast{bottom:calc(144px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:819px){}
 .dial{position:fixed;inset:0;z-index:70;background:radial-gradient(circle at var(--fx) var(--fy),rgba(0,0,0,.55),rgba(0,0,0,.78) 55%);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);opacity:0;transition:opacity .2s}.dial.on{opacity:1}
 .dstack{position:fixed;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:14px}.dial.down .dstack{flex-direction:column}.dial.flip .dstack{align-items:flex-start}
 .di{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;color:#fff;font:inherit;cursor:pointer;text-align:right;opacity:0;transform:translateY(18px) scale(.5);transition:transform .34s cubic-bezier(.34,1.56,.64,1),opacity .2s;transition-delay:calc(var(--i)*55ms)}.dial.down .di{transform:translateY(-18px) scale(.5)}.dial.flip .di{flex-direction:row-reverse;text-align:left}.dial.on .di{opacity:1;transform:none}
@@ -244,7 +244,7 @@ button{transition:transform .12s ease,background-color .15s,opacity .15s}button:
 .dvt{flex:1;min-width:0;display:flex;flex-direction:column}.dvt b{font-size:19px}.dvt small{font-size:13px;color:var(--mut)}
 .dvadd{flex:none;min-height:40px;padding:0 14px}
 .dayv #daySec{margin-top:12px}
-@media(max-width:819px){.shell[data-tab=cal]~.toast{bottom:calc(200px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:819px){}
 .frnd{font-size:44px;text-align:center;margin:4px 0 6px}
 .frsh .box{width:min(420px,100%)}.frsh h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 4px}
 .frow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.frow:last-child{border-bottom:0}
@@ -313,7 +313,7 @@ const roll=()=>({alias:pick(ADJ)+" "+pick(ANI),seed:Math.floor(Math.random()*1e6
 const ago=t=>{if(!t)return'';const s=(Date.now()-t)/1e3;return s<60?'now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':new Date(t).toLocaleDateString([], {month:'short',day:'numeric'})};
 const estate=(icon,title,text,btns=[],err)=>h('div',{className:'estate'+(err?' err':''),role:err?'alert':null},h('div',{className:'ei',ariaHidden:'true'},icon),h('h3',{},title),h('p',{},text),btns.length?h('div',{className:'row'},btns):'');
 const INV_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M19 8v6M16 11h6"/></svg>';
-const toast=m=>{document.querySelectorAll('body>.toast').forEach(x=>x.remove());const t=h('div',{className:'toast',role:'status'},m);document.body.append(t);setTimeout(()=>t.remove(),2200)};
+const toast=m=>{document.querySelectorAll('body>.toast').forEach(x=>x.remove());const t=h('div',{className:'toast',role:'status'},m);document.body.append(t);setTimeout(()=>t.classList.add('out'),2400);setTimeout(()=>t.remove(),2750)};
 
 // Anon avatar: a seeded face (color, eye style, mouth) drawn in SVG
 const NS="http://www.w3.org/2000/svg";
