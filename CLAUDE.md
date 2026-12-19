@@ -30,7 +30,7 @@ This repo is the source of truth for the Anon app's code. The Claude Doc (https:
 6. Email Bradley (see the scheduled task for the format).
 
 ## Rules
-- Keep the look: black main (`#0a0a0a`/`#141414`) with red accents (`#e11d2e`/`#ff4d5a`/`#a50d1c`), dark by default with a light mode, Figtree type, rounded bubbles. The check-in run keeps this line in step with the doc.
+- Keep the look: black main (`#0a0a0a`/`#141414`) with red used sparingly as the accent (`#e11d2e`/`#ff4d5a`): red only for primary buttons, your own bubbles, today, unread/new dots and the active tab. Selected chips, toggles and segmented controls are white-on-black (ink on bg), avatars neutral grey, no red glows or red-to-dark-red gradients, neutral hover borders (Bradley 2026-12-18: "make it look cleaner"). Dark by default with a light mode, Figtree type, rounded bubbles. The check-in run keeps this line in step with the doc.
 - Anonymous messages never carry a name; named messages never carry an alias.
 - No secrets, keys or phone numbers in the repo. (`web/firebase-config.js` is the Firebase web config, which is public by design and is allowed.)
 
